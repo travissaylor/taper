@@ -26,14 +26,14 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Craving Tracking
 
-- [ ] **CRAV-01**: User can log a craving (urge felt but resisted) with one tap
-- [ ] **CRAV-02**: User can optionally rate craving intensity (1-5)
-- [ ] **CRAV-03**: Craving logs are tracked separately from dose logs
+- [x] **CRAV-01**: User can log a craving (urge felt but resisted) with one tap
+- [x] **CRAV-02**: User can optionally rate craving intensity (1-5)
+- [x] **CRAV-03**: Craving logs are tracked separately from dose logs
 
 ### Today Screen
 
-- [ ] **TDAY-01**: User sees doses taken today vs daily target on a single screen
-- [ ] **TDAY-02**: User sees running total (grams or capsules) for today
+- [x] **TDAY-01**: User sees doses taken today vs daily target on a single screen
+- [x] **TDAY-02**: User sees running total (grams or capsules) for today
 - [x] **TDAY-03**: User sees time since last dose
 - [x] **TDAY-04**: User can access dose log and craving log from the today screen
 
@@ -126,11 +126,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DOSE-05 | Phase 2 | Complete |
 | DOSE-06 | Phase 2 | Complete |
 | DOSE-07 | Phase 2 | Complete |
-| CRAV-01 | Phase 2 | Pending |
-| CRAV-02 | Phase 2 | Pending |
-| CRAV-03 | Phase 2 | Pending |
-| TDAY-01 | Phase 2 | Pending |
-| TDAY-02 | Phase 2 | Pending |
+| CRAV-01 | Phase 2 | Complete |
+| CRAV-02 | Phase 2 | Complete |
+| CRAV-03 | Phase 2 | Complete |
+| TDAY-01 | Phase 2 | Complete |
+| TDAY-02 | Phase 2 | Complete |
 | TDAY-03 | Phase 2 | Complete |
 | TDAY-04 | Phase 2 | Complete |
 | HIST-01 | Phase 2 | Complete |
