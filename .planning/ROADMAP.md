@@ -12,7 +12,7 @@ Four phases that build from the data foundation outward: storage layer first, th
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - Local-first data layer, storage persistence, and PWA manifest
+- [x] **Phase 1: Foundation** - Local-first data layer, storage persistence, and PWA manifest (completed 2026-03-10)
 - [ ] **Phase 2: Core Logging Loop** - Dose entry, craving entry, Today screen, and history
 - [ ] **Phase 3: Onboarding, Taper Plan, and Goals** - Baseline gate, plan generation, soft goals, and milestones
 - [ ] **Phase 4: Progress and Insights** - Charts, trends, craving resistance, and gentle insight cards
@@ -28,7 +28,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. User can configure preferred unit (grams or capsules) and capsule weight, and the setting persists across app restarts
   3. App requests persistent storage on init — `navigator.storage.persist()` returns true and is confirmed in DevTools Storage
   4. App installs as a PWA (has manifest, service worker) and launches offline after first visit
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 
 Plans:
 - [ ] 01-01-PLAN.md — Data layer: Dexie DB, Zustand store, useHasMounted hook, tests
@@ -76,7 +76,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 1/2 | In Progress|  |
+| 1. Foundation | 2/2 | Complete   | 2026-03-10 |
 | 2. Core Logging Loop | 0/? | Not started | - |
 | 3. Onboarding, Taper Plan, and Goals | 0/? | Not started | - |
 | 4. Progress and Insights | 0/? | Not started | - |
