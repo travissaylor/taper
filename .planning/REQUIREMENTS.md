@@ -39,17 +39,17 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Onboarding
 
-- [ ] **ONBD-01**: New user goes through onboarding: unit config → baseline week → taper plan → soft goals
+- [x] **ONBD-01**: New user goes through onboarding: unit config → baseline week → taper plan → soft goals
 - [ ] **ONBD-02**: Baseline week: user logs naturally for 5-7 days with no goals or targets shown
 - [ ] **ONBD-03**: App clearly communicates baseline purpose ("learning your pattern")
-- [ ] **ONBD-04**: After baseline, app suggests taper schedule based on ~10% weekly reduction from average
+- [x] **ONBD-04**: After baseline, app suggests taper schedule based on ~10% weekly reduction from average
 - [ ] **ONBD-05**: User can accept, adjust, or ignore the suggested taper plan
 
 ### Taper Plan & Goals
 
-- [ ] **PLAN-01**: User can set a soft goal: reduce total daily amount
-- [ ] **PLAN-02**: User can set a soft goal: reduce number of doses per day
-- [ ] **PLAN-03**: User can set a soft goal: push first dose later each day
+- [x] **PLAN-01**: User can set a soft goal: reduce total daily amount
+- [x] **PLAN-02**: User can set a soft goal: reduce number of doses per day
+- [x] **PLAN-03**: User can set a soft goal: push first dose later each day
 - [ ] **PLAN-04**: Goals are framed as directional progress, not binary pass/fail
 
 ### Progress Visualization
@@ -61,9 +61,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Milestones
 
-- [ ] **MILE-01**: User earns permanent milestones that cannot be lost (not streak counters)
-- [ ] **MILE-02**: Milestones based on cumulative facts (e.g., "first day under 10g", "first time waiting until noon")
-- [ ] **MILE-03**: A bad day does not erase any earned milestone
+- [x] **MILE-01**: User earns permanent milestones that cannot be lost (not streak counters)
+- [x] **MILE-02**: Milestones based on cumulative facts (e.g., "first day under 10g", "first time waiting until noon")
+- [x] **MILE-03**: A bad day does not erase any earned milestone
 
 ### Insights
 
@@ -135,18 +135,18 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TDAY-04 | Phase 2 | Complete |
 | HIST-01 | Phase 2 | Complete |
 | HIST-02 | Phase 2 | Complete |
-| ONBD-01 | Phase 3 | Pending |
+| ONBD-01 | Phase 3 | Complete |
 | ONBD-02 | Phase 3 | Pending |
 | ONBD-03 | Phase 3 | Pending |
-| ONBD-04 | Phase 3 | Pending |
+| ONBD-04 | Phase 3 | Complete |
 | ONBD-05 | Phase 3 | Pending |
-| PLAN-01 | Phase 3 | Pending |
-| PLAN-02 | Phase 3 | Pending |
-| PLAN-03 | Phase 3 | Pending |
+| PLAN-01 | Phase 3 | Complete |
+| PLAN-02 | Phase 3 | Complete |
+| PLAN-03 | Phase 3 | Complete |
 | PLAN-04 | Phase 3 | Pending |
-| MILE-01 | Phase 3 | Pending |
-| MILE-02 | Phase 3 | Pending |
-| MILE-03 | Phase 3 | Pending |
+| MILE-01 | Phase 3 | Complete |
+| MILE-02 | Phase 3 | Complete |
+| MILE-03 | Phase 3 | Complete |
 | PROG-01 | Phase 4 | Pending |
 | PROG-02 | Phase 4 | Pending |
 | PROG-03 | Phase 4 | Pending |

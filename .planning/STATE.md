@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 02-core-logging-loop-04-PLAN.md
-last_updated: "2026-03-10T14:29:40.916Z"
+stopped_at: Completed 03-onboarding-taper-plan-and-goals-01-PLAN.md
+last_updated: "2026-03-10T15:03:18.821Z"
 last_activity: 2026-03-09 — Roadmap created
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 6
-  completed_plans: 6
+  total_plans: 10
+  completed_plans: 7
   percent: 0
 ---
 
@@ -56,6 +56,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-core-logging-loop P02 | 2min | 2 tasks | 3 files |
 | Phase 02-core-logging-loop P03 | 8min | 2 tasks | 7 files |
 | Phase 02-core-logging-loop P04 | 7min | 2 tasks | 8 files |
+| Phase 03-onboarding-taper-plan-and-goals P01 | 8min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,9 @@ Recent decisions affecting current work:
 - [Phase 02-core-logging-loop]: Set<string> of YYYY-MM-DD strings for O(1) calendar dot lookup instead of array includes
 - [Phase 02-core-logging-loop]: vi.useFakeTimers() must be called AFTER async DB operations — fake-indexeddb hangs when fake timers intercept its internal Promise resolution
 - [Phase 02-core-logging-loop]: Test useTodayStats query logic directly (not via renderHook + useLiveQuery) for reliable synchronous assertions
+- [Phase 03-onboarding-taper-plan-and-goals]: Dexie v2 repeats all v1 store definitions (doses, cravings, settings) — required by Dexie versioning API
+- [Phase 03-onboarding-taper-plan-and-goals]: evaluateMilestones uses db.milestones.put() not add() — put is idempotent when id is the primary key
+- [Phase 03-onboarding-taper-plan-and-goals]: first_day_under_baseline skips when weeklyReductionTargetGrams is null (taper plan not accepted)
 
 ### Pending Todos
 
@@ -95,6 +99,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T14:25:43.856Z
-Stopped at: Completed 02-core-logging-loop-04-PLAN.md
+Last session: 2026-03-10T15:03:18.818Z
+Stopped at: Completed 03-onboarding-taper-plan-and-goals-01-PLAN.md
 Resume file: None
