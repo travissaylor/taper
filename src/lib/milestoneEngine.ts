@@ -15,7 +15,7 @@ export const MILESTONE_DEFINITIONS = [
   {
     id: 'five_days_logged',
     label: 'Five days of data',
-    description: "You have a week's worth of honest data.",
+    description: 'You have five days of honest data to work from.',
   },
   {
     id: 'first_day_under_baseline',

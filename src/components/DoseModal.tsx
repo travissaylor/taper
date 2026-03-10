@@ -107,7 +107,8 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-green-50 flex flex-col">
+    <div className="fixed inset-0 z-50 bg-green-50 flex flex-col"
+      style={{ padding: 'env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)' }}>
       {/* Header */}
       <div className="flex items-center justify-between p-4">
         <button
@@ -192,7 +193,7 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
           disabled={isConfirmDisabled}
           className="bg-green-600 text-white rounded-xl py-4 text-lg font-medium w-full disabled:opacity-40 disabled:cursor-not-allowed active:bg-green-700"
         >
-          Confirm
+          Log dose
         </button>
       </div>
 

@@ -76,7 +76,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
   if (!validDate) {
     return (
       <main className="bg-green-50 min-h-screen">
-        <div className="max-w-md mx-auto px-4 py-6 text-center">
+        <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6 text-center">
           <p className="text-gray-500 mb-4">Invalid date</p>
           <button
             onClick={() => router.push('/history')}
@@ -92,7 +92,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
   if (data === undefined) {
     return (
       <main className="bg-green-50 min-h-screen">
-        <div className="max-w-md mx-auto px-4 py-6 flex items-center justify-center h-32 text-gray-400">
+        <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6 flex items-center justify-center h-32 text-gray-400">
           Loading...
         </div>
       </main>
@@ -115,7 +115,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
 
   return (
     <main className="bg-green-50 min-h-screen">
-    <div className="max-w-md mx-auto px-4 py-6">
+    <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6">
       {/* Top navigation row */}
       <div className="flex items-center justify-between mb-4">
         <button
@@ -128,14 +128,14 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => router.push(`/history/${prevDate}`)}
-            className="p-1 text-gray-500 active:text-gray-700"
+            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 active:text-gray-700 rounded-lg active:bg-gray-100 transition-colors"
             aria-label="previous day"
           >
             ‹
           </button>
           <button
             onClick={() => router.push(`/history/${nextDate}`)}
-            className="p-1 text-gray-500 active:text-gray-700"
+            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 active:text-gray-700 rounded-lg active:bg-gray-100 transition-colors"
             aria-label="next day"
           >
             ›
@@ -156,7 +156,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
       {/* Entry list */}
       {items.length === 0 ? (
         <div className="text-center py-12 text-gray-400">
-          <p>No entries for this day</p>
+          <p>No entries on this day</p>
         </div>
       ) : (
         <ul className="space-y-2">
@@ -195,7 +195,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
                         </span>
                         {(item.entry as Craving).intensity && (
                           <span className="ml-2 text-xs text-gray-400">
-                            intensity {(item.entry as Craving).intensity}
+                            {(item.entry as Craving).intensity}/5
                           </span>
                         )}
                       </div>

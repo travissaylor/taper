@@ -42,7 +42,7 @@ export default function HistoryPage() {
 
   return (
     <main className="bg-green-50 min-h-screen">
-    <div className="max-w-md mx-auto px-4 py-6">
+    <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6">
       {/* Month navigation header */}
       <div className="flex items-center justify-between mb-4">
         <button

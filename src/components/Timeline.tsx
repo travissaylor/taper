@@ -35,7 +35,7 @@ export function Timeline({ doses, cravings }: TimelineProps) {
   if (entries.length === 0) {
     return (
       <div className="text-center py-8 text-green-400 text-sm">
-        No entries yet today. Tap below to log.
+        Nothing logged yet today. Use the buttons below to start.
       </div>
     );
   }
@@ -71,7 +71,7 @@ export function Timeline({ doses, cravings }: TimelineProps) {
                 <span className="text-green-600">Craving resisted</span>
                 {craving.intensity != null && (
                   <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-500">
-                    intensity {craving.intensity}
+                    {craving.intensity}/5
                   </span>
                 )}
               </div>

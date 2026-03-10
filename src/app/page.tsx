@@ -56,7 +56,7 @@ export default function TodayScreen() {
 
   return (
     <main className="bg-green-50 min-h-screen">
-      <div className="max-w-md mx-auto px-4 py-6 flex flex-col gap-6">
+      <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6 flex flex-col gap-6">
         {/* Summary card / Baseline banner */}
         {isBaseline ? (
           <BaselineBanner
@@ -93,7 +93,7 @@ export default function TodayScreen() {
                 <p className="text-xs text-gray-600">Fewer than {dailyDoseCountGoal} doses daily</p>
               )}
               {firstDoseHourGoal !== null && (
-                <p className="text-xs text-gray-600">Wait until {firstDoseHourGoal}:00</p>
+                <p className="text-xs text-gray-600">Wait until {firstDoseHourGoal === 0 ? '12:00 AM' : firstDoseHourGoal < 12 ? `${firstDoseHourGoal}:00 AM` : firstDoseHourGoal === 12 ? '12:00 PM' : `${firstDoseHourGoal - 12}:00 PM`}</p>
               )}
             </div>
           </div>

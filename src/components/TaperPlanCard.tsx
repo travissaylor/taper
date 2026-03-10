@@ -108,7 +108,7 @@ export function TaperPlanCard() {
             onClick={handleConfirmAdjust}
             className="w-full py-3 rounded-xl bg-green-600 text-white font-semibold text-sm active:bg-green-700 transition-colors"
           >
-            Confirm
+            Set target
           </button>
           <button
             onClick={() => setIsAdjusting(false)}

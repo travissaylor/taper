@@ -82,7 +82,7 @@ export function CalendarGrid({
                 key={di}
                 onClick={() => onSelectDay(dateStr)}
                 className={[
-                  'aspect-square flex flex-col items-center justify-center',
+                  'aspect-square min-h-[44px] flex flex-col items-center justify-center',
                   'rounded-full text-sm transition-colors',
                   'active:bg-gray-100',
                   isToday ? 'ring-2 ring-green-300' : '',

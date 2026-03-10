@@ -29,12 +29,11 @@ export function SummaryCard({
           {totalAmount > 0 ? totalAmount.toFixed(unit === 'grams' ? 1 : 0) : '0'}
         </span>
         <span className="text-xl text-green-600">{unitLabel}</span>
-        <span className="text-xl text-gray-300">/ --</span>
       </div>
 
       {/* Placeholder target hint */}
       <p className="text-xs text-gray-400 mb-4">
-        Set a goal after your first week
+        Your daily goal will appear once your baseline is set
       </p>
 
       {/* Dose count and time since last dose */}

@@ -11,7 +11,7 @@ export default function SettingsPage() {
     // Prevent hydration mismatch — render skeleton until mounted
     return (
       <main className="flex min-h-screen flex-col items-center bg-green-50 px-6 py-12">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md sm:max-w-lg">
           <div className="h-8 w-24 animate-pulse rounded bg-green-200" />
         </div>
       </main>

@@ -72,7 +72,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
   }
 
   async function handleDelete() {
-    const confirmed = window.confirm('Delete this entry?');
+    const confirmed = window.confirm('Delete this entry? This can\'t be undone.');
     if (!confirmed) return;
 
     try {
@@ -132,7 +132,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
                   key={opt.value}
                   onClick={() => setMood(opt.value === mood ? undefined : opt.value)}
                   className={[
-                    'flex-1 py-1.5 rounded-full text-sm border transition-colors',
+                    'flex-1 py-2.5 rounded-full text-sm border transition-colors',
                     mood === opt.value
                       ? 'bg-green-600 text-white border-green-600'
                       : 'bg-white text-gray-600 border-gray-300',
@@ -176,19 +176,19 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="flex-1 py-2 bg-green-600 text-white rounded-lg text-sm font-medium active:bg-green-700 transition-colors disabled:opacity-40"
+          className="flex-1 py-3 bg-green-600 text-white rounded-lg text-sm font-medium active:bg-green-700 transition-colors disabled:opacity-40"
         >
           Save
         </button>
         <button
           onClick={onClose}
-          className="flex-1 py-2 bg-white text-gray-600 border border-gray-300 rounded-lg text-sm font-medium active:bg-gray-50 transition-colors"
+          className="flex-1 py-3 bg-white text-gray-600 border border-gray-300 rounded-lg text-sm font-medium active:bg-gray-50 transition-colors"
         >
           Cancel
         </button>
         <button
           onClick={handleDelete}
-          className="py-2 px-3 bg-red-500 text-white rounded-lg text-sm font-medium active:bg-red-700 transition-colors"
+          className="py-3 px-4 bg-red-500 text-white rounded-lg text-sm font-medium active:bg-red-700 transition-colors"
           aria-label="delete"
         >
           Delete
