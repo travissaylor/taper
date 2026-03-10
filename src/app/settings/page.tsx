@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { usePreferences } from '@/lib/store';
 import { useHasMounted } from '@/hooks/useHasMounted';
 
@@ -22,13 +21,6 @@ export default function SettingsPage() {
   return (
     <main className="flex min-h-screen flex-col items-center bg-green-50 px-6 py-12">
       <div className="w-full max-w-md">
-        <Link
-          href="/"
-          className="mb-8 inline-flex items-center gap-1 text-sm text-green-600 hover:text-green-700"
-        >
-          &larr; Back
-        </Link>
-
         <h1 className="mb-8 text-2xl font-semibold text-green-800">Settings</h1>
 
         {/* Unit toggle */}
