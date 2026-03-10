@@ -6,6 +6,7 @@ import { applyNumpadKey } from '@/lib/numpadUtils';
 import { db } from '@/lib/db';
 import { usePreferences } from '@/lib/store';
 import type { Unit } from '@/lib/store';
+import { evaluateMilestones } from '@/lib/milestoneEngine';
 
 interface DoseModalProps {
   onClose: () => void;
@@ -72,6 +73,8 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
       timestamp: selectedTime.toISOString(),
       mood,
     });
+
+    await evaluateMilestones();
 
     const label =
       confirmedUnit === 'grams'
