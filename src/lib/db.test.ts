@@ -7,6 +7,7 @@ beforeEach(async () => {
     db.doses.clear(),
     db.cravings.clear(),
     db.settings.clear(),
+    db.milestones.clear(),
   ]);
 });
 
@@ -112,5 +113,74 @@ describe('db.settings', () => {
 
     const setting = await db.settings.get('test-key');
     expect(setting!.value).toBe('second');
+  });
+});
+
+describe('db.milestones', () => {
+  it('puts and retrieves a milestone by id', async () => {
+    const now = new Date().toISOString();
+    await db.milestones.put({
+      id: 'first_dose_logged',
+      earnedAt: now,
+      label: 'First dose logged',
+      description: 'You started tracking — the most important step.',
+    });
+
+    const milestone = await db.milestones.get('first_dose_logged');
+    expect(milestone).toBeDefined();
+    expect(milestone!.id).toBe('first_dose_logged');
+    expect(milestone!.earnedAt).toBe(now);
+    expect(milestone!.label).toBe('First dose logged');
+    expect(milestone!.description).toBe('You started tracking — the most important step.');
+  });
+
+  it('put is idempotent — same id written twice produces one row', async () => {
+    const now = new Date().toISOString();
+    await db.milestones.put({
+      id: 'first_dose_logged',
+      earnedAt: now,
+      label: 'First dose logged',
+      description: 'First.',
+    });
+    await db.milestones.put({
+      id: 'first_dose_logged',
+      earnedAt: now,
+      label: 'First dose logged',
+      description: 'Second.',
+    });
+
+    const all = await db.milestones.toArray();
+    expect(all).toHaveLength(1);
+    expect(all[0].description).toBe('Second.');
+  });
+
+  it('toArray returns all milestones', async () => {
+    const now = new Date().toISOString();
+    await db.milestones.put({
+      id: 'first_dose_logged',
+      earnedAt: now,
+      label: 'First dose logged',
+      description: 'A',
+    });
+    await db.milestones.put({
+      id: 'first_craving_logged',
+      earnedAt: now,
+      label: 'First craving resisted',
+      description: 'B',
+    });
+
+    const all = await db.milestones.toArray();
+    expect(all).toHaveLength(2);
+  });
+
+  it('v1 stores (doses, cravings, settings) still work after v2 migration', async () => {
+    const timestamp = new Date().toISOString();
+    await db.doses.add({ amount: 1, unit: 'grams', gramsEquivalent: 1, timestamp });
+    await db.cravings.add({ timestamp });
+    await db.settings.put({ key: 'test', value: 'val' });
+
+    expect(await db.doses.count()).toBe(1);
+    expect(await db.cravings.count()).toBe(1);
+    expect(await db.settings.count()).toBe(1);
   });
 });

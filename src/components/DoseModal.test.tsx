@@ -10,7 +10,7 @@ beforeEach(() => {
   usePreferences.setState({
     unit: 'grams',
     capsuleWeight: 0.5,
-    onboardingComplete: false,
+    onboardingPhase: 'unit_setup',
   });
 });
 
