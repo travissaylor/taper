@@ -49,7 +49,7 @@ function isValidDateParam(dateStr: string): boolean {
 }
 
 export default function DayDetailPage({ params }: DayDetailPageProps) {
-  const { date } = params;
+  const { date } = use(params);
   const router = useRouter();
 
   const [editingKey, setEditingKey] = useState<string | null>(null);
