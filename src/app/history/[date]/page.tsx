@@ -172,29 +172,33 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
                   aria-label={`edit ${item.kind} entry`}
                 >
                   {/* Prefix symbol */}
-                  <span className="text-gray-400 text-lg leading-none">
+                  <span className={`text-lg leading-none ${item.kind === 'dose' ? 'text-green-500' : 'text-amber-400'}`}>
                     {item.kind === 'dose' ? '●' : '○'}
                   </span>
 
                   <div className="flex-1 min-w-0">
                     {item.kind === 'dose' ? (
                       <div>
-                        <span className="font-medium text-sm">
+                        <span className="font-medium text-sm text-green-800">
                           {(item.entry as Dose).amount} {(item.entry as Dose).unit}
                         </span>
-                        {(item.entry as Dose).mood && (
-                          <span className="ml-2 text-xs text-gray-400">
-                            {(item.entry as Dose).mood}
-                          </span>
+                        {(item.entry as Dose).mood === 'rough' && (
+                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">Rough</span>
+                        )}
+                        {(item.entry as Dose).mood === 'okay' && (
+                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">Okay</span>
+                        )}
+                        {(item.entry as Dose).mood === 'good' && (
+                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-600">Good</span>
                         )}
                       </div>
                     ) : (
                       <div>
-                        <span className="font-medium text-sm text-gray-700">
+                        <span className="font-medium text-sm text-amber-700">
                           Craving resisted
                         </span>
                         {(item.entry as Craving).intensity && (
-                          <span className="ml-2 text-xs text-gray-400">
+                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">
                             {(item.entry as Craving).intensity}/5
                           </span>
                         )}

@@ -20,10 +20,10 @@ function formatTimeOfDay(isoTimestamp: string): string {
   }).format(date);
 }
 
-const MOOD_LABELS: Record<string, string> = {
-  rough: 'Rough',
-  okay: 'Okay',
-  good: 'Good',
+const MOOD_CONFIG: Record<string, { label: string; bg: string; text: string }> = {
+  rough: { label: 'Rough', bg: 'bg-rose-50', text: 'text-rose-600' },
+  okay: { label: 'Okay', bg: 'bg-amber-50', text: 'text-amber-600' },
+  good: { label: 'Good', bg: 'bg-green-100', text: 'text-green-600' },
 };
 
 export function Timeline({ doses, cravings }: TimelineProps) {
@@ -56,9 +56,9 @@ export function Timeline({ doses, cravings }: TimelineProps) {
                 <span className="text-green-800 font-medium">
                   {dose.amount}{unitAbbrev}
                 </span>
-                {dose.mood && (
-                  <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-600">
-                    {MOOD_LABELS[dose.mood] ?? dose.mood}
+                {dose.mood && MOOD_CONFIG[dose.mood] && (
+                  <span className={`ml-2 text-xs px-2 py-0.5 rounded-full ${MOOD_CONFIG[dose.mood].bg} ${MOOD_CONFIG[dose.mood].text}`}>
+                    {MOOD_CONFIG[dose.mood].label}
                   </span>
                 )}
               </div>
@@ -69,11 +69,11 @@ export function Timeline({ doses, cravings }: TimelineProps) {
           const craving = item.entry as Craving;
           return (
             <div key={`craving-${craving.id ?? idx}`} className={`flex items-center gap-3 py-3 animate-fade-up ${staggerClass}`}>
-              <span className="text-green-400 text-lg leading-none">○</span>
+              <span className="text-amber-400 text-lg leading-none">○</span>
               <div className="flex-1">
-                <span className="text-green-600">Craving resisted</span>
+                <span className="text-amber-700">Craving resisted</span>
                 {craving.intensity != null && (
-                  <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-500">
+                  <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">
                     {craving.intensity}/5
                   </span>
                 )}

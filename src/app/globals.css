@@ -2,13 +2,33 @@
 
 :root {
   --background: #f0fdf4;
-  --foreground: #171717;
+  --foreground: #1a1a18;
 
   /* Taper color palette */
   --taper-green-50: #f0fdf4;
   --taper-green-100: #dcfce7;
   --taper-green-600: #16a34a;
   --taper-green-700: #15803d;
+
+  /* Semantic: cravings (warm amber) */
+  --taper-amber-50: #fffbeb;
+  --taper-amber-100: #fef3c7;
+  --taper-amber-200: #fde68a;
+  --taper-amber-500: #f59e0b;
+  --taper-amber-600: #d97706;
+  --taper-amber-700: #b45309;
+
+  /* Semantic: mood rough (muted rose) */
+  --taper-rose-50: #fff1f2;
+  --taper-rose-100: #ffe4e6;
+  --taper-rose-500: #f43f5e;
+  --taper-rose-600: #e11d48;
+
+  /* Semantic: mood okay (warm sand) */
+  --taper-sand-50: #fefce8;
+  --taper-sand-100: #fef9c3;
+  --taper-sand-500: #eab308;
+  --taper-sand-600: #ca8a04;
 }
 
 @theme inline {

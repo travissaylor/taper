@@ -93,7 +93,7 @@ export default function TodayScreen() {
           <button
             onClick={handleLogCraving}
             disabled={isSavingCraving}
-            className="flex-1 py-4 rounded-xl bg-white text-green-700 font-semibold text-base border-2 border-green-600 active:bg-green-50 active:scale-[0.97] transition-all duration-100 disabled:opacity-40"
+            className="flex-1 py-4 rounded-xl bg-white text-amber-700 font-semibold text-base border-2 border-amber-400 active:bg-amber-50 active:scale-[0.97] transition-all duration-100 disabled:opacity-40"
           >
             Log Craving
           </button>

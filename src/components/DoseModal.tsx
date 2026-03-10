@@ -72,10 +72,10 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
 
   const isConfirmDisabled = isSaving || input === '' || input === '.';
 
-  const moodTags: { label: string; value: Mood }[] = [
-    { label: 'Rough', value: 'rough' },
-    { label: 'Okay', value: 'okay' },
-    { label: 'Good', value: 'good' },
+  const moodTags: { label: string; value: Mood; activeClass: string }[] = [
+    { label: 'Rough', value: 'rough', activeClass: 'bg-rose-500 text-white border-rose-500' },
+    { label: 'Okay', value: 'okay', activeClass: 'bg-amber-500 text-white border-amber-500' },
+    { label: 'Good', value: 'good', activeClass: 'bg-green-600 text-white border-green-600' },
   ];
 
   return (
@@ -109,13 +109,13 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
 
         {/* Mood tags */}
         <div className="flex gap-2">
-          {moodTags.map(({ label, value }) => (
+          {moodTags.map(({ label, value, activeClass }) => (
             <button
               key={value}
               onClick={() => handleMoodToggle(value)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                 mood === value
-                  ? 'bg-green-600 text-white border-green-600'
+                  ? activeClass
                   : 'bg-white text-gray-600 border-gray-300'
               }`}
             >

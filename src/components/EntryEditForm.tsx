@@ -10,10 +10,10 @@ interface EntryEditFormProps {
   onClose: () => void;
 }
 
-const MOOD_OPTIONS: Array<{ value: Dose['mood']; label: string }> = [
-  { value: 'rough', label: 'Rough' },
-  { value: 'okay', label: 'Okay' },
-  { value: 'good', label: 'Good' },
+const MOOD_OPTIONS: Array<{ value: Dose['mood']; label: string; activeClass: string }> = [
+  { value: 'rough', label: 'Rough', activeClass: 'bg-rose-500 text-white border-rose-500' },
+  { value: 'okay', label: 'Okay', activeClass: 'bg-amber-500 text-white border-amber-500' },
+  { value: 'good', label: 'Good', activeClass: 'bg-green-600 text-white border-green-600' },
 ];
 
 /**
@@ -134,7 +134,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
                   className={[
                     'flex-1 py-2.5 rounded-full text-sm border transition-colors',
                     mood === opt.value
-                      ? 'bg-green-600 text-white border-green-600'
+                      ? opt.activeClass
                       : 'bg-white text-gray-600 border-gray-300',
                   ].join(' ')}
                   aria-label={`mood-${opt.value}`}
@@ -159,7 +159,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
                 className={[
                   'flex-1 py-1.5 rounded-lg text-sm border transition-colors',
                   intensity === level
-                    ? 'bg-green-500 text-white border-green-500'
+                    ? 'bg-amber-500 text-white border-amber-500'
                     : 'bg-white text-gray-600 border-gray-300',
                 ].join(' ')}
                 aria-label={`intensity-${level}`}
