@@ -31,8 +31,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 2/2 plans complete
 
 Plans:
-- [ ] 01-01-PLAN.md — Data layer: Dexie DB, Zustand store, useHasMounted hook, tests
-- [ ] 01-02-PLAN.md — PWA infrastructure, AppInit, settings page, layout updates
+- [x] 01-01-PLAN.md — Data layer: Dexie DB, Zustand store, useHasMounted hook, tests
+- [x] 01-02-PLAN.md — PWA infrastructure, AppInit, settings page, layout updates
 
 ### Phase 2: Core Logging Loop
 **Goal**: Users can log a dose or craving in under 10 seconds and see their day at a glance
@@ -44,7 +44,13 @@ Plans:
   3. User can log a craving with one tap (optional intensity rating) and it appears separately from doses
   4. Today screen shows doses taken today vs target, running total, and time since last dose — all on one screen
   5. User can view full chronological history and edit or delete any entry
-**Plans**: TBD
+**Plans:** 4 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Utility functions (numpad, date) and navigation infrastructure (TabBar)
+- [ ] 02-02-PLAN.md — Full-screen dose entry modal with custom numpad
+- [ ] 02-03-PLAN.md — History calendar view, day detail, and entry editing
+- [ ] 02-04-PLAN.md — Today screen with craving logging, summary stats, and timeline
 
 ### Phase 3: Onboarding, Taper Plan, and Goals
 **Goal**: New users are gently guided through baseline logging, receive a data-driven taper suggestion, and can set soft directional goals — with milestones that can never be lost
@@ -77,6 +83,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete    | 2026-03-10 |
-| 2. Core Logging Loop | 0/? | Not started | - |
+| 2. Core Logging Loop | 0/4 | Planning complete | - |
 | 3. Onboarding, Taper Plan, and Goals | 0/? | Not started | - |
 | 4. Progress and Insights | 0/? | Not started | - |
