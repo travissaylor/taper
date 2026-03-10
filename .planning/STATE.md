@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 03-onboarding-taper-plan-and-goals-02-PLAN.md
-last_updated: "2026-03-10T15:09:49.333Z"
+stopped_at: Completed 03-onboarding-taper-plan-and-goals-03-PLAN.md
+last_updated: "2026-03-10T15:09:57.182Z"
 last_activity: 2026-03-09 — Roadmap created
 progress:
   total_phases: 4
@@ -89,6 +89,8 @@ Recent decisions affecting current work:
 - [Phase 03-onboarding-taper-plan-and-goals]: first_day_under_baseline skips when weeklyReductionTargetGrams is null (taper plan not accepted)
 - [Phase 03-onboarding-taper-plan-and-goals]: OnboardingGate renders children before mount (SSR) to avoid hydration mismatch on Zustand persisted state
 - [Phase 03-onboarding-taper-plan-and-goals]: page.tsx reads both useTodayStats and useBaselineStats — baseline banner shows today's dose amount without target context
+- [Phase 03-onboarding-taper-plan-and-goals]: GoalSetupCard pre-fills daily amount goal from weeklyReductionTargetGrams if taper plan was accepted
+- [Phase 03-onboarding-taper-plan-and-goals]: Directional goal language only: Aim for less/fewer/wait longer — never pass/fail/target met
 
 ### Pending Todos
 
@@ -103,6 +105,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T15:09:32.797Z
-Stopped at: Completed 03-onboarding-taper-plan-and-goals-02-PLAN.md
+Last session: 2026-03-10T15:09:57.179Z
+Stopped at: Completed 03-onboarding-taper-plan-and-goals-03-PLAN.md
 Resume file: None

@@ -50,7 +50,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **PLAN-01**: User can set a soft goal: reduce total daily amount
 - [x] **PLAN-02**: User can set a soft goal: reduce number of doses per day
 - [x] **PLAN-03**: User can set a soft goal: push first dose later each day
-- [ ] **PLAN-04**: Goals are framed as directional progress, not binary pass/fail
+- [x] **PLAN-04**: Goals are framed as directional progress, not binary pass/fail
 
 ### Progress Visualization
 
@@ -143,7 +143,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PLAN-01 | Phase 3 | Complete |
 | PLAN-02 | Phase 3 | Complete |
 | PLAN-03 | Phase 3 | Complete |
-| PLAN-04 | Phase 3 | Pending |
+| PLAN-04 | Phase 3 | Complete |
 | MILE-01 | Phase 3 | Complete |
 | MILE-02 | Phase 3 | Complete |
 | MILE-03 | Phase 3 | Complete |
