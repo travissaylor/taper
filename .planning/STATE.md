@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 02-core-logging-loop-01-PLAN.md
-last_updated: "2026-03-10T14:15:52.966Z"
+stopped_at: Completed 02-core-logging-loop-02-PLAN.md
+last_updated: "2026-03-10T14:19:44.155Z"
 last_activity: 2026-03-09 — Roadmap created
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 6
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -53,6 +53,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01-foundation P01 | 2 | 2 tasks | 7 files |
 | Phase 01-foundation P02 | 2min | 2 tasks | 10 files |
 | Phase 02-core-logging-loop P01 | 7min | 2 tasks | 8 files |
+| Phase 02-core-logging-loop P02 | 2min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,8 @@ Recent decisions affecting current work:
 - [Phase 01-foundation]: Hand-written service worker (no Workbox/Serwist) — simpler, no build plugin dependency, shell cache only
 - [Phase 02-core-logging-loop]: Leading zero + digit replaces value (0+5=5) for cleaner numpad UX
 - [Phase 02-core-logging-loop]: TabBar startsWith check for /history/* path matching
+- [Phase 02-core-logging-loop]: Numpad is pure presentational — parent owns input string state via applyNumpadKey, enabling clean testability
+- [Phase 02-core-logging-loop]: DoseModal reads unit/capsuleWeight from usePreferences.getState() at confirm time to avoid stale closure when user toggles unit before confirming
 
 ### Pending Todos
 
@@ -86,6 +89,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T14:15:52.963Z
-Stopped at: Completed 02-core-logging-loop-01-PLAN.md
+Last session: 2026-03-10T14:19:44.152Z
+Stopped at: Completed 02-core-logging-loop-02-PLAN.md
 Resume file: None
