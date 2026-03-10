@@ -37,7 +37,7 @@ export function Timeline({ doses, cravings }: TimelineProps) {
       <div className="text-center py-12 animate-fade-up">
         <div className="text-3xl mb-3 opacity-30">○</div>
         <p className="text-teal-600 text-sm font-medium">Your day is a clean slate</p>
-        <p className="text-stone-400 text-xs mt-1">Tap a button below when you&apos;re ready</p>
+        <p className="text-stone-500 text-xs mt-1">Tap a button below when you&apos;re ready</p>
       </div>
     );
   }
@@ -62,7 +62,7 @@ export function Timeline({ doses, cravings }: TimelineProps) {
                   </span>
                 )}
               </div>
-              <span className="text-sm text-gray-400">{formatTimeOfDay(dose.timestamp)}</span>
+              <span className="text-sm text-stone-500">{formatTimeOfDay(dose.timestamp)}</span>
             </div>
           );
         } else {
@@ -78,7 +78,7 @@ export function Timeline({ doses, cravings }: TimelineProps) {
                   </span>
                 )}
               </div>
-              <span className="text-sm text-gray-400">{formatTimeOfDay(craving.timestamp)}</span>
+              <span className="text-sm text-stone-500">{formatTimeOfDay(craving.timestamp)}</span>
             </div>
           );
         }

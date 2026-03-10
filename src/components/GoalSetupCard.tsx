@@ -53,7 +53,7 @@ export function GoalSetupCard() {
           >
             Aim for less each day
           </label>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-stone-500">
             How many grams per day would feel like progress?
           </p>
           <div className="flex items-center gap-2 mt-1">
@@ -80,7 +80,7 @@ export function GoalSetupCard() {
           >
             Aim for fewer doses
           </label>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-stone-500">
             Fewer doses can mean less dependency on timing.
           </p>
           <div className="flex items-center gap-2 mt-1">
@@ -107,7 +107,7 @@ export function GoalSetupCard() {
           >
             Try to wait a bit longer
           </label>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-stone-500">
             Pushing back your first dose gradually can help.
           </p>
           <select

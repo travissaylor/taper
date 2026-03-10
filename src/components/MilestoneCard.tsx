@@ -21,7 +21,7 @@ export function MilestoneCard({ milestone, index = 0 }: MilestoneCardProps) {
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline justify-between gap-2">
           <span className="font-semibold text-gray-800 text-sm">{milestone.label}</span>
-          <span className="text-xs text-gray-400 shrink-0">{formatEarnedDate(milestone.earnedAt)}</span>
+          <span className="text-xs text-stone-500 shrink-0">{formatEarnedDate(milestone.earnedAt)}</span>
         </div>
         <p className="text-sm text-gray-500 mt-0.5">{milestone.description}</p>
       </div>

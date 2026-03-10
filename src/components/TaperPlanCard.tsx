@@ -86,7 +86,7 @@ export function TaperPlanCard() {
         <div className="flex items-center justify-between p-3 bg-stone-50 rounded-xl">
           <span className="text-sm text-gray-600">Suggested target</span>
           <span className="text-sm font-semibold text-teal-700">
-            {plan.weeklyTargetGrams}g/day <span className="text-xs text-gray-400">(~10% reduction)</span>
+            {plan.weeklyTargetGrams}g/day <span className="text-xs text-stone-500">(~10% reduction)</span>
           </span>
         </div>
       </div>
@@ -133,7 +133,7 @@ export function TaperPlanCard() {
           </button>
           <button
             onClick={handleSkip}
-            className="w-full py-3 text-gray-400 text-sm font-medium active:text-gray-600 transition-colors"
+            className="w-full py-3 text-stone-500 text-sm font-medium active:text-gray-600 transition-colors"
           >
             Skip for now
           </button>

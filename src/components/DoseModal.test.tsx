@@ -46,7 +46,7 @@ describe('DoseModal', () => {
 
   it('confirm button disabled when input empty', () => {
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
-    const confirmButton = screen.getByRole('button', { name: 'Confirm' });
+    const confirmButton = screen.getByRole('button', { name: 'Log dose' });
     expect((confirmButton as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -56,7 +56,7 @@ describe('DoseModal', () => {
     fireEvent.click(screen.getByRole('button', { name: '4' }));
     fireEvent.click(screen.getByRole('button', { name: '.' }));
     fireEvent.click(screen.getByRole('button', { name: '5' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log dose' }));
 
     await waitFor(async () => {
       const doses = await db.doses.toArray();
@@ -65,12 +65,11 @@ describe('DoseModal', () => {
     });
   });
 
-  it('reads unit from preferences — capsules toggle is active', () => {
+  it('reads unit from preferences — shows caps label when capsules selected', () => {
     usePreferences.setState({ unit: 'capsules' });
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
 
-    const capsulesBtn = screen.getByRole('button', { name: 'Capsules' });
-    expect(capsulesBtn.className).toContain('bg-teal-600');
+    expect(screen.getByText('caps')).toBeDefined();
   });
 
   it('dose timestamp is set to approximately now', async () => {
@@ -78,7 +77,7 @@ describe('DoseModal', () => {
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
 
     fireEvent.click(screen.getByRole('button', { name: '1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log dose' }));
 
     await waitFor(async () => {
       const doses = await db.doses.toArray();
@@ -94,7 +93,7 @@ describe('DoseModal', () => {
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
 
     fireEvent.click(screen.getByRole('button', { name: '2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log dose' }));
 
     await waitFor(async () => {
       const doses = await db.doses.toArray();
@@ -107,7 +106,7 @@ describe('DoseModal', () => {
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
 
     fireEvent.click(screen.getByRole('button', { name: '3' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Log dose' }));
 
     await waitFor(() => {
       expect(screen.getByText(/Logged/)).toBeDefined();

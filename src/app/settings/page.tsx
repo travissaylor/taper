@@ -109,7 +109,7 @@ export default function SettingsPage() {
           </section>
         )}
 
-        <p className="text-xs text-stone-400">
+        <p className="text-xs text-stone-500">
           All settings are stored locally on your device.
         </p>
 

@@ -43,7 +43,7 @@ export function SummaryCard({
         </span>
         <span className="text-xl text-teal-600">{unitLabel}</span>
         {dailyAmountGoalGrams != null && (
-          <span className="text-sm text-gray-400 ml-auto">/ {dailyAmountGoalGrams}g goal</span>
+          <span className="text-sm text-stone-500 ml-auto">/ {dailyAmountGoalGrams}g goal</span>
         )}
       </div>
 
@@ -52,14 +52,14 @@ export function SummaryCard({
         <span>
           {doseCount} {doseCount === 1 ? 'dose' : 'doses'} today
           {dailyDoseCountGoal != null && (
-            <span className="text-gray-400"> / {dailyDoseCountGoal} goal</span>
+            <span className="text-stone-500"> / {dailyDoseCountGoal} goal</span>
           )}
         </span>
         <span>{timeSinceLabel}</span>
       </div>
 
       {firstDoseHourGoal != null && (
-        <p className="text-xs text-gray-400 mt-2">
+        <p className="text-xs text-stone-500 mt-2">
           First dose goal: {formatHour(firstDoseHourGoal)}
         </p>
       )}

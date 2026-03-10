@@ -15,7 +15,7 @@ export function TabBar() {
     `flex flex-1 flex-col items-center py-3 text-xs transition-colors duration-200 ${
       isActive(href)
         ? 'text-teal-700 font-medium'
-        : 'text-stone-400'
+        : 'text-stone-500'
     }`;
 
   return (

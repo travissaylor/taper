@@ -92,7 +92,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
   if (data === undefined) {
     return (
       <main className="bg-white min-h-screen">
-        <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6 flex items-center justify-center h-32 text-gray-400">
+        <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6 flex items-center justify-center h-32 text-stone-500">
           Loading...
         </div>
       </main>
@@ -155,7 +155,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
 
       {/* Entry list */}
       {items.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-stone-500">
           <p>No entries on this day</p>
         </div>
       ) : (
@@ -204,7 +204,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
                         )}
                       </div>
                     )}
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-xs text-stone-500 mt-0.5">
                       {formatTime(item.entry.timestamp)}
                     </p>
                   </div>

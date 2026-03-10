@@ -93,7 +93,7 @@ function UnitSetupStep() {
             className="w-full p-3 border border-gray-200 rounded-xl text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-400"
             placeholder="0.5"
           />
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-stone-500">
             Common capsule sizes: 0.5g (size 00), 0.4g (size 0)
           </p>
         </div>
@@ -140,7 +140,7 @@ function BaselineStep() {
           />
         </div>
         {!isReady && (
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-stone-500">
             Keep logging naturally. Your taper plan will be ready soon.
           </p>
         )}

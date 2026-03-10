@@ -58,7 +58,7 @@ export function CalendarGrid({
         {DAY_HEADERS.map((d, i) => (
           <div
             key={i}
-            className="text-center text-xs font-medium text-gray-400 py-1"
+            className="text-center text-xs font-semibold text-stone-600 py-1"
           >
             {d}
           </div>
@@ -85,11 +85,11 @@ export function CalendarGrid({
                   'aspect-square min-h-[44px] flex flex-col items-center justify-center',
                   'rounded-full text-sm transition-colors',
                   'active:bg-gray-100 active:scale-90 transition-transform duration-100',
-                  isToday ? 'ring-2 ring-teal-300' : '',
+                  isToday ? 'ring-2 ring-teal-600' : '',
                 ].join(' ')}
                 aria-label={`${MONTH_NAMES[month]} ${day}, ${year}${hasEntries ? ', has entries' : ''}`}
               >
-                <span className={isToday ? 'font-semibold' : ''}>{day}</span>
+                <span className={`${isToday ? 'font-bold text-stone-900' : 'font-medium text-stone-800'}`}>{day}</span>
                 {hasEntries ? (
                   <span className="w-1.5 h-1.5 rounded-full bg-teal-500 mt-0.5" />
                 ) : (
