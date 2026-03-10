@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed quick-2 update color palette plan
-last_updated: "2026-03-10T21:53:28Z"
-last_activity: 2026-03-10 - Completed quick task 2
+stopped_at: Completed 04-progress-and-insights 04-01-PLAN.md
+last_updated: "2026-03-10T22:55:02.676Z"
+last_activity: "2026-03-10 - Completed quick task 2: Update color palette for better readability and modern aesthetics"
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
+  total_plans: 13
+  completed_plans: 11
   percent: 0
 ---
 
@@ -60,6 +60,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-onboarding-taper-plan-and-goals P02 | 4min | 2 tasks | 11 files |
 | Phase 03-onboarding-taper-plan-and-goals P03 | 4min | 2 tasks | 6 files |
 | Phase 03-onboarding-taper-plan-and-goals P04 | 2min | 2 tasks | 2 files |
+| Phase 04-progress-and-insights P01 | 3min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -96,6 +97,9 @@ Recent decisions affecting current work:
 - [Phase quick-1]: Deterministic seed with UTC-anchored timestamps for timezone-safe, predictable test data
 - [Phase quick-2]: Teal-600 (#0d9488) as primary accent: 4.6:1 contrast on white, calming but modern
 - [Phase quick-2]: Warm stone grays for neutral palette; white backgrounds for clean modern look
+- [Phase 04-progress-and-insights]: getDailyGrams uses midnight cutoff (setHours 0,0,0,0) so partial days are not excluded mid-day
+- [Phase 04-progress-and-insights]: getFirstDoseByDay: no zero-fill for days with no doses — sparse is accurate, zero-fill would be misleading for first-dose charts
+- [Phase 04-progress-and-insights]: computeInsights emits lightest_day for 7-13 days too (not just 14+) — useful feedback before 14-day window
 
 ### Pending Todos
 
@@ -117,6 +121,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T21:53:28Z
-Stopped at: Completed quick-2 update color palette plan
+Last session: 2026-03-10T22:55:02.673Z
+Stopped at: Completed 04-progress-and-insights 04-01-PLAN.md
 Resume file: None

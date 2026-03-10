@@ -54,9 +54,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Progress Visualization
 
-- [ ] **PROG-01**: User sees weekly bar chart of total daily consumption with downward trend visible
-- [ ] **PROG-02**: User sees dose delay chart: average time of first dose trending later
-- [ ] **PROG-03**: User sees craving resistance rate (cravings logged vs doses taken ratio)
+- [x] **PROG-01**: User sees weekly bar chart of total daily consumption with downward trend visible
+- [x] **PROG-02**: User sees dose delay chart: average time of first dose trending later
+- [x] **PROG-03**: User sees craving resistance rate (cravings logged vs doses taken ratio)
 - [ ] **PROG-04**: Progress framing uses "lightest week" / "best day" language, never shame
 
 ### Milestones
@@ -67,9 +67,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Insights
 
-- [ ] **INSI-01**: User sees gentle insight cards based on their data patterns
-- [ ] **INSI-02**: Insights include time-of-day patterns, dose delay improvements, weekly comparisons
-- [ ] **INSI-03**: Insights show graceful empty state when insufficient data (<7 days)
+- [x] **INSI-01**: User sees gentle insight cards based on their data patterns
+- [x] **INSI-02**: Insights include time-of-day patterns, dose delay improvements, weekly comparisons
+- [x] **INSI-03**: Insights show graceful empty state when insufficient data (<7 days)
 
 ### History
 
@@ -147,13 +147,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MILE-01 | Phase 3 | Complete |
 | MILE-02 | Phase 3 | Complete |
 | MILE-03 | Phase 3 | Complete |
-| PROG-01 | Phase 4 | Pending |
-| PROG-02 | Phase 4 | Pending |
-| PROG-03 | Phase 4 | Pending |
+| PROG-01 | Phase 4 | Complete |
+| PROG-02 | Phase 4 | Complete |
+| PROG-03 | Phase 4 | Complete |
 | PROG-04 | Phase 4 | Pending |
-| INSI-01 | Phase 4 | Pending |
-| INSI-02 | Phase 4 | Pending |
-| INSI-03 | Phase 4 | Pending |
+| INSI-01 | Phase 4 | Complete |
+| INSI-02 | Phase 4 | Complete |
+| INSI-03 | Phase 4 | Complete |
 
 **Coverage:**
 - v1 requirements: 39 total

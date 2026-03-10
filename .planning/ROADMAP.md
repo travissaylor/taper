@@ -79,7 +79,7 @@ Plans:
   2. User sees a dose delay chart showing average first-dose time trending later each week
   3. User sees craving resistance rate (logged cravings vs doses taken) expressed as positive framing
   4. User sees gentle insight cards based on their data (time patterns, weekly comparisons, milestones) — empty state shown gracefully before 7 days of data
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
 - [ ] 04-01-PLAN.md — Data layer: aggregation hooks (daily grams, first-dose delay), insight engine, resistance stats, tests
@@ -96,4 +96,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | 1. Foundation | 2/2 | Complete    | 2026-03-10 |
 | 2. Core Logging Loop | 4/4 | Complete    | 2026-03-10 |
 | 3. Onboarding, Taper Plan, and Goals | 4/4 | Complete    | 2026-03-10 |
-| 4. Progress and Insights | 0/3 | Planning    | - |
+| 4. Progress and Insights | 1/3 | In Progress|  |
