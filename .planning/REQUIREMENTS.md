@@ -57,7 +57,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **PROG-01**: User sees weekly bar chart of total daily consumption with downward trend visible
 - [x] **PROG-02**: User sees dose delay chart: average time of first dose trending later
 - [x] **PROG-03**: User sees craving resistance rate (cravings logged vs doses taken ratio)
-- [ ] **PROG-04**: Progress framing uses "lightest week" / "best day" language, never shame
+- [x] **PROG-04**: Progress framing uses "lightest week" / "best day" language, never shame
 
 ### Milestones
 
@@ -150,7 +150,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PROG-01 | Phase 4 | Complete |
 | PROG-02 | Phase 4 | Complete |
 | PROG-03 | Phase 4 | Complete |
-| PROG-04 | Phase 4 | Pending |
+| PROG-04 | Phase 4 | Complete |
 | INSI-01 | Phase 4 | Complete |
 | INSI-02 | Phase 4 | Complete |
 | INSI-03 | Phase 4 | Complete |
