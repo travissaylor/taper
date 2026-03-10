@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation** - Local-first data layer, storage persistence, and PWA manifest (completed 2026-03-10)
 - [x] **Phase 2: Core Logging Loop** - Dose entry, craving entry, Today screen, and history (completed 2026-03-10)
 - [x] **Phase 3: Onboarding, Taper Plan, and Goals** - Baseline gate, plan generation, soft goals, and milestones (completed 2026-03-10)
-- [ ] **Phase 4: Progress and Insights** - Charts, trends, craving resistance, and gentle insight cards
+- [x] **Phase 4: Progress and Insights** - Charts, trends, craving resistance, and gentle insight cards (completed 2026-03-10)
 
 ## Phase Details
 
@@ -79,7 +79,7 @@ Plans:
   2. User sees a dose delay chart showing average first-dose time trending later each week
   3. User sees craving resistance rate (logged cravings vs doses taken) expressed as positive framing
   4. User sees gentle insight cards based on their data (time patterns, weekly comparisons, milestones) — empty state shown gracefully before 7 days of data
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 - [ ] 04-01-PLAN.md — Data layer: aggregation hooks (daily grams, first-dose delay), insight engine, resistance stats, tests
@@ -96,4 +96,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | 1. Foundation | 2/2 | Complete    | 2026-03-10 |
 | 2. Core Logging Loop | 4/4 | Complete    | 2026-03-10 |
 | 3. Onboarding, Taper Plan, and Goals | 4/4 | Complete    | 2026-03-10 |
-| 4. Progress and Insights | 2/3 | In Progress|  |
+| 4. Progress and Insights | 3/3 | Complete   | 2026-03-10 |
