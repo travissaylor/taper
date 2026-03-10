@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 03-onboarding-taper-plan-and-goals-01-PLAN.md
-last_updated: "2026-03-10T15:03:18.821Z"
+stopped_at: Completed 03-onboarding-taper-plan-and-goals-02-PLAN.md
+last_updated: "2026-03-10T15:09:32.799Z"
 last_activity: 2026-03-09 — Roadmap created
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 10
-  completed_plans: 7
+  completed_plans: 9
   percent: 0
 ---
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-core-logging-loop P03 | 8min | 2 tasks | 7 files |
 | Phase 02-core-logging-loop P04 | 7min | 2 tasks | 8 files |
 | Phase 03-onboarding-taper-plan-and-goals P01 | 8min | 2 tasks | 9 files |
+| Phase 03-onboarding-taper-plan-and-goals P02 | 4min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,8 @@ Recent decisions affecting current work:
 - [Phase 03-onboarding-taper-plan-and-goals]: Dexie v2 repeats all v1 store definitions (doses, cravings, settings) — required by Dexie versioning API
 - [Phase 03-onboarding-taper-plan-and-goals]: evaluateMilestones uses db.milestones.put() not add() — put is idempotent when id is the primary key
 - [Phase 03-onboarding-taper-plan-and-goals]: first_day_under_baseline skips when weeklyReductionTargetGrams is null (taper plan not accepted)
+- [Phase 03-onboarding-taper-plan-and-goals]: OnboardingGate renders children before mount (SSR) to avoid hydration mismatch on Zustand persisted state
+- [Phase 03-onboarding-taper-plan-and-goals]: page.tsx reads both useTodayStats and useBaselineStats — baseline banner shows today's dose amount without target context
 
 ### Pending Todos
 
@@ -99,6 +102,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T15:03:18.818Z
-Stopped at: Completed 03-onboarding-taper-plan-and-goals-01-PLAN.md
+Last session: 2026-03-10T15:09:32.797Z
+Stopped at: Completed 03-onboarding-taper-plan-and-goals-02-PLAN.md
 Resume file: None
