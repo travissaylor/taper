@@ -41,22 +41,23 @@ export default function HistoryPage() {
   }
 
   return (
+    <main className="bg-green-50 min-h-screen">
     <div className="max-w-md mx-auto px-4 py-6">
       {/* Month navigation header */}
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={goToPrevMonth}
-          className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+          className="p-2 rounded-lg text-gray-600 active:bg-gray-100 transition-colors"
           aria-label="Previous month"
         >
           ‹
         </button>
-        <h1 className="text-lg font-semibold">
+        <h1 className="text-lg font-semibold text-green-800">
           {MONTH_NAMES[currentMonth]} {currentYear}
         </h1>
         <button
           onClick={goToNextMonth}
-          className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+          className="p-2 rounded-lg text-gray-600 active:bg-gray-100 transition-colors"
           aria-label="Next month"
         >
           ›
@@ -77,5 +78,6 @@ export default function HistoryPage() {
         />
       )}
     </div>
+    </main>
   );
 }

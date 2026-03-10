@@ -24,6 +24,7 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
   const [selectedTime, setSelectedTime] = useState<Date>(() => new Date());
   const [mood, setMood] = useState<Mood | undefined>(undefined);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Keep local unit in sync with preference on mount
   useEffect(() => {
@@ -58,37 +59,46 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
   }
 
   async function handleConfirm() {
+    if (isSaving) return;
     const amount = parseFloat(input);
-    if (isNaN(amount) || input === '' || input === '.') return;
+    if (isNaN(amount) || amount <= 0 || input === '' || input === '.') return;
 
-    // Read fresh preferences at confirm time (Pitfall 6)
-    const { unit: confirmedUnit, capsuleWeight } = usePreferences.getState();
-    const gramsEquivalent =
-      confirmedUnit === 'grams' ? amount : amount * capsuleWeight;
+    setIsSaving(true);
 
-    await db.doses.add({
-      amount,
-      unit: confirmedUnit,
-      gramsEquivalent,
-      timestamp: selectedTime.toISOString(),
-      mood,
-    });
+    try {
+      // Read fresh preferences at confirm time (Pitfall 6)
+      const { unit: confirmedUnit, capsuleWeight } = usePreferences.getState();
+      const gramsEquivalent =
+        confirmedUnit === 'grams' ? amount : amount * capsuleWeight;
 
-    await evaluateMilestones();
+      await db.doses.add({
+        amount,
+        unit: confirmedUnit,
+        gramsEquivalent,
+        timestamp: selectedTime.toISOString(),
+        mood,
+      });
 
-    const label =
-      confirmedUnit === 'grams'
-        ? `Logged ${amount}g`
-        : `Logged ${amount} capsules`;
-    setToastMessage(label);
+      await evaluateMilestones();
 
-    setTimeout(() => {
-      setToastMessage(null);
-      onClose();
-    }, 1500);
+      const label =
+        confirmedUnit === 'grams'
+          ? `Logged ${amount}g`
+          : `Logged ${amount} capsules`;
+      setToastMessage(label);
+
+      setTimeout(() => {
+        setToastMessage(null);
+        onClose();
+      }, 1500);
+    } catch {
+      setToastMessage('Failed to save — please try again');
+      setIsSaving(false);
+      setTimeout(() => setToastMessage(null), 2000);
+    }
   }
 
-  const isConfirmDisabled = input === '' || input === '.';
+  const isConfirmDisabled = isSaving || input === '' || input === '.';
 
   const moodTags: { label: string; value: Mood }[] = [
     { label: 'Rough', value: 'rough' },
@@ -160,7 +170,7 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
               onClick={() => handleMoodToggle(value)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                 mood === value
-                  ? 'bg-green-500 text-white border-green-500'
+                  ? 'bg-green-600 text-white border-green-600'
                   : 'bg-white text-gray-600 border-gray-300'
               }`}
             >

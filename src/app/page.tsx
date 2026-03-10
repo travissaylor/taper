@@ -22,6 +22,7 @@ interface CravingToastState {
 export default function TodayScreen() {
   const [showDoseModal, setShowDoseModal] = useState(false);
   const [cravingToastState, setCravingToastState] = useState<CravingToastState | null>(null);
+  const [isSavingCraving, setIsSavingCraving] = useState(false);
 
   const stats = useTodayStats();
   const baselineStats = useBaselineStats();
@@ -37,9 +38,17 @@ export default function TodayScreen() {
   const isBaseline = hasMounted && onboardingPhase === 'baseline';
 
   async function handleLogCraving() {
-    const id = await db.cravings.add({ timestamp: new Date().toISOString() });
-    await evaluateMilestones();
-    setCravingToastState({ id: id as number });
+    if (isSavingCraving) return;
+    setIsSavingCraving(true);
+    try {
+      const id = await db.cravings.add({ timestamp: new Date().toISOString() });
+      await evaluateMilestones();
+      setCravingToastState({ id: id as number });
+    } catch {
+      // Silently fail — craving logging is low-stakes
+    } finally {
+      setIsSavingCraving(false);
+    }
   }
 
   // Avoid hydration mismatch for unit display from persisted Zustand state
@@ -74,7 +83,7 @@ export default function TodayScreen() {
         {hasMounted && onboardingPhase === 'complete' && (
           dailyAmountGoalGrams !== null || dailyDoseCountGoal !== null || firstDoseHourGoal !== null
         ) && (
-          <div className="bg-white rounded-2xl border border-green-100 px-5 py-4">
+          <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6">
             <p className="text-sm font-semibold text-green-700 mb-2">Your goals</p>
             <div className="flex flex-col gap-1">
               {dailyAmountGoalGrams !== null && (
@@ -100,7 +109,8 @@ export default function TodayScreen() {
           </button>
           <button
             onClick={handleLogCraving}
-            className="flex-1 py-4 rounded-xl bg-white text-green-700 font-semibold text-base border-2 border-green-600 active:bg-green-50 transition-colors"
+            disabled={isSavingCraving}
+            className="flex-1 py-4 rounded-xl bg-white text-green-700 font-semibold text-base border-2 border-green-600 active:bg-green-50 transition-colors disabled:opacity-40"
           >
             Log Craving
           </button>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { db, type Dose, type Craving } from '@/lib/db';
+import { usePreferences } from '@/lib/store';
 
 interface EntryEditFormProps {
   entry: Dose | Craving;
@@ -23,6 +24,9 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
   const isDose = type === 'dose';
   const dose = isDose ? (entry as Dose) : null;
   const craving = !isDose ? (entry as Craving) : null;
+  const capsuleWeight = usePreferences((s) => s.capsuleWeight);
+
+  const [isSaving, setIsSaving] = useState(false);
 
   // Dose fields
   const [amount, setAmount] = useState(dose?.amount ?? 0);
@@ -39,41 +43,52 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
   const [intensity, setIntensity] = useState<Craving['intensity']>(craving?.intensity);
 
   async function handleSave() {
-    if (isDose && dose) {
-      // Reconstruct the timestamp with the new time value
-      const existingDate = new Date(dose.timestamp);
-      if (timeValue) {
-        const [hours, minutes] = timeValue.split(':').map(Number);
-        existingDate.setHours(hours, minutes, 0, 0);
-      }
-      const updatedTimestamp = existingDate.toISOString();
+    if (isSaving) return;
+    setIsSaving(true);
 
-      await db.doses.update(dose.id, {
-        amount,
-        gramsEquivalent: dose.unit === 'grams' ? amount : amount * 0.5, // preserve capsule weight logic
-        timestamp: updatedTimestamp,
-        mood,
-      });
-    } else if (craving) {
-      await db.cravings.update(craving.id, { intensity });
+    try {
+      if (isDose && dose) {
+        // Reconstruct the timestamp with the new time value
+        const existingDate = new Date(dose.timestamp);
+        if (timeValue) {
+          const [hours, minutes] = timeValue.split(':').map(Number);
+          existingDate.setHours(hours, minutes, 0, 0);
+        }
+        const updatedTimestamp = existingDate.toISOString();
+
+        await db.doses.update(dose.id, {
+          amount,
+          gramsEquivalent: dose.unit === 'grams' ? amount : amount * capsuleWeight,
+          timestamp: updatedTimestamp,
+          mood,
+        });
+      } else if (craving) {
+        await db.cravings.update(craving.id, { intensity });
+      }
+      onClose();
+    } catch {
+      setIsSaving(false);
     }
-    onClose();
   }
 
   async function handleDelete() {
     const confirmed = window.confirm('Delete this entry?');
     if (!confirmed) return;
 
-    if (isDose && dose) {
-      await db.doses.delete(dose.id);
-    } else if (craving) {
-      await db.cravings.delete(craving.id);
+    try {
+      if (isDose && dose) {
+        await db.doses.delete(dose.id);
+      } else if (craving) {
+        await db.cravings.delete(craving.id);
+      }
+      onClose();
+    } catch {
+      // Entry may already be deleted
     }
-    onClose();
   }
 
   return (
-    <div className="mt-2 p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-4">
+    <div className="mt-2 p-4 bg-green-50/50 border border-green-100 rounded-xl space-y-4">
       {isDose && dose ? (
         <>
           {/* Amount field */}
@@ -117,9 +132,9 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
                   key={opt.value}
                   onClick={() => setMood(opt.value === mood ? undefined : opt.value)}
                   className={[
-                    'flex-1 py-1.5 rounded-lg text-sm border transition-colors',
+                    'flex-1 py-1.5 rounded-full text-sm border transition-colors',
                     mood === opt.value
-                      ? 'bg-green-500 text-white border-green-500'
+                      ? 'bg-green-600 text-white border-green-600'
                       : 'bg-white text-gray-600 border-gray-300',
                   ].join(' ')}
                   aria-label={`mood-${opt.value}`}
@@ -160,19 +175,20 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
       <div className="flex gap-2 pt-1">
         <button
           onClick={handleSave}
-          className="flex-1 py-2 bg-green-500 text-white rounded-lg text-sm font-medium hover:bg-green-600 active:bg-green-700 transition-colors"
+          disabled={isSaving}
+          className="flex-1 py-2 bg-green-600 text-white rounded-lg text-sm font-medium active:bg-green-700 transition-colors disabled:opacity-40"
         >
           Save
         </button>
         <button
           onClick={onClose}
-          className="flex-1 py-2 bg-white text-gray-600 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+          className="flex-1 py-2 bg-white text-gray-600 border border-gray-300 rounded-lg text-sm font-medium active:bg-gray-50 transition-colors"
         >
           Cancel
         </button>
         <button
           onClick={handleDelete}
-          className="py-2 px-3 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 active:bg-red-700 transition-colors"
+          className="py-2 px-3 bg-red-500 text-white rounded-lg text-sm font-medium active:bg-red-700 transition-colors"
           aria-label="delete"
         >
           Delete

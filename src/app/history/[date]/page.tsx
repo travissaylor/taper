@@ -41,19 +41,29 @@ function getAdjacentDate(dateStr: string, delta: number): string {
   return `${y}-${m}-${dd}`;
 }
 
+function isValidDateParam(dateStr: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const d = new Date(year, month - 1, day);
+  return d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day;
+}
+
 export default function DayDetailPage({ params }: DayDetailPageProps) {
   const { date } = params;
   const router = useRouter();
 
   const [editingKey, setEditingKey] = useState<string | null>(null);
 
+  const validDate = isValidDateParam(date);
+
   // Compute ISO bounds for the day
   const { startISO, endISO } = useMemo(() => {
+    if (!validDate) return { startISO: '', endISO: '' };
     const [year, month, day] = date.split('-').map(Number);
     const start = new Date(year, month - 1, day, 0, 0, 0, 0);
     const end = new Date(year, month - 1, day, 23, 59, 59, 999);
     return { startISO: start.toISOString(), endISO: end.toISOString() };
-  }, [date]);
+  }, [date, validDate]);
 
   const data = useLiveQuery(async () => {
     const [doses, cravings] = await Promise.all([
@@ -63,11 +73,29 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
     return { doses, cravings };
   }, [startISO, endISO]);
 
+  if (!validDate) {
+    return (
+      <main className="bg-green-50 min-h-screen">
+        <div className="max-w-md mx-auto px-4 py-6 text-center">
+          <p className="text-gray-500 mb-4">Invalid date</p>
+          <button
+            onClick={() => router.push('/history')}
+            className="text-sm text-green-600 underline"
+          >
+            Back to calendar
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   if (data === undefined) {
     return (
-      <div className="max-w-md mx-auto px-4 py-6 flex items-center justify-center h-32 text-gray-400">
-        Loading...
-      </div>
+      <main className="bg-green-50 min-h-screen">
+        <div className="max-w-md mx-auto px-4 py-6 flex items-center justify-center h-32 text-gray-400">
+          Loading...
+        </div>
+      </main>
     );
   }
 
@@ -86,12 +114,13 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
   const nextDate = getAdjacentDate(date, 1);
 
   return (
+    <main className="bg-green-50 min-h-screen">
     <div className="max-w-md mx-auto px-4 py-6">
       {/* Top navigation row */}
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={() => router.push('/history')}
-          className="text-sm text-gray-500 hover:text-gray-700"
+          className="text-sm text-gray-500 underline"
           aria-label="back to calendar"
         >
           ← Calendar
@@ -99,14 +128,14 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => router.push(`/history/${prevDate}`)}
-            className="p-1 text-gray-500 hover:text-gray-700"
+            className="p-1 text-gray-500 active:text-gray-700"
             aria-label="previous day"
           >
             ‹
           </button>
           <button
             onClick={() => router.push(`/history/${nextDate}`)}
-            className="p-1 text-gray-500 hover:text-gray-700"
+            className="p-1 text-gray-500 active:text-gray-700"
             aria-label="next day"
           >
             ›
@@ -116,7 +145,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
 
       {/* Date header */}
       <div className="mb-4">
-        <h1 className="text-lg font-semibold">{formatDateDisplay(date)}</h1>
+        <h1 className="text-lg font-semibold text-green-800">{formatDateDisplay(date)}</h1>
         {doses.length > 0 && (
           <p className="text-sm text-gray-500 mt-0.5">
             Total: {totalGrams % 1 === 0 ? totalGrams : totalGrams.toFixed(2)}g
@@ -136,9 +165,9 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
             const isEditing = editingKey === key;
 
             return (
-              <li key={key} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <li key={key} className="bg-white border border-green-100 rounded-xl overflow-hidden">
                 <button
-                  className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-gray-50 active:bg-gray-100 transition-colors"
+                  className="w-full text-left px-4 py-3 flex items-center gap-3 active:bg-gray-50 transition-colors"
                   onClick={() => setEditingKey(isEditing ? null : key)}
                   aria-label={`edit ${item.kind} entry`}
                 >
@@ -194,5 +223,6 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
         </ul>
       )}
     </div>
+    </main>
   );
 }

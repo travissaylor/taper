@@ -4,6 +4,7 @@ import "./globals.css";
 import { AppInit } from "@/components/AppInit";
 import { TabBar } from "@/components/TabBar";
 import { OnboardingGate } from "@/components/OnboardingGate";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,11 +40,13 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <AppInit />
-        <TabBar />
-        <OnboardingGate>
-          {children}
-        </OnboardingGate>
+        <ErrorBoundary>
+          <AppInit />
+          <TabBar />
+          <OnboardingGate>
+            {children}
+          </OnboardingGate>
+        </ErrorBoundary>
       </body>
     </html>
   );
