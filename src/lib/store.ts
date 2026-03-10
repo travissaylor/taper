@@ -62,7 +62,7 @@ export const usePreferences = create<PreferencesState>()(
           }
           delete s.onboardingComplete;
         }
-        return s as PreferencesState;
+        return s as unknown as PreferencesState;
       },
     }
   )

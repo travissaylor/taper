@@ -1,11 +1,39 @@
 'use client';
 
+import { useState } from 'react';
 import { usePreferences } from '@/lib/store';
 import { useHasMounted } from '@/hooks/useHasMounted';
+import { db } from '@/lib/db';
+import { seedSampleData } from '@/lib/seed';
 
 export default function SettingsPage() {
   const hasMounted = useHasMounted();
   const { unit, capsuleWeight, setUnit, setCapsuleWeight } = usePreferences();
+  const [seedStatus, setSeedStatus] = useState<'idle' | 'loading' | 'done'>('idle');
+  const [clearStatus, setClearStatus] = useState<'idle' | 'loading' | 'done'>('idle');
+
+  async function handleSeed() {
+    setSeedStatus('loading');
+    await seedSampleData();
+    setSeedStatus('done');
+    setTimeout(() => window.location.reload(), 1000);
+  }
+
+  async function handleClear() {
+    setClearStatus('loading');
+    await db.doses.clear();
+    await db.cravings.clear();
+    await db.milestones.clear();
+    usePreferences.setState({
+      onboardingPhase: 'unit_setup',
+      dailyAmountGoalGrams: null,
+      dailyDoseCountGoal: null,
+      firstDoseHourGoal: null,
+      weeklyReductionTargetGrams: null,
+    });
+    setClearStatus('done');
+    setTimeout(() => window.location.reload(), 1000);
+  }
 
   if (!hasMounted) {
     // Prevent hydration mismatch — render skeleton until mounted
@@ -84,6 +112,37 @@ export default function SettingsPage() {
         <p className="text-xs text-green-400">
           All settings are stored locally on your device.
         </p>
+
+        {/* Developer Tools */}
+        <section className="mt-12 border-t border-green-200 pt-8">
+          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-green-700">
+            Developer Tools
+          </h2>
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={handleSeed}
+              disabled={seedStatus === 'loading' || seedStatus === 'done'}
+              className="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {seedStatus === 'loading'
+                ? 'Seeding...'
+                : seedStatus === 'done'
+                ? 'Done! Reload to see data.'
+                : 'Seed Sample Data'}
+            </button>
+            <button
+              onClick={handleClear}
+              disabled={clearStatus === 'loading' || clearStatus === 'done'}
+              className="w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-60"
+            >
+              {clearStatus === 'loading'
+                ? 'Clearing...'
+                : clearStatus === 'done'
+                ? 'Done! Reloading...'
+                : 'Clear All Data'}
+            </button>
+          </div>
+        </section>
       </div>
     </main>
   );
