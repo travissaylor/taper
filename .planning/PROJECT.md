@@ -10,38 +10,63 @@ Every interaction makes logging a dose or craving take less than 10 seconds, so 
 
 ## Requirements
 
+## Current Milestone: v1.1 Refactor & Simplify
+
+**Goal:** Strip the app down to a cleaner, more minimal experience — taper plan as first-class citizen, device keyboard instead of custom numpad, redesigned logging drawers, and visual cleanup.
+
+**Target features:**
+- Taper plan as first-class citizen (set goals upfront, no baseline gate)
+- Dose logging via bottom drawer with device keyboard and mood gradient slider
+- Craving logging redesigned with intensity slider (same drawer pattern)
+- Clean Today page (tap-toggle grams/capsules, time since last dose, days until done)
+- Taper plan visualization on Progress page (actual vs plan, future projections)
+- History rework (entries below calendar, shared component with Today)
+- Visual cleanup (keep teal, remove yellows, icons-only nav)
+- Remove milestones, custom numpad, and baseline gate
+
 ### Validated
 
-- ✓ Next.js App Router with React 19 and TypeScript — existing
-- ✓ Tailwind CSS v4 styling with dark mode support — existing
-- ✓ pnpm package management — existing
+- ✓ Next.js App Router with React 19 and TypeScript — v1.0
+- ✓ Tailwind CSS v4 styling with dark mode support — v1.0
+- ✓ pnpm package management — v1.0
+- ✓ Local-only data storage (IndexedDB via Dexie, no accounts, no cloud) — v1.0
+- ✓ Unit conversion setup (capsule weight configuration) — v1.0
+- ✓ Dose logging with amount entry and unit memory — v1.0
+- ✓ Craving logging tracked separately from doses — v1.0
+- ✓ Today screen with running total and time since last dose — v1.0
+- ✓ Progress charts (weekly consumption, dose delay, craving resistance) — v1.0
+- ✓ Insight cards based on data patterns — v1.0
+- ✓ History calendar with entry editing — v1.0
+- ✓ Persistent storage (Safari ITP mitigation) — v1.0
+- ✓ PWA with offline support — v1.0
 
 ### Active
 
-- [ ] Baseline week logging (no goals, just capture natural usage)
-- [ ] Dose logging with grams/capsules toggle and fast numpad entry
-- [ ] Craving logging (resisted urges tracked separately from doses)
-- [ ] Today screen: doses vs target, running total, time since last dose
-- [ ] Progress screen: weekly consumption charts, dose delay trends, craving resistance rate
-- [ ] Insights/nudges as gentle cards (time patterns, milestones, encouragement)
-- [ ] Permanent milestones that can't be lost (not streak counters)
-- [ ] Taper plan: auto-suggested 10% weekly reduction from baseline
-- [ ] Soft goals: reduce amount, reduce doses, push first dose later
-- [ ] Unit conversion setup (capsule weight configuration)
-- [ ] Optional mood tags (one-tap: rough/okay/good)
-- [ ] Local-only data storage (no accounts, no cloud)
-- [ ] Onboarding flow: baseline → set plan → pick goals
+- [ ] Taper plan as first-class citizen (set current dose + weekly reduction upfront)
+- [ ] Dose logging via bottom drawer with device keyboard (no custom numpad)
+- [ ] Mood gradient slider on dose entry (red→yellow→green, 0-1 normalized)
+- [ ] Craving logging redesigned with intensity slider (same drawer pattern)
+- [ ] Today page: daily total (tap to toggle g/caps), time since last dose, days until taper done
+- [ ] Today entries list (editable inline or via detail screen)
+- [ ] Taper plan visualization on Progress page (actual vs plan line, future projections)
+- [ ] History rework: entries shown below calendar for selected day
+- [ ] Shared entry component between Today and History
+- [ ] Bottom nav: icons only (no text labels), more descriptive icons
+- [ ] Visual cleanup: keep teal, remove yellows, minimal aesthetic
+- [ ] Remove baseline gate (goals set upfront, insights suggest adjustments)
+- [ ] Remove milestones feature
+- [ ] Remove custom numpad
 
 ### Out of Scope
 
 - Social features / sharing — privacy is the whole point
 - User accounts / login — local-only by design
 - Push notifications — opt-in gentle cards only
-- Withdrawal symptom tracker — Phase 2
-- Journal prompts / trigger identification — Phase 2
-- Export to PDF — Phase 2
-- Customizable taper schedules with reminders — Phase 2
+- Withdrawal symptom tracker — future milestone
+- Journal prompts / trigger identification — future milestone
+- Export to PDF — future milestone
 - Real-time sync across devices — contradicts local-only philosophy
+- Milestones/achievements — removed in v1.1, may revisit later
 
 ## Context
 
@@ -71,4 +96,4 @@ Every interaction makes logging a dose or craving take less than 10 seconds, so 
 | Optional mood tags (one-tap) | Correlating mood with usage is valuable but mandatory logging kills compliance | — Pending |
 
 ---
-*Last updated: 2026-03-09 after initialization*
+*Last updated: 2026-03-10 after v1.1 milestone start*
