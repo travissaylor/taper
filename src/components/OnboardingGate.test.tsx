@@ -61,7 +61,7 @@ describe('OnboardingGate', () => {
     expect(screen.getByTestId('onboarding-flow').getAttribute('data-phase')).toBe('unit_setup');
   });
 
-  it('renders overlay with OnboardingFlow when phase is baseline', () => {
+  it('renders children (no overlay) when phase is baseline so user can log doses', () => {
     mockUsePreferences.mockImplementation((selector: (s: { onboardingPhase: string }) => unknown) =>
       selector({ onboardingPhase: 'baseline' })
     );
@@ -72,7 +72,8 @@ describe('OnboardingGate', () => {
       </OnboardingGate>
     );
 
-    expect(screen.getByTestId('onboarding-flow')).toBeDefined();
+    expect(screen.getByTestId('main-app')).toBeDefined();
+    expect(screen.queryByTestId('onboarding-flow')).toBeNull();
   });
 
   it('renders children during SSR (before mount) regardless of phase', () => {

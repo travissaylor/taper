@@ -1,5 +1,6 @@
 'use client';
 
+import { usePreferences } from '@/lib/store';
 import type { Unit } from '@/lib/store';
 
 interface BaselineBannerProps {
@@ -9,15 +10,21 @@ interface BaselineBannerProps {
 }
 
 export function BaselineBanner({ dayCount, totalAmount, unit }: BaselineBannerProps) {
+  const setOnboardingPhase = usePreferences((s) => s.setOnboardingPhase);
   const unitLabel = unit === 'capsules' ? ' caps' : 'g';
   const progressPercent = Math.min(100, (dayCount / 5) * 100);
+  const isReady = dayCount >= 5;
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6 flex flex-col gap-4">
       <div>
-        <h2 className="text-xl font-semibold text-green-800">Learning your pattern</h2>
+        <h2 className="text-xl font-semibold text-green-800">
+          {isReady ? 'Baseline complete!' : 'Learning your pattern'}
+        </h2>
         <p className="text-sm text-gray-500 mt-1">
-          Keep logging naturally. Your taper plan will be ready in a few days.
+          {isReady
+            ? 'We have enough data to build your personalized taper plan.'
+            : 'Keep logging naturally. Your taper plan will be ready in a few days.'}
         </p>
       </div>
 
@@ -40,6 +47,15 @@ export function BaselineBanner({ dayCount, totalAmount, unit }: BaselineBannerPr
         </span>
         <span className="text-sm text-gray-500 ml-2">today</span>
       </div>
+
+      {isReady && (
+        <button
+          onClick={() => setOnboardingPhase('taper_plan')}
+          className="w-full py-3 rounded-xl bg-green-600 text-white font-semibold text-base active:bg-green-700 transition-colors"
+        >
+          See your taper plan
+        </button>
+      )}
     </div>
   );
 }

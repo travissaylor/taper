@@ -17,7 +17,7 @@ export function OnboardingGate({ children }: OnboardingGateProps) {
     return <>{children}</>;
   }
 
-  if (onboardingPhase === 'complete') {
+  if (onboardingPhase === 'complete' || onboardingPhase === 'baseline') {
     return <>{children}</>;
   }
 
