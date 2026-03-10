@@ -1,0 +1,165 @@
+# Requirements: Taper
+
+**Defined:** 2026-03-09
+**Core Value:** Every interaction makes logging a dose or craving take less than 10 seconds, so the user actually does it — because consistent tracking is what makes gradual reduction work.
+
+## v1 Requirements
+
+Requirements for initial release. Each maps to roadmap phases.
+
+### Data Foundation
+
+- [ ] **DATA-01**: All user data stored locally via IndexedDB (no server, no accounts, no analytics)
+- [ ] **DATA-02**: User can configure preferred unit (grams or capsules) during onboarding
+- [ ] **DATA-03**: User can set capsule weight for gram conversion (e.g., "my capsules are ~0.5g each")
+- [ ] **DATA-04**: App requests persistent storage to prevent browser eviction (Safari ITP mitigation)
+
+### Dose Logging
+
+- [ ] **DOSE-01**: User can log a dose with amount via numpad-style entry in under 10 seconds
+- [ ] **DOSE-02**: Dose unit (grams/capsules) remembered from last entry
+- [ ] **DOSE-03**: Dose time auto-fills to now but is editable
+- [ ] **DOSE-04**: User can optionally add a one-tap mood tag (rough/okay/good) to a dose
+- [ ] **DOSE-05**: User sees visual confirmation after logging a dose
+- [ ] **DOSE-06**: User can edit a previously logged dose
+- [ ] **DOSE-07**: User can delete a previously logged dose
+
+### Craving Tracking
+
+- [ ] **CRAV-01**: User can log a craving (urge felt but resisted) with one tap
+- [ ] **CRAV-02**: User can optionally rate craving intensity (1-5)
+- [ ] **CRAV-03**: Craving logs are tracked separately from dose logs
+
+### Today Screen
+
+- [ ] **TDAY-01**: User sees doses taken today vs daily target on a single screen
+- [ ] **TDAY-02**: User sees running total (grams or capsules) for today
+- [ ] **TDAY-03**: User sees time since last dose
+- [ ] **TDAY-04**: User can access dose log and craving log from the today screen
+
+### Onboarding
+
+- [ ] **ONBD-01**: New user goes through onboarding: unit config → baseline week → taper plan → soft goals
+- [ ] **ONBD-02**: Baseline week: user logs naturally for 5-7 days with no goals or targets shown
+- [ ] **ONBD-03**: App clearly communicates baseline purpose ("learning your pattern")
+- [ ] **ONBD-04**: After baseline, app suggests taper schedule based on ~10% weekly reduction from average
+- [ ] **ONBD-05**: User can accept, adjust, or ignore the suggested taper plan
+
+### Taper Plan & Goals
+
+- [ ] **PLAN-01**: User can set a soft goal: reduce total daily amount
+- [ ] **PLAN-02**: User can set a soft goal: reduce number of doses per day
+- [ ] **PLAN-03**: User can set a soft goal: push first dose later each day
+- [ ] **PLAN-04**: Goals are framed as directional progress, not binary pass/fail
+
+### Progress Visualization
+
+- [ ] **PROG-01**: User sees weekly bar chart of total daily consumption with downward trend visible
+- [ ] **PROG-02**: User sees dose delay chart: average time of first dose trending later
+- [ ] **PROG-03**: User sees craving resistance rate (cravings logged vs doses taken ratio)
+- [ ] **PROG-04**: Progress framing uses "lightest week" / "best day" language, never shame
+
+### Milestones
+
+- [ ] **MILE-01**: User earns permanent milestones that cannot be lost (not streak counters)
+- [ ] **MILE-02**: Milestones based on cumulative facts (e.g., "first day under 10g", "first time waiting until noon")
+- [ ] **MILE-03**: A bad day does not erase any earned milestone
+
+### Insights
+
+- [ ] **INSI-01**: User sees gentle insight cards based on their data patterns
+- [ ] **INSI-02**: Insights include time-of-day patterns, dose delay improvements, weekly comparisons
+- [ ] **INSI-03**: Insights show graceful empty state when insufficient data (<7 days)
+
+### History
+
+- [ ] **HIST-01**: User can view chronological log of all doses and cravings
+- [ ] **HIST-02**: User can edit or delete any historical entry
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Symptoms & Journaling
+
+- **SYMP-01**: User can track withdrawal symptoms (sleep quality, anxiety, physical discomfort)
+- **SYMP-02**: User can respond to "why am I taking it?" journal prompts for trigger identification
+
+### Export & Backup
+
+- **EXPRT-01**: User can export data to JSON file
+- **EXPRT-02**: User can export summary to PDF for doctor/therapist visit
+
+### Advanced Taper
+
+- **TAPR-01**: User can create customizable taper schedules beyond the default 10%
+- **TAPR-02**: User can set daily target reminders ("your target today is ≤ 8g")
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| User accounts / login | Local-only by design — no server, no auth |
+| Cloud sync | Contradicts privacy-first philosophy |
+| Social features / sharing | Kratom use carries stigma; privacy is the premise |
+| Push notifications / dose reminders | Dose reminders are use triggers — counterproductive for reduction |
+| Streak counters | Documented #1 cause of recovery app abandonment via shame spirals |
+| Abstinence framing / sobriety counter | Tapering is gradual reduction, not zero-date; binary framing punishes progress |
+| AI-generated insights | Local-only means no API calls; rule-based insights are sufficient |
+| Mandatory fields beyond amount | Every required field is a barrier to logging; optional fields preserve compliance |
+| Medication reminders | Scope creep into different product category |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| DATA-01 | — | Pending |
+| DATA-02 | — | Pending |
+| DATA-03 | — | Pending |
+| DATA-04 | — | Pending |
+| DOSE-01 | — | Pending |
+| DOSE-02 | — | Pending |
+| DOSE-03 | — | Pending |
+| DOSE-04 | — | Pending |
+| DOSE-05 | — | Pending |
+| DOSE-06 | — | Pending |
+| DOSE-07 | — | Pending |
+| CRAV-01 | — | Pending |
+| CRAV-02 | — | Pending |
+| CRAV-03 | — | Pending |
+| TDAY-01 | — | Pending |
+| TDAY-02 | — | Pending |
+| TDAY-03 | — | Pending |
+| TDAY-04 | — | Pending |
+| ONBD-01 | — | Pending |
+| ONBD-02 | — | Pending |
+| ONBD-03 | — | Pending |
+| ONBD-04 | — | Pending |
+| ONBD-05 | — | Pending |
+| PLAN-01 | — | Pending |
+| PLAN-02 | — | Pending |
+| PLAN-03 | — | Pending |
+| PLAN-04 | — | Pending |
+| PROG-01 | — | Pending |
+| PROG-02 | — | Pending |
+| PROG-03 | — | Pending |
+| PROG-04 | — | Pending |
+| MILE-01 | — | Pending |
+| MILE-02 | — | Pending |
+| MILE-03 | — | Pending |
+| INSI-01 | — | Pending |
+| INSI-02 | — | Pending |
+| INSI-03 | — | Pending |
+| HIST-01 | — | Pending |
+| HIST-02 | — | Pending |
+
+**Coverage:**
+- v1 requirements: 39 total
+- Mapped to phases: 0
+- Unmapped: 39 ⚠️
+
+---
+*Requirements defined: 2026-03-09*
+*Last updated: 2026-03-09 after initial definition*
