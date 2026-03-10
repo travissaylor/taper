@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 02-core-logging-loop-03-PLAN.md
-last_updated: "2026-03-10T14:20:54.584Z"
+stopped_at: Completed 02-core-logging-loop-04-PLAN.md
+last_updated: "2026-03-10T14:25:43.858Z"
 last_activity: 2026-03-09 — Roadmap created
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
   percent: 0
 ---
 
@@ -55,6 +55,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-core-logging-loop P01 | 7min | 2 tasks | 8 files |
 | Phase 02-core-logging-loop P02 | 2min | 2 tasks | 3 files |
 | Phase 02-core-logging-loop P03 | 8min | 2 tasks | 7 files |
+| Phase 02-core-logging-loop P04 | 7min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,8 @@ Recent decisions affecting current work:
 - [Phase 02-core-logging-loop]: DoseModal reads unit/capsuleWeight from usePreferences.getState() at confirm time to avoid stale closure when user toggles unit before confirming
 - [Phase 02-core-logging-loop]: Test useMonthEntries query logic directly to avoid useLiveQuery async complexity in tests
 - [Phase 02-core-logging-loop]: Set<string> of YYYY-MM-DD strings for O(1) calendar dot lookup instead of array includes
+- [Phase 02-core-logging-loop]: vi.useFakeTimers() must be called AFTER async DB operations — fake-indexeddb hangs when fake timers intercept its internal Promise resolution
+- [Phase 02-core-logging-loop]: Test useTodayStats query logic directly (not via renderHook + useLiveQuery) for reliable synchronous assertions
 
 ### Pending Todos
 
@@ -92,6 +95,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T14:20:54.582Z
-Stopped at: Completed 02-core-logging-loop-03-PLAN.md
+Last session: 2026-03-10T14:25:43.856Z
+Stopped at: Completed 02-core-logging-loop-04-PLAN.md
 Resume file: None
