@@ -14,13 +14,13 @@ export function TabBar() {
   const linkClass = (href: string) =>
     `flex flex-1 flex-col items-center py-3 text-xs transition-colors duration-200 ${
       isActive(href)
-        ? 'text-green-700 font-medium'
+        ? 'text-teal-700 font-medium'
         : 'text-stone-400'
     }`;
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-green-200 bg-white"
+      className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-stone-200 bg-white"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <Link href="/" className={linkClass('/')}>

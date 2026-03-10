@@ -55,7 +55,7 @@ export default function TodayScreen() {
   const displayUnit = hasMounted ? unit : 'grams';
 
   return (
-    <main className="bg-green-50 min-h-screen">
+    <main className="bg-white min-h-screen">
       <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6 flex flex-col gap-6">
         {/* Summary card / Baseline banner */}
         {isBaseline ? (
@@ -75,10 +75,10 @@ export default function TodayScreen() {
             firstDoseHourGoal={hasMounted ? firstDoseHourGoal : null}
           />
         ) : (
-          <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6 animate-pulse">
-            <div className="h-10 bg-green-100 rounded mb-3 w-32" />
-            <div className="h-4 bg-green-50 rounded w-48 mb-4" />
-            <div className="h-4 bg-green-50 rounded w-full" />
+          <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 animate-pulse">
+            <div className="h-10 bg-stone-100 rounded mb-3 w-32" />
+            <div className="h-4 bg-stone-50 rounded w-48 mb-4" />
+            <div className="h-4 bg-stone-50 rounded w-full" />
           </div>
         )}
 
@@ -86,7 +86,7 @@ export default function TodayScreen() {
         <div className="flex gap-3 animate-fade-up stagger-2">
           <button
             onClick={() => setShowDoseModal(true)}
-            className="flex-1 py-4 rounded-xl bg-green-600 text-white font-semibold text-base active:bg-green-700 active:scale-[0.97] transition-all duration-100"
+            className="flex-1 py-4 rounded-xl bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
           >
             Log Dose
           </button>
@@ -113,7 +113,7 @@ export default function TodayScreen() {
         {/* Milestones — only after onboarding complete and at least one earned */}
         {hasMounted && onboardingPhase === 'complete' && milestones && milestones.length > 0 && (
           <div className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold text-green-800">Milestones</h2>
+            <h2 className="text-lg font-semibold text-stone-900">Milestones</h2>
             {milestones.map((m, i) => (
               <MilestoneCard key={m.id} milestone={m} index={i} />
             ))}

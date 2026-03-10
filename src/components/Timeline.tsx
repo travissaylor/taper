@@ -23,7 +23,7 @@ function formatTimeOfDay(isoTimestamp: string): string {
 const MOOD_CONFIG: Record<string, { label: string; bg: string; text: string }> = {
   rough: { label: 'Rough', bg: 'bg-rose-50', text: 'text-rose-600' },
   okay: { label: 'Okay', bg: 'bg-amber-50', text: 'text-amber-600' },
-  good: { label: 'Good', bg: 'bg-green-100', text: 'text-green-600' },
+  good: { label: 'Good', bg: 'bg-teal-100', text: 'text-teal-700' },
 };
 
 export function Timeline({ doses, cravings }: TimelineProps) {
@@ -36,8 +36,8 @@ export function Timeline({ doses, cravings }: TimelineProps) {
     return (
       <div className="text-center py-12 animate-fade-up">
         <div className="text-3xl mb-3 opacity-30">○</div>
-        <p className="text-green-600 text-sm font-medium">Your day is a clean slate</p>
-        <p className="text-green-400 text-xs mt-1">Tap a button below when you&apos;re ready</p>
+        <p className="text-teal-600 text-sm font-medium">Your day is a clean slate</p>
+        <p className="text-stone-400 text-xs mt-1">Tap a button below when you&apos;re ready</p>
       </div>
     );
   }
@@ -51,9 +51,9 @@ export function Timeline({ doses, cravings }: TimelineProps) {
           const unitAbbrev = dose.unit === 'grams' ? 'g' : 'caps';
           return (
             <div key={`dose-${dose.id ?? idx}`} className={`flex items-center gap-3 py-3 animate-fade-up ${staggerClass}`}>
-              <span className="text-green-500 text-lg leading-none">●</span>
+              <span className="text-teal-500 text-lg leading-none">●</span>
               <div className="flex-1">
-                <span className="text-green-800 font-medium">
+                <span className="text-stone-900 font-medium">
                   {dose.amount}{unitAbbrev}
                 </span>
                 {dose.mood && MOOD_CONFIG[dose.mood] && (

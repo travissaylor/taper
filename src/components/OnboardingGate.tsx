@@ -25,7 +25,7 @@ export function OnboardingGate({ children }: OnboardingGateProps) {
   return (
     <>
       {children}
-      <div className="fixed inset-0 z-50 bg-green-50 overflow-y-auto">
+      <div className="fixed inset-0 z-50 bg-white overflow-y-auto">
         <OnboardingFlow currentPhase={onboardingPhase} />
       </div>
     </>

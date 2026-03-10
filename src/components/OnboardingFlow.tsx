@@ -37,7 +37,7 @@ function UnitSetupStep() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold text-green-800 mb-2">Welcome</h1>
+        <h1 className="text-2xl font-bold text-stone-900 mb-2">Welcome</h1>
         <p className="text-gray-600 text-sm">
           Let's set up how you measure your doses. You can change this later.
         </p>
@@ -46,7 +46,7 @@ function UnitSetupStep() {
       <div className="flex flex-col gap-3">
         <p className="text-sm font-medium text-gray-700">How do you measure?</p>
         <label className="flex items-center gap-3 p-4 bg-white rounded-xl border-2 cursor-pointer transition-colors"
-          style={{ borderColor: selectedUnit === 'grams' ? '#16a34a' : '#e5e7eb' }}
+          style={{ borderColor: selectedUnit === 'grams' ? '#0d9488' : '#e5e7eb' }}
         >
           <input
             type="radio"
@@ -54,7 +54,7 @@ function UnitSetupStep() {
             value="grams"
             checked={selectedUnit === 'grams'}
             onChange={() => setSelectedUnit('grams')}
-            className="text-green-600"
+            className="text-teal-600"
           />
           <div>
             <p className="font-medium text-gray-800">Grams</p>
@@ -62,7 +62,7 @@ function UnitSetupStep() {
           </div>
         </label>
         <label className="flex items-center gap-3 p-4 bg-white rounded-xl border-2 cursor-pointer transition-colors"
-          style={{ borderColor: selectedUnit === 'capsules' ? '#16a34a' : '#e5e7eb' }}
+          style={{ borderColor: selectedUnit === 'capsules' ? '#0d9488' : '#e5e7eb' }}
         >
           <input
             type="radio"
@@ -70,7 +70,7 @@ function UnitSetupStep() {
             value="capsules"
             checked={selectedUnit === 'capsules'}
             onChange={() => setSelectedUnit('capsules')}
-            className="text-green-600"
+            className="text-teal-600"
           />
           <div>
             <p className="font-medium text-gray-800">Capsules</p>
@@ -90,7 +90,7 @@ function UnitSetupStep() {
             onChange={(e) => setWeight(e.target.value)}
             step="0.1"
             min="0.1"
-            className="w-full p-3 border border-gray-200 rounded-xl text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-400"
+            className="w-full p-3 border border-gray-200 rounded-xl text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-400"
             placeholder="0.5"
           />
           <p className="text-xs text-gray-400">
@@ -101,7 +101,7 @@ function UnitSetupStep() {
 
       <button
         onClick={handleContinue}
-        className="w-full py-4 rounded-xl bg-green-600 text-white font-semibold text-base active:bg-green-700 transition-colors"
+        className="w-full py-4 rounded-xl bg-teal-600 text-white font-semibold text-base active:bg-teal-700 transition-colors"
       >
         Continue
       </button>
@@ -119,23 +119,23 @@ function BaselineStep() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-semibold text-green-800 mb-2">Learning your pattern</h1>
+        <h1 className="text-xl font-semibold text-stone-900 mb-2">Learning your pattern</h1>
         <p className="text-gray-600 text-sm">
           Keep logging naturally — no changes needed yet. We'll use your real pattern to build a
           personalized taper plan.
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-green-100 p-5 flex flex-col gap-3">
+      <div className="bg-white rounded-2xl border border-stone-200 p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <span className="text-sm text-gray-600">Baseline progress</span>
-          <span className="text-sm font-semibold text-green-600">
+          <span className="text-sm font-semibold text-teal-600">
             {dayCount} / 5 days
           </span>
         </div>
-        <div className="w-full bg-green-100 rounded-full h-2">
+        <div className="w-full bg-stone-200 rounded-full h-2">
           <div
-            className="bg-green-500 h-2 rounded-full transition-all"
+            className="bg-teal-500 h-2 rounded-full transition-all"
             style={{ width: `${Math.min(100, (dayCount / 5) * 100)}%` }}
           />
         </div>
@@ -149,13 +149,13 @@ function BaselineStep() {
       {isReady ? (
         <button
           onClick={() => setOnboardingPhase('taper_plan')}
-          className="w-full py-4 rounded-xl bg-green-600 text-white font-semibold text-base active:bg-green-700 transition-colors"
+          className="w-full py-4 rounded-xl bg-teal-600 text-white font-semibold text-base active:bg-teal-700 transition-colors"
         >
           See your plan
         </button>
       ) : (
-        <div className="p-4 bg-green-50 rounded-xl border border-green-100">
-          <p className="text-sm text-green-700 text-center">
+        <div className="p-4 bg-white rounded-xl border border-stone-200">
+          <p className="text-sm text-teal-700 text-center">
             Come back after logging a few more days
           </p>
         </div>
@@ -172,7 +172,7 @@ function TaperPlanStepWrapper() {
 
 export function OnboardingFlow({ currentPhase }: OnboardingFlowProps) {
   return (
-    <div className="flex min-h-screen items-start justify-center bg-green-50 pt-16 pb-8 px-4">
+    <div className="flex min-h-screen items-start justify-center bg-white pt-16 pb-8 px-4">
       <div className="w-full max-w-md">
         {currentPhase === 'unit_setup' && <UnitSetupStep />}
         {currentPhase === 'baseline' && <BaselineStep />}

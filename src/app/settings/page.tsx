@@ -38,22 +38,22 @@ export default function SettingsPage() {
   if (!hasMounted) {
     // Prevent hydration mismatch — render skeleton until mounted
     return (
-      <main className="flex min-h-screen flex-col items-center bg-green-50 px-6 py-12">
+      <main className="flex min-h-screen flex-col items-center bg-white px-6 py-12">
         <div className="w-full max-w-md sm:max-w-lg">
-          <div className="h-8 w-24 animate-pulse rounded bg-green-200" />
+          <div className="h-8 w-24 animate-pulse rounded bg-stone-200" />
         </div>
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center bg-green-50 px-6 py-12">
+    <main className="flex min-h-screen flex-col items-center bg-white px-6 py-12">
       <div className="w-full max-w-md">
-        <h1 className="mb-8 text-2xl font-semibold text-green-800">Settings</h1>
+        <h1 className="mb-8 text-2xl font-semibold text-stone-900">Settings</h1>
 
         {/* Unit toggle */}
         <section className="mb-8">
-          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-green-700">
+          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-teal-700">
             Preferred unit
           </h2>
           <div className="flex gap-3">
@@ -61,8 +61,8 @@ export default function SettingsPage() {
               onClick={() => setUnit('grams')}
               className={`flex-1 rounded-xl border-2 py-3 text-sm font-medium transition-colors ${
                 unit === 'grams'
-                  ? 'border-green-600 bg-green-600 text-white'
-                  : 'border-green-200 bg-white text-green-700 hover:border-green-400'
+                  ? 'border-teal-600 bg-teal-600 text-white'
+                  : 'border-stone-200 bg-white text-stone-700 hover:border-teal-400'
               }`}
             >
               Grams
@@ -71,8 +71,8 @@ export default function SettingsPage() {
               onClick={() => setUnit('capsules')}
               className={`flex-1 rounded-xl border-2 py-3 text-sm font-medium transition-colors ${
                 unit === 'capsules'
-                  ? 'border-green-600 bg-green-600 text-white'
-                  : 'border-green-200 bg-white text-green-700 hover:border-green-400'
+                  ? 'border-teal-600 bg-teal-600 text-white'
+                  : 'border-stone-200 bg-white text-stone-700 hover:border-teal-400'
               }`}
             >
               Capsules
@@ -83,7 +83,7 @@ export default function SettingsPage() {
         {/* Capsule weight — only visible when unit is capsules */}
         {unit === 'capsules' && (
           <section className="mb-8">
-            <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-green-700">
+            <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-teal-700">
               Grams per capsule
             </h2>
             <div className="flex items-center gap-3">
@@ -99,23 +99,23 @@ export default function SettingsPage() {
                     setCapsuleWeight(val);
                   }
                 }}
-                className="w-28 rounded-xl border-2 border-green-200 bg-white px-4 py-3 text-sm text-green-800 focus:border-green-600 focus:outline-none"
+                className="w-28 rounded-xl border-2 border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 focus:border-teal-600 focus:outline-none"
               />
-              <span className="text-sm text-green-600">g / capsule</span>
+              <span className="text-sm text-teal-600">g / capsule</span>
             </div>
-            <p className="mt-2 text-xs text-green-500">
+            <p className="mt-2 text-xs text-teal-500">
               Typical capsule weight is 0.5g. Adjust to match your capsules.
             </p>
           </section>
         )}
 
-        <p className="text-xs text-green-400">
+        <p className="text-xs text-stone-400">
           All settings are stored locally on your device.
         </p>
 
         {/* Developer Tools */}
-        <section className="mt-12 border-t border-green-200 pt-8">
-          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-green-700">
+        <section className="mt-12 border-t border-stone-200 pt-8">
+          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-teal-700">
             Developer Tools
           </h2>
           <div className="flex flex-col gap-3">

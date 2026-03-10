@@ -38,8 +38,8 @@ export function GoalSetupCard() {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6">
-      <h2 className="text-lg font-semibold text-green-800 mb-1">Set your goals</h2>
+    <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+      <h2 className="text-lg font-semibold text-stone-900 mb-1">Set your goals</h2>
       <p className="text-sm text-gray-500 mb-6">
         These are guidelines, not rules. Any progress counts.
       </p>
@@ -66,7 +66,7 @@ export function GoalSetupCard() {
               onChange={(e) => setDailyAmountInput(e.target.value)}
               placeholder="e.g. 5.0"
               aria-label="Aim for less each day"
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-green-400"
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-teal-400"
             />
             <span className="text-sm text-gray-500">grams per day</span>
           </div>
@@ -93,7 +93,7 @@ export function GoalSetupCard() {
               onChange={(e) => setDoseCountInput(e.target.value)}
               placeholder="e.g. 3"
               aria-label="Aim for fewer doses"
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-green-400"
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-teal-400"
             />
             <span className="text-sm text-gray-500">doses per day</span>
           </div>
@@ -115,7 +115,7 @@ export function GoalSetupCard() {
             value={firstDoseHourInput}
             onChange={(e) => setFirstDoseHourInput(e.target.value)}
             aria-label="Try to wait a bit longer"
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-44 mt-1 focus:outline-none focus:ring-2 focus:ring-green-400"
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm w-44 mt-1 focus:outline-none focus:ring-2 focus:ring-teal-400"
           >
             <option value="">No goal set</option>
             {hourOptions.map((hour) => (
@@ -129,7 +129,7 @@ export function GoalSetupCard() {
 
       <button
         onClick={handleDone}
-        className="mt-8 w-full py-4 rounded-xl bg-green-600 text-white font-semibold text-base active:bg-green-700 transition-colors"
+        className="mt-8 w-full py-4 rounded-xl bg-teal-600 text-white font-semibold text-base active:bg-teal-700 transition-colors"
       >
         Done
       </button>

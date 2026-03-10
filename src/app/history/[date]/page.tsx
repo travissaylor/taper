@@ -75,12 +75,12 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
 
   if (!validDate) {
     return (
-      <main className="bg-green-50 min-h-screen">
+      <main className="bg-white min-h-screen">
         <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6 text-center">
           <p className="text-gray-500 mb-4">Invalid date</p>
           <button
             onClick={() => router.push('/history')}
-            className="text-sm text-green-600 underline"
+            className="text-sm text-teal-600 underline"
           >
             Back to calendar
           </button>
@@ -91,7 +91,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
 
   if (data === undefined) {
     return (
-      <main className="bg-green-50 min-h-screen">
+      <main className="bg-white min-h-screen">
         <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6 flex items-center justify-center h-32 text-gray-400">
           Loading...
         </div>
@@ -114,7 +114,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
   const nextDate = getAdjacentDate(date, 1);
 
   return (
-    <main className="bg-green-50 min-h-screen">
+    <main className="bg-white min-h-screen">
     <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6">
       {/* Top navigation row */}
       <div className="flex items-center justify-between mb-4">
@@ -145,7 +145,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
 
       {/* Date header */}
       <div className="mb-4">
-        <h1 className="text-lg font-semibold text-green-800">{formatDateDisplay(date)}</h1>
+        <h1 className="text-lg font-semibold text-stone-900">{formatDateDisplay(date)}</h1>
         {doses.length > 0 && (
           <p className="text-sm text-gray-500 mt-0.5">
             Total: {totalGrams % 1 === 0 ? totalGrams : totalGrams.toFixed(2)}g
@@ -165,21 +165,21 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
             const isEditing = editingKey === key;
 
             return (
-              <li key={key} className="bg-white border border-green-100 rounded-xl overflow-hidden">
+              <li key={key} className="bg-white border border-stone-200 rounded-xl overflow-hidden">
                 <button
                   className="w-full text-left px-4 py-3 flex items-center gap-3 active:bg-gray-50 transition-colors"
                   onClick={() => setEditingKey(isEditing ? null : key)}
                   aria-label={`edit ${item.kind} entry`}
                 >
                   {/* Prefix symbol */}
-                  <span className={`text-lg leading-none ${item.kind === 'dose' ? 'text-green-500' : 'text-amber-400'}`}>
+                  <span className={`text-lg leading-none ${item.kind === 'dose' ? 'text-teal-500' : 'text-amber-400'}`}>
                     {item.kind === 'dose' ? '●' : '○'}
                   </span>
 
                   <div className="flex-1 min-w-0">
                     {item.kind === 'dose' ? (
                       <div>
-                        <span className="font-medium text-sm text-green-800">
+                        <span className="font-medium text-sm text-stone-900">
                           {(item.entry as Dose).amount} {(item.entry as Dose).unit}
                         </span>
                         {(item.entry as Dose).mood === 'rough' && (
@@ -189,7 +189,7 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
                           <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">Okay</span>
                         )}
                         {(item.entry as Dose).mood === 'good' && (
-                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-600">Good</span>
+                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-teal-100 text-teal-700">Good</span>
                         )}
                       </div>
                     ) : (

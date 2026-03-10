@@ -75,11 +75,11 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
   const moodTags: { label: string; value: Mood; activeClass: string }[] = [
     { label: 'Rough', value: 'rough', activeClass: 'bg-rose-500 text-white border-rose-500' },
     { label: 'Okay', value: 'okay', activeClass: 'bg-amber-500 text-white border-amber-500' },
-    { label: 'Good', value: 'good', activeClass: 'bg-green-600 text-white border-green-600' },
+    { label: 'Good', value: 'good', activeClass: 'bg-teal-600 text-white border-teal-600' },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-green-50 flex flex-col animate-slide-up"
+    <div className="fixed inset-0 z-50 bg-white flex flex-col animate-slide-up"
       style={{ padding: 'env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)' }}>
       {/* Header */}
       <div className="flex items-center justify-between p-4">
@@ -96,13 +96,13 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
 
       {/* Amount display */}
       <div className="flex-1 flex flex-col items-center justify-start px-4 gap-4 pt-2">
-        <div className="text-5xl font-bold text-green-800 min-h-[64px]">
+        <div className="text-5xl font-bold text-stone-900 min-h-[64px]">
           {input === '' ? (
             <span className="text-gray-300">0</span>
           ) : (
             <span>{input}</span>
           )}{' '}
-          <span className="text-2xl text-green-600">
+          <span className="text-2xl text-teal-600">
             {unit === 'grams' ? 'g' : 'caps'}
           </span>
         </div>
@@ -135,7 +135,7 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
         <button
           onClick={handleConfirm}
           disabled={isConfirmDisabled}
-          className="bg-green-600 text-white rounded-xl py-4 text-lg font-medium w-full disabled:opacity-40 disabled:cursor-not-allowed active:bg-green-700 transition-all duration-100 active:scale-[0.98]"
+          className="bg-teal-600 text-white rounded-xl py-4 text-lg font-medium w-full disabled:opacity-40 disabled:cursor-not-allowed active:bg-teal-700 transition-all duration-100 active:scale-[0.98]"
         >
           Log dose
         </button>
@@ -157,7 +157,7 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
       {/* Toast overlay */}
       {toastMessage && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="bg-green-600 text-white text-xl font-semibold px-8 py-5 rounded-2xl shadow-lg animate-scale-in flex items-center gap-3">
+          <div className="bg-teal-600 text-white text-xl font-semibold px-8 py-5 rounded-2xl shadow-lg animate-scale-in flex items-center gap-3">
             <AnimatedCheckmark size={24} className="text-white" />
             {toastMessage}
           </div>

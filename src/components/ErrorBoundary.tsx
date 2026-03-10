@@ -23,16 +23,16 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-green-50 flex items-center justify-center p-6">
-          <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6 max-w-sm text-center">
-            <p className="text-lg font-semibold text-green-800 mb-2">Something went wrong</p>
+        <div className="min-h-screen bg-white flex items-center justify-center p-6">
+          <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 max-w-sm text-center">
+            <p className="text-lg font-semibold text-stone-900 mb-2">Something went wrong</p>
             <p className="text-sm text-gray-500 mb-4">Your data is safe. Try reloading the app.</p>
             <button
               onClick={() => {
                 this.setState({ hasError: false });
                 window.location.reload();
               }}
-              className="px-6 py-3 bg-green-600 text-white rounded-xl font-medium active:bg-green-700"
+              className="px-6 py-3 bg-teal-600 text-white rounded-xl font-medium active:bg-teal-700"
             >
               Reload
             </button>

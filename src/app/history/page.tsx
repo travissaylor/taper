@@ -41,7 +41,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <main className="bg-green-50 min-h-screen">
+    <main className="bg-white min-h-screen">
     <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6">
       {/* Month navigation header */}
       <div className="flex items-center justify-between mb-4">
@@ -52,7 +52,7 @@ export default function HistoryPage() {
         >
           ‹
         </button>
-        <h1 className="text-lg font-semibold text-green-800">
+        <h1 className="text-lg font-semibold text-stone-900">
           {MONTH_NAMES[currentMonth]} {currentYear}
         </h1>
         <button
@@ -66,7 +66,7 @@ export default function HistoryPage() {
 
       {/* Calendar grid */}
       {isLoading ? (
-        <div className="w-full h-48 flex items-center justify-center text-green-300 text-sm">
+        <div className="w-full h-48 flex items-center justify-center text-stone-300 text-sm">
           <svg className="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" opacity="0.3" />
             <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

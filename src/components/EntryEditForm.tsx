@@ -13,7 +13,7 @@ interface EntryEditFormProps {
 const MOOD_OPTIONS: Array<{ value: Dose['mood']; label: string; activeClass: string }> = [
   { value: 'rough', label: 'Rough', activeClass: 'bg-rose-500 text-white border-rose-500' },
   { value: 'okay', label: 'Okay', activeClass: 'bg-amber-500 text-white border-amber-500' },
-  { value: 'good', label: 'Good', activeClass: 'bg-green-600 text-white border-green-600' },
+  { value: 'good', label: 'Good', activeClass: 'bg-teal-600 text-white border-teal-600' },
 ];
 
 /**
@@ -88,7 +88,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
   }
 
   return (
-    <div className="mt-2 p-4 bg-green-50/50 border border-green-100 rounded-xl space-y-4">
+    <div className="mt-2 p-4 bg-stone-50/50 border border-stone-200 rounded-xl space-y-4">
       {isDose && dose ? (
         <>
           {/* Amount field */}
@@ -102,7 +102,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
               step={dose.unit === 'grams' ? 0.1 : 1}
               value={amount}
               onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
               aria-label="amount"
             />
           </div>
@@ -116,7 +116,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
               type="time"
               value={timeValue}
               onChange={(e) => setTimeValue(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
               aria-label="time"
             />
           </div>
@@ -176,7 +176,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="flex-1 py-3 bg-green-600 text-white rounded-lg text-sm font-medium active:bg-green-700 transition-colors disabled:opacity-40"
+          className="flex-1 py-3 bg-teal-600 text-white rounded-lg text-sm font-medium active:bg-teal-700 transition-colors disabled:opacity-40"
         >
           Save
         </button>

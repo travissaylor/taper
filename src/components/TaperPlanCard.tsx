@@ -17,11 +17,11 @@ export function TaperPlanCard() {
   // Loading skeleton
   if (stats === undefined) {
     return (
-      <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6 animate-pulse flex flex-col gap-4">
-        <div className="h-6 bg-green-100 rounded w-48" />
-        <div className="h-4 bg-green-50 rounded w-64" />
-        <div className="h-4 bg-green-50 rounded w-56" />
-        <div className="h-10 bg-green-100 rounded" />
+      <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 animate-pulse flex flex-col gap-4">
+        <div className="h-6 bg-stone-100 rounded w-48" />
+        <div className="h-4 bg-stone-50 rounded w-64" />
+        <div className="h-4 bg-stone-50 rounded w-56" />
+        <div className="h-10 bg-stone-100 rounded" />
       </div>
     );
   }
@@ -31,8 +31,8 @@ export function TaperPlanCard() {
   // Edge case: not enough data
   if (avgDailyGrams === 0) {
     return (
-      <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6 flex flex-col gap-4">
-        <h2 className="text-xl font-semibold text-green-800">Your taper plan</h2>
+      <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 flex flex-col gap-4">
+        <h2 className="text-xl font-semibold text-stone-900">Your taper plan</h2>
         <p className="text-gray-500 text-sm">
           Not enough data yet. Keep logging and come back soon.
         </p>
@@ -68,24 +68,24 @@ export function TaperPlanCard() {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6 flex flex-col gap-5">
+    <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 flex flex-col gap-5">
       <div>
-        <h2 className="text-xl font-semibold text-green-800">Your taper plan</h2>
+        <h2 className="text-xl font-semibold text-stone-900">Your taper plan</h2>
         <p className="text-sm text-gray-500 mt-1">
           Based on your last {stats.dayCount} days of logging.
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between p-3 bg-green-50 rounded-xl">
+        <div className="flex items-center justify-between p-3 bg-stone-50 rounded-xl">
           <span className="text-sm text-gray-600">Your average</span>
           <span className="text-sm font-semibold text-gray-800">
             {plan.baselineAvgGrams}g/day
           </span>
         </div>
-        <div className="flex items-center justify-between p-3 bg-green-50 rounded-xl">
+        <div className="flex items-center justify-between p-3 bg-stone-50 rounded-xl">
           <span className="text-sm text-gray-600">Suggested target</span>
-          <span className="text-sm font-semibold text-green-700">
+          <span className="text-sm font-semibold text-teal-700">
             {plan.weeklyTargetGrams}g/day <span className="text-xs text-gray-400">(~10% reduction)</span>
           </span>
         </div>
@@ -102,11 +102,11 @@ export function TaperPlanCard() {
             onChange={(e) => setAdjustedTarget(e.target.value)}
             step="0.1"
             min="0.1"
-            className="w-full p-3 border border-gray-200 rounded-xl text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-400"
+            className="w-full p-3 border border-gray-200 rounded-xl text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-400"
           />
           <button
             onClick={handleConfirmAdjust}
-            className="w-full py-3 rounded-xl bg-green-600 text-white font-semibold text-sm active:bg-green-700 transition-colors"
+            className="w-full py-3 rounded-xl bg-teal-600 text-white font-semibold text-sm active:bg-teal-700 transition-colors"
           >
             Set target
           </button>
@@ -121,13 +121,13 @@ export function TaperPlanCard() {
         <div className="flex flex-col gap-3">
           <button
             onClick={handleAccept}
-            className="w-full py-4 rounded-xl bg-green-600 text-white font-semibold text-base active:bg-green-700 transition-colors"
+            className="w-full py-4 rounded-xl bg-teal-600 text-white font-semibold text-base active:bg-teal-700 transition-colors"
           >
             Sounds good
           </button>
           <button
             onClick={handleAdjustToggle}
-            className="w-full py-3 rounded-xl bg-white text-green-700 font-medium text-sm border-2 border-green-600 active:bg-green-50 transition-colors"
+            className="w-full py-3 rounded-xl bg-white text-teal-700 font-medium text-sm border-2 border-teal-600 active:bg-stone-50 transition-colors"
           >
             Adjust
           </button>

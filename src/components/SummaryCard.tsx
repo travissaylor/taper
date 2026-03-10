@@ -35,13 +35,13 @@ export function SummaryCard({
     : 'No doses yet';
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6 animate-fade-up">
+    <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 animate-fade-up">
       {/* Running total */}
       <div className="flex items-baseline gap-2 mb-1">
-        <span className="text-4xl font-bold text-green-800 transition-all duration-300">
+        <span className="text-4xl font-bold text-stone-900 transition-all duration-300">
           {totalAmount > 0 ? totalAmount.toFixed(unit === 'grams' ? 1 : 0) : '0'}
         </span>
-        <span className="text-xl text-green-600">{unitLabel}</span>
+        <span className="text-xl text-teal-600">{unitLabel}</span>
         {dailyAmountGoalGrams != null && (
           <span className="text-sm text-gray-400 ml-auto">/ {dailyAmountGoalGrams}g goal</span>
         )}
