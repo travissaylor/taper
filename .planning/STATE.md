@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Phase 2 context gathered
-last_updated: "2026-03-10T13:58:27.714Z"
+stopped_at: Completed 02-core-logging-loop-01-PLAN.md
+last_updated: "2026-03-10T14:15:52.966Z"
 last_activity: 2026-03-09 — Roadmap created
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
+  total_plans: 6
+  completed_plans: 3
   percent: 0
 ---
 
@@ -52,6 +52,7 @@ Progress: [░░░░░░░░░░] 0%
 *Updated after each plan completion*
 | Phase 01-foundation P01 | 2 | 2 tasks | 7 files |
 | Phase 01-foundation P02 | 2min | 2 tasks | 10 files |
+| Phase 02-core-logging-loop P01 | 7min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,8 @@ Recent decisions affecting current work:
 - [Phase 01-foundation]: Zustand persist stored under taper-preferences localStorage key; dose/craving records always in IndexedDB only
 - [Phase 01-foundation]: Warn-only on storage.persist() failure — no hard gate; app still functions without persistence guarantee
 - [Phase 01-foundation]: Hand-written service worker (no Workbox/Serwist) — simpler, no build plugin dependency, shell cache only
+- [Phase 02-core-logging-loop]: Leading zero + digit replaces value (0+5=5) for cleaner numpad UX
+- [Phase 02-core-logging-loop]: TabBar startsWith check for /history/* path matching
 
 ### Pending Todos
 
@@ -83,6 +86,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T13:58:27.712Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-core-logging-loop/02-CONTEXT.md
+Last session: 2026-03-10T14:15:52.963Z
+Stopped at: Completed 02-core-logging-loop-01-PLAN.md
+Resume file: None

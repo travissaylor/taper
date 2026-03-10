@@ -16,7 +16,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Dose Logging
 
-- [ ] **DOSE-01**: User can log a dose with amount via numpad-style entry in under 10 seconds
+- [x] **DOSE-01**: User can log a dose with amount via numpad-style entry in under 10 seconds
 - [ ] **DOSE-02**: Dose unit (grams/capsules) remembered from last entry
 - [ ] **DOSE-03**: Dose time auto-fills to now but is editable
 - [ ] **DOSE-04**: User can optionally add a one-tap mood tag (rough/okay/good) to a dose
@@ -34,8 +34,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **TDAY-01**: User sees doses taken today vs daily target on a single screen
 - [ ] **TDAY-02**: User sees running total (grams or capsules) for today
-- [ ] **TDAY-03**: User sees time since last dose
-- [ ] **TDAY-04**: User can access dose log and craving log from the today screen
+- [x] **TDAY-03**: User sees time since last dose
+- [x] **TDAY-04**: User can access dose log and craving log from the today screen
 
 ### Onboarding
 
@@ -119,7 +119,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DATA-02 | Phase 1 | Complete |
 | DATA-03 | Phase 1 | Complete |
 | DATA-04 | Phase 1 | Complete |
-| DOSE-01 | Phase 2 | Pending |
+| DOSE-01 | Phase 2 | Complete |
 | DOSE-02 | Phase 2 | Pending |
 | DOSE-03 | Phase 2 | Pending |
 | DOSE-04 | Phase 2 | Pending |
@@ -131,8 +131,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CRAV-03 | Phase 2 | Pending |
 | TDAY-01 | Phase 2 | Pending |
 | TDAY-02 | Phase 2 | Pending |
-| TDAY-03 | Phase 2 | Pending |
-| TDAY-04 | Phase 2 | Pending |
+| TDAY-03 | Phase 2 | Complete |
+| TDAY-04 | Phase 2 | Complete |
 | HIST-01 | Phase 2 | Pending |
 | HIST-02 | Phase 2 | Pending |
 | ONBD-01 | Phase 3 | Pending |
