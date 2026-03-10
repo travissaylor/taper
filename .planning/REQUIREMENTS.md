@@ -115,51 +115,51 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DATA-01 | — | Pending |
-| DATA-02 | — | Pending |
-| DATA-03 | — | Pending |
-| DATA-04 | — | Pending |
-| DOSE-01 | — | Pending |
-| DOSE-02 | — | Pending |
-| DOSE-03 | — | Pending |
-| DOSE-04 | — | Pending |
-| DOSE-05 | — | Pending |
-| DOSE-06 | — | Pending |
-| DOSE-07 | — | Pending |
-| CRAV-01 | — | Pending |
-| CRAV-02 | — | Pending |
-| CRAV-03 | — | Pending |
-| TDAY-01 | — | Pending |
-| TDAY-02 | — | Pending |
-| TDAY-03 | — | Pending |
-| TDAY-04 | — | Pending |
-| ONBD-01 | — | Pending |
-| ONBD-02 | — | Pending |
-| ONBD-03 | — | Pending |
-| ONBD-04 | — | Pending |
-| ONBD-05 | — | Pending |
-| PLAN-01 | — | Pending |
-| PLAN-02 | — | Pending |
-| PLAN-03 | — | Pending |
-| PLAN-04 | — | Pending |
-| PROG-01 | — | Pending |
-| PROG-02 | — | Pending |
-| PROG-03 | — | Pending |
-| PROG-04 | — | Pending |
-| MILE-01 | — | Pending |
-| MILE-02 | — | Pending |
-| MILE-03 | — | Pending |
-| INSI-01 | — | Pending |
-| INSI-02 | — | Pending |
-| INSI-03 | — | Pending |
-| HIST-01 | — | Pending |
-| HIST-02 | — | Pending |
+| DATA-01 | Phase 1 | Pending |
+| DATA-02 | Phase 1 | Pending |
+| DATA-03 | Phase 1 | Pending |
+| DATA-04 | Phase 1 | Pending |
+| DOSE-01 | Phase 2 | Pending |
+| DOSE-02 | Phase 2 | Pending |
+| DOSE-03 | Phase 2 | Pending |
+| DOSE-04 | Phase 2 | Pending |
+| DOSE-05 | Phase 2 | Pending |
+| DOSE-06 | Phase 2 | Pending |
+| DOSE-07 | Phase 2 | Pending |
+| CRAV-01 | Phase 2 | Pending |
+| CRAV-02 | Phase 2 | Pending |
+| CRAV-03 | Phase 2 | Pending |
+| TDAY-01 | Phase 2 | Pending |
+| TDAY-02 | Phase 2 | Pending |
+| TDAY-03 | Phase 2 | Pending |
+| TDAY-04 | Phase 2 | Pending |
+| HIST-01 | Phase 2 | Pending |
+| HIST-02 | Phase 2 | Pending |
+| ONBD-01 | Phase 3 | Pending |
+| ONBD-02 | Phase 3 | Pending |
+| ONBD-03 | Phase 3 | Pending |
+| ONBD-04 | Phase 3 | Pending |
+| ONBD-05 | Phase 3 | Pending |
+| PLAN-01 | Phase 3 | Pending |
+| PLAN-02 | Phase 3 | Pending |
+| PLAN-03 | Phase 3 | Pending |
+| PLAN-04 | Phase 3 | Pending |
+| MILE-01 | Phase 3 | Pending |
+| MILE-02 | Phase 3 | Pending |
+| MILE-03 | Phase 3 | Pending |
+| PROG-01 | Phase 4 | Pending |
+| PROG-02 | Phase 4 | Pending |
+| PROG-03 | Phase 4 | Pending |
+| PROG-04 | Phase 4 | Pending |
+| INSI-01 | Phase 4 | Pending |
+| INSI-02 | Phase 4 | Pending |
+| INSI-03 | Phase 4 | Pending |
 
 **Coverage:**
 - v1 requirements: 39 total
-- Mapped to phases: 0
-- Unmapped: 39 ⚠️
+- Mapped to phases: 39
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-09*
-*Last updated: 2026-03-09 after initial definition*
+*Last updated: 2026-03-09 after roadmap creation*
