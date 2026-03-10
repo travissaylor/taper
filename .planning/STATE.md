@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 03-onboarding-taper-plan-and-goals-03-PLAN.md
-last_updated: "2026-03-10T15:09:57.182Z"
+stopped_at: Completed 03-onboarding-taper-plan-and-goals-04-PLAN.md
+last_updated: "2026-03-10T15:12:37.226Z"
 last_activity: 2026-03-09 — Roadmap created
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 10
-  completed_plans: 9
+  completed_plans: 10
   percent: 0
 ---
 
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-onboarding-taper-plan-and-goals P01 | 8min | 2 tasks | 9 files |
 | Phase 03-onboarding-taper-plan-and-goals P02 | 4min | 2 tasks | 11 files |
 | Phase 03-onboarding-taper-plan-and-goals P03 | 4min | 2 tasks | 6 files |
+| Phase 03-onboarding-taper-plan-and-goals P04 | 2min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,7 @@ Recent decisions affecting current work:
 - [Phase 03-onboarding-taper-plan-and-goals]: page.tsx reads both useTodayStats and useBaselineStats — baseline banner shows today's dose amount without target context
 - [Phase 03-onboarding-taper-plan-and-goals]: GoalSetupCard pre-fills daily amount goal from weeklyReductionTargetGrams if taper plan was accepted
 - [Phase 03-onboarding-taper-plan-and-goals]: Directional goal language only: Aim for less/fewer/wait longer — never pass/fail/target met
+- [Phase 03-onboarding-taper-plan-and-goals]: GoalSetupCard imported directly (not via require()) — no circular dependency risk since GoalSetupCard does not import OnboardingFlow
 
 ### Pending Todos
 
@@ -105,6 +107,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T15:09:57.179Z
-Stopped at: Completed 03-onboarding-taper-plan-and-goals-03-PLAN.md
+Last session: 2026-03-10T15:12:37.224Z
+Stopped at: Completed 03-onboarding-taper-plan-and-goals-04-PLAN.md
 Resume file: None

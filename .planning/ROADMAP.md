@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Local-first data layer, storage persistence, and PWA manifest (completed 2026-03-10)
 - [x] **Phase 2: Core Logging Loop** - Dose entry, craving entry, Today screen, and history (completed 2026-03-10)
-- [ ] **Phase 3: Onboarding, Taper Plan, and Goals** - Baseline gate, plan generation, soft goals, and milestones
+- [x] **Phase 3: Onboarding, Taper Plan, and Goals** - Baseline gate, plan generation, soft goals, and milestones (completed 2026-03-10)
 - [ ] **Phase 4: Progress and Insights** - Charts, trends, craving resistance, and gentle insight cards
 
 ## Phase Details
@@ -62,7 +62,7 @@ Plans:
   3. After 5-7 days of logging, the app auto-suggests a ~10% weekly reduction plan calculated from actual average — user can accept, adjust, or skip
   4. User can set directional goals (reduce amount, reduce frequency, push first dose later) framed as progress, not pass/fail
   5. User earns permanent milestones based on cumulative facts — a bad day does not erase any earned milestone
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 - [ ] 03-01-PLAN.md — Data layer: Dexie v2 milestones table, Zustand onboarding phase + goals, taper calc, milestone engine
@@ -90,5 +90,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete    | 2026-03-10 |
 | 2. Core Logging Loop | 4/4 | Complete    | 2026-03-10 |
-| 3. Onboarding, Taper Plan, and Goals | 3/4 | In Progress|  |
+| 3. Onboarding, Taper Plan, and Goals | 4/4 | Complete   | 2026-03-10 |
 | 4. Progress and Insights | 0/? | Not started | - |
