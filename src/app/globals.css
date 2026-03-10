@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #f0fdf4;
   --foreground: #171717;
+
+  /* Taper color palette */
+  --taper-green-50: #f0fdf4;
+  --taper-green-100: #dcfce7;
+  --taper-green-600: #16a34a;
+  --taper-green-700: #15803d;
 }
 
 @theme inline {
