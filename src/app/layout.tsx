@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: "Taper",
   description: "A calm, private kratom taper tracker",
   other: {
-    "theme-color": "#16a34a",
+    "theme-color": "#0d9488",
   },
 };
 
