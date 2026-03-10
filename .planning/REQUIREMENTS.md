@@ -21,8 +21,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **DOSE-03**: Dose time auto-fills to now but is editable
 - [x] **DOSE-04**: User can optionally add a one-tap mood tag (rough/okay/good) to a dose
 - [x] **DOSE-05**: User sees visual confirmation after logging a dose
-- [ ] **DOSE-06**: User can edit a previously logged dose
-- [ ] **DOSE-07**: User can delete a previously logged dose
+- [x] **DOSE-06**: User can edit a previously logged dose
+- [x] **DOSE-07**: User can delete a previously logged dose
 
 ### Craving Tracking
 
@@ -73,8 +73,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### History
 
-- [ ] **HIST-01**: User can view chronological log of all doses and cravings
-- [ ] **HIST-02**: User can edit or delete any historical entry
+- [x] **HIST-01**: User can view chronological log of all doses and cravings
+- [x] **HIST-02**: User can edit or delete any historical entry
 
 ## v2 Requirements
 
@@ -124,8 +124,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DOSE-03 | Phase 2 | Complete |
 | DOSE-04 | Phase 2 | Complete |
 | DOSE-05 | Phase 2 | Complete |
-| DOSE-06 | Phase 2 | Pending |
-| DOSE-07 | Phase 2 | Pending |
+| DOSE-06 | Phase 2 | Complete |
+| DOSE-07 | Phase 2 | Complete |
 | CRAV-01 | Phase 2 | Pending |
 | CRAV-02 | Phase 2 | Pending |
 | CRAV-03 | Phase 2 | Pending |
@@ -133,8 +133,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TDAY-02 | Phase 2 | Pending |
 | TDAY-03 | Phase 2 | Complete |
 | TDAY-04 | Phase 2 | Complete |
-| HIST-01 | Phase 2 | Pending |
-| HIST-02 | Phase 2 | Pending |
+| HIST-01 | Phase 2 | Complete |
+| HIST-02 | Phase 2 | Complete |
 | ONBD-01 | Phase 3 | Pending |
 | ONBD-02 | Phase 3 | Pending |
 | ONBD-03 | Phase 3 | Pending |

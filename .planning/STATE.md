@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 02-core-logging-loop-02-PLAN.md
-last_updated: "2026-03-10T14:19:44.155Z"
+stopped_at: Completed 02-core-logging-loop-03-PLAN.md
+last_updated: "2026-03-10T14:20:54.584Z"
 last_activity: 2026-03-09 — Roadmap created
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 6
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -54,6 +54,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01-foundation P02 | 2min | 2 tasks | 10 files |
 | Phase 02-core-logging-loop P01 | 7min | 2 tasks | 8 files |
 | Phase 02-core-logging-loop P02 | 2min | 2 tasks | 3 files |
+| Phase 02-core-logging-loop P03 | 8min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,8 @@ Recent decisions affecting current work:
 - [Phase 02-core-logging-loop]: TabBar startsWith check for /history/* path matching
 - [Phase 02-core-logging-loop]: Numpad is pure presentational — parent owns input string state via applyNumpadKey, enabling clean testability
 - [Phase 02-core-logging-loop]: DoseModal reads unit/capsuleWeight from usePreferences.getState() at confirm time to avoid stale closure when user toggles unit before confirming
+- [Phase 02-core-logging-loop]: Test useMonthEntries query logic directly to avoid useLiveQuery async complexity in tests
+- [Phase 02-core-logging-loop]: Set<string> of YYYY-MM-DD strings for O(1) calendar dot lookup instead of array includes
 
 ### Pending Todos
 
@@ -89,6 +92,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T14:19:44.152Z
-Stopped at: Completed 02-core-logging-loop-02-PLAN.md
+Last session: 2026-03-10T14:20:54.582Z
+Stopped at: Completed 02-core-logging-loop-03-PLAN.md
 Resume file: None

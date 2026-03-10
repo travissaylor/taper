@@ -44,7 +44,7 @@ Plans:
   3. User can log a craving with one tap (optional intensity rating) and it appears separately from doses
   4. Today screen shows doses taken today vs target, running total, and time since last dose — all on one screen
   5. User can view full chronological history and edit or delete any entry
-**Plans:** 4 plans
+**Plans:** 3/4 plans executed
 
 Plans:
 - [ ] 02-01-PLAN.md — Utility functions (numpad, date) and navigation infrastructure (TabBar)
@@ -83,6 +83,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete    | 2026-03-10 |
-| 2. Core Logging Loop | 0/4 | Planning complete | - |
+| 2. Core Logging Loop | 3/4 | In Progress|  |
 | 3. Onboarding, Taper Plan, and Goals | 0/? | Not started | - |
 | 4. Progress and Insights | 0/? | Not started | - |
