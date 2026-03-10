@@ -70,7 +70,7 @@ describe('DoseModal', () => {
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
 
     const capsulesBtn = screen.getByRole('button', { name: 'Capsules' });
-    expect(capsulesBtn.className).toContain('bg-green-600');
+    expect(capsulesBtn.className).toContain('bg-teal-600');
   });
 
   it('dose timestamp is set to approximately now', async () => {
