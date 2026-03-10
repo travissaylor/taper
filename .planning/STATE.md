@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Phase 1 context gathered
-last_updated: "2026-03-10T03:04:10.766Z"
+stopped_at: Completed 01-foundation-01-PLAN.md
+last_updated: "2026-03-10T03:18:17.238Z"
 last_activity: 2026-03-09 — Roadmap created
 progress:
   total_phases: 4
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 2
+  completed_plans: 1
   percent: 0
 ---
 
@@ -50,6 +50,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: —
 
 *Updated after each plan completion*
+| Phase 01-foundation P01 | 2 | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -62,6 +63,9 @@ Recent decisions affecting current work:
 - Baseline gate — no taper plan or goals visible until 7 days of dose data exist
 - Local-only storage — IndexedDB via Dexie; no server, no auth, no analytics
 - Call `navigator.storage.persist()` on init to prevent Safari ITP silent eviction
+- [Phase 01-foundation]: Dexie EntityTable<T,K> pattern used (not class extension) for clean TypeScript inference in Dexie 4
+- [Phase 01-foundation]: All DB timestamps stored as ISO 8601 strings for timezone safety and correct lexicographic ordering
+- [Phase 01-foundation]: Zustand persist stored under taper-preferences localStorage key; dose/craving records always in IndexedDB only
 
 ### Pending Todos
 
@@ -76,6 +80,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T03:04:10.763Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-foundation/01-CONTEXT.md
+Last session: 2026-03-10T03:18:17.235Z
+Stopped at: Completed 01-foundation-01-PLAN.md
+Resume file: None

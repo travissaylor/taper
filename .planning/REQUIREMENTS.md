@@ -9,9 +9,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Data Foundation
 
-- [ ] **DATA-01**: All user data stored locally via IndexedDB (no server, no accounts, no analytics)
-- [ ] **DATA-02**: User can configure preferred unit (grams or capsules) during onboarding
-- [ ] **DATA-03**: User can set capsule weight for gram conversion (e.g., "my capsules are ~0.5g each")
+- [x] **DATA-01**: All user data stored locally via IndexedDB (no server, no accounts, no analytics)
+- [x] **DATA-02**: User can configure preferred unit (grams or capsules) during onboarding
+- [x] **DATA-03**: User can set capsule weight for gram conversion (e.g., "my capsules are ~0.5g each")
 - [ ] **DATA-04**: App requests persistent storage to prevent browser eviction (Safari ITP mitigation)
 
 ### Dose Logging
@@ -115,9 +115,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DATA-01 | Phase 1 | Pending |
-| DATA-02 | Phase 1 | Pending |
-| DATA-03 | Phase 1 | Pending |
+| DATA-01 | Phase 1 | Complete |
+| DATA-02 | Phase 1 | Complete |
+| DATA-03 | Phase 1 | Complete |
 | DATA-04 | Phase 1 | Pending |
 | DOSE-01 | Phase 2 | Pending |
 | DOSE-02 | Phase 2 | Pending |
