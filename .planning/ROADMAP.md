@@ -28,7 +28,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. User can configure preferred unit (grams or capsules) and capsule weight, and the setting persists across app restarts
   3. App requests persistent storage on init — `navigator.storage.persist()` returns true and is confirmed in DevTools Storage
   4. App installs as a PWA (has manifest, service worker) and launches offline after first visit
-**Plans**: TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Data layer: Dexie DB, Zustand store, useHasMounted hook, tests
+- [ ] 01-02-PLAN.md — PWA infrastructure, AppInit, settings page, layout updates
 
 ### Phase 2: Core Logging Loop
 **Goal**: Users can log a dose or craving in under 10 seconds and see their day at a glance
@@ -72,7 +76,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/? | Not started | - |
+| 1. Foundation | 0/2 | Planning complete | - |
 | 2. Core Logging Loop | 0/? | Not started | - |
 | 3. Onboarding, Taper Plan, and Goals | 0/? | Not started | - |
 | 4. Progress and Insights | 0/? | Not started | - |
