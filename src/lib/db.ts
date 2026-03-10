@@ -48,7 +48,7 @@ db.version(2).stores({
   doses: '++id, timestamp, unit',
   cravings: '++id, timestamp',
   settings: 'key',
-  milestones: 'id', // id is the primary key (no autoincrement)
+  milestones: 'id, earnedAt', // id is the primary key; earnedAt indexed for orderBy
 });
 
 export { db };
