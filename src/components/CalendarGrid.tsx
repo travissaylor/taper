@@ -1,0 +1,105 @@
+'use client';
+
+import { formatDateSegment } from '@/lib/dateUtils';
+
+interface CalendarGridProps {
+  year: number;
+  month: number;
+  daysWithEntries: Set<string>;
+  onSelectDay: (dateStr: string) => void;
+}
+
+const DAY_HEADERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/**
+ * Monthly calendar grid with dot indicators for days with entries.
+ * Dots only — no color coding by amount (non-judgmental design).
+ */
+export function CalendarGrid({
+  year,
+  month,
+  daysWithEntries,
+  onSelectDay,
+}: CalendarGridProps) {
+  const today = new Date();
+  const todayStr = formatDateSegment(today);
+
+  // Build the grid
+  const firstDay = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const startDayOfWeek = firstDay.getDay(); // 0 = Sunday
+
+  // Create array of day numbers with leading nulls for padding
+  const cells: (number | null)[] = [
+    ...Array(startDayOfWeek).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+
+  // Chunk into weeks of 7
+  const weeks: (number | null)[][] = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    weeks.push(cells.slice(i, i + 7));
+  }
+  // Pad last week to 7 cells
+  const lastWeek = weeks[weeks.length - 1];
+  while (lastWeek.length < 7) {
+    lastWeek.push(null);
+  }
+
+  return (
+    <div className="w-full select-none">
+      {/* Day header row */}
+      <div className="grid grid-cols-7 mb-1">
+        {DAY_HEADERS.map((d, i) => (
+          <div
+            key={i}
+            className="text-center text-xs font-medium text-gray-400 py-1"
+          >
+            {d}
+          </div>
+        ))}
+      </div>
+
+      {/* Week rows */}
+      {weeks.map((week, wi) => (
+        <div key={wi} className="grid grid-cols-7">
+          {week.map((day, di) => {
+            if (day === null) {
+              return <div key={di} className="aspect-square" />;
+            }
+
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const hasEntries = daysWithEntries.has(dateStr);
+            const isToday = dateStr === todayStr;
+
+            return (
+              <button
+                key={di}
+                onClick={() => onSelectDay(dateStr)}
+                className={[
+                  'aspect-square flex flex-col items-center justify-center',
+                  'rounded-full text-sm transition-colors',
+                  'active:bg-gray-100',
+                  isToday ? 'ring-2 ring-green-300' : '',
+                ].join(' ')}
+                aria-label={`${MONTH_NAMES[month]} ${day}, ${year}${hasEntries ? ', has entries' : ''}`}
+              >
+                <span className={isToday ? 'font-semibold' : ''}>{day}</span>
+                {hasEntries ? (
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 mt-0.5" />
+                ) : (
+                  <span className="w-1.5 h-1.5 mt-0.5" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
