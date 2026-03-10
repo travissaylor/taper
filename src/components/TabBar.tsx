@@ -31,6 +31,10 @@ export function TabBar() {
         <span className="text-base leading-none">◌</span>
         <span className="mt-0.5">History</span>
       </Link>
+      <Link href="/progress" className={linkClass('/progress')}>
+        <span className="text-base leading-none">↗</span>
+        <span className="mt-0.5">Progress</span>
+      </Link>
       <Link href="/settings" className={linkClass('/settings')}>
         <span className="text-base leading-none">⚙</span>
         <span className="mt-0.5">Settings</span>
