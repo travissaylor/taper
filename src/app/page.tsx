@@ -28,6 +28,9 @@ export default function TodayScreen() {
   const milestones = useMilestones();
   const unit = usePreferences((s) => s.unit);
   const onboardingPhase = usePreferences((s) => s.onboardingPhase);
+  const dailyAmountGoalGrams = usePreferences((s) => s.dailyAmountGoalGrams);
+  const dailyDoseCountGoal = usePreferences((s) => s.dailyDoseCountGoal);
+  const firstDoseHourGoal = usePreferences((s) => s.firstDoseHourGoal);
   const hasMounted = useHasMounted();
 
   // Show baseline banner when user is in baseline phase (SSR-safe)
@@ -64,6 +67,26 @@ export default function TodayScreen() {
             <div className="h-10 bg-green-100 rounded mb-3 w-32" />
             <div className="h-4 bg-green-50 rounded w-48 mb-4" />
             <div className="h-4 bg-green-50 rounded w-full" />
+          </div>
+        )}
+
+        {/* Goals summary — only after onboarding complete and at least one goal set */}
+        {hasMounted && onboardingPhase === 'complete' && (
+          dailyAmountGoalGrams !== null || dailyDoseCountGoal !== null || firstDoseHourGoal !== null
+        ) && (
+          <div className="bg-white rounded-2xl border border-green-100 px-5 py-4">
+            <p className="text-sm font-semibold text-green-700 mb-2">Your goals</p>
+            <div className="flex flex-col gap-1">
+              {dailyAmountGoalGrams !== null && (
+                <p className="text-xs text-green-700">Less than {dailyAmountGoalGrams}g daily</p>
+              )}
+              {dailyDoseCountGoal !== null && (
+                <p className="text-xs text-gray-600">Fewer than {dailyDoseCountGoal} doses daily</p>
+              )}
+              {firstDoseHourGoal !== null && (
+                <p className="text-xs text-gray-600">Wait until {firstDoseHourGoal}:00</p>
+              )}
+            </div>
           </div>
         )}
 

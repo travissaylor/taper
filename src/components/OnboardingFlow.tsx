@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { usePreferences } from '@/lib/store';
 import { useBaselineStats } from '@/hooks/useBaselineStats';
+import { GoalSetupCard } from '@/components/GoalSetupCard';
 import type { OnboardingPhase, Unit } from '@/lib/store';
 
 interface OnboardingFlowProps {
@@ -10,7 +11,6 @@ interface OnboardingFlowProps {
 }
 
 // Lazy imports to avoid circular dependency — TaperPlanCard is built in Task 2
-// GoalSetupCard is built in Plan 03
 let TaperPlanCardModule: React.ComponentType | null = null;
 
 function UnitSetupStep() {
@@ -177,12 +177,7 @@ export function OnboardingFlow({ currentPhase }: OnboardingFlowProps) {
         {currentPhase === 'unit_setup' && <UnitSetupStep />}
         {currentPhase === 'baseline' && <BaselineStep />}
         {currentPhase === 'taper_plan' && <TaperPlanStepWrapper />}
-        {currentPhase === 'goal_setup' && (
-          <div className="flex flex-col gap-4">
-            <h1 className="text-xl font-semibold text-green-800">Set your goals</h1>
-            <div className="text-sm text-gray-500">Goal setup coming soon</div>
-          </div>
-        )}
+        {currentPhase === 'goal_setup' && <GoalSetupCard />}
       </div>
     </div>
   );
