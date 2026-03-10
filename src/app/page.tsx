@@ -70,6 +70,9 @@ export default function TodayScreen() {
             unit={displayUnit}
             doseCount={stats.doseCount}
             lastDoseTimestamp={stats.lastDoseTimestamp}
+            dailyAmountGoalGrams={hasMounted ? dailyAmountGoalGrams : null}
+            dailyDoseCountGoal={hasMounted ? dailyDoseCountGoal : null}
+            firstDoseHourGoal={hasMounted ? firstDoseHourGoal : null}
           />
         ) : (
           <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6 animate-pulse">
@@ -79,38 +82,18 @@ export default function TodayScreen() {
           </div>
         )}
 
-        {/* Goals summary — only after onboarding complete and at least one goal set */}
-        {hasMounted && onboardingPhase === 'complete' && (
-          dailyAmountGoalGrams !== null || dailyDoseCountGoal !== null || firstDoseHourGoal !== null
-        ) && (
-          <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-6">
-            <p className="text-sm font-semibold text-green-700 mb-2">Your goals</p>
-            <div className="flex flex-col gap-1">
-              {dailyAmountGoalGrams !== null && (
-                <p className="text-xs text-green-700">Less than {dailyAmountGoalGrams}g daily</p>
-              )}
-              {dailyDoseCountGoal !== null && (
-                <p className="text-xs text-gray-600">Fewer than {dailyDoseCountGoal} doses daily</p>
-              )}
-              {firstDoseHourGoal !== null && (
-                <p className="text-xs text-gray-600">Wait until {firstDoseHourGoal === 0 ? '12:00 AM' : firstDoseHourGoal < 12 ? `${firstDoseHourGoal}:00 AM` : firstDoseHourGoal === 12 ? '12:00 PM' : `${firstDoseHourGoal - 12}:00 PM`}</p>
-              )}
-            </div>
-          </div>
-        )}
-
         {/* Action buttons */}
-        <div className="flex gap-3">
+        <div className="flex gap-3 animate-fade-up stagger-2">
           <button
             onClick={() => setShowDoseModal(true)}
-            className="flex-1 py-4 rounded-xl bg-green-600 text-white font-semibold text-base active:bg-green-700 transition-colors"
+            className="flex-1 py-4 rounded-xl bg-green-600 text-white font-semibold text-base active:bg-green-700 active:scale-[0.97] transition-all duration-100"
           >
             Log Dose
           </button>
           <button
             onClick={handleLogCraving}
             disabled={isSavingCraving}
-            className="flex-1 py-4 rounded-xl bg-white text-green-700 font-semibold text-base border-2 border-green-600 active:bg-green-50 transition-colors disabled:opacity-40"
+            className="flex-1 py-4 rounded-xl bg-white text-green-700 font-semibold text-base border-2 border-green-600 active:bg-green-50 active:scale-[0.97] transition-all duration-100 disabled:opacity-40"
           >
             Log Craving
           </button>
@@ -131,8 +114,8 @@ export default function TodayScreen() {
         {hasMounted && onboardingPhase === 'complete' && milestones && milestones.length > 0 && (
           <div className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold text-green-800">Milestones</h2>
-            {milestones.map((m) => (
-              <MilestoneCard key={m.id} milestone={m} />
+            {milestones.map((m, i) => (
+              <MilestoneCard key={m.id} milestone={m} index={i} />
             ))}
           </div>
         )}

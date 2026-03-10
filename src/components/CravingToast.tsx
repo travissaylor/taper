@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { AnimatedCheckmark } from './AnimatedCheckmark';
 import { db } from '@/lib/db';
 
 interface CravingToastProps {
@@ -25,11 +26,11 @@ export function CravingToast({ cravingId, onDismiss }: CravingToastProps) {
   }
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 z-50 bg-white rounded-2xl shadow-lg border border-green-200 p-4 max-w-md mx-auto"
+    <div className="fixed bottom-20 left-4 right-4 z-50 bg-white rounded-2xl shadow-lg border border-green-200 p-4 max-w-md mx-auto animate-slide-up"
       style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <span className="text-green-600 text-lg">✓</span>
+          <AnimatedCheckmark size={22} className="text-green-600" />
           <span className="font-medium text-green-800">Craving resisted</span>
         </div>
 
@@ -40,7 +41,7 @@ export function CravingToast({ cravingId, onDismiss }: CravingToastProps) {
               <button
                 key={n}
                 onClick={() => handleIntensity(n)}
-                className="flex-1 py-3 rounded-lg bg-green-50 border border-green-200 text-green-700 font-medium text-sm active:bg-green-200 transition-colors"
+                className="flex-1 py-3 rounded-lg bg-green-50 border border-green-200 text-green-700 font-medium text-sm active:bg-green-200 active:scale-95 transition-all duration-100"
                 aria-label={`Intensity ${n}`}
               >
                 {n}

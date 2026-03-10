@@ -84,7 +84,7 @@ export function CalendarGrid({
                 className={[
                   'aspect-square min-h-[44px] flex flex-col items-center justify-center',
                   'rounded-full text-sm transition-colors',
-                  'active:bg-gray-100',
+                  'active:bg-gray-100 active:scale-90 transition-transform duration-100',
                   isToday ? 'ring-2 ring-green-300' : '',
                 ].join(' ')}
                 aria-label={`${MONTH_NAMES[month]} ${day}, ${year}${hasEntries ? ', has entries' : ''}`}

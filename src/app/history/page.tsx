@@ -47,7 +47,7 @@ export default function HistoryPage() {
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={goToPrevMonth}
-          className="p-2 rounded-lg text-gray-600 active:bg-gray-100 transition-colors"
+          className="p-2 rounded-lg text-gray-600 active:bg-gray-100 active:scale-90 transition-all duration-100"
           aria-label="Previous month"
         >
           ‹
@@ -57,7 +57,7 @@ export default function HistoryPage() {
         </h1>
         <button
           onClick={goToNextMonth}
-          className="p-2 rounded-lg text-gray-600 active:bg-gray-100 transition-colors"
+          className="p-2 rounded-lg text-gray-600 active:bg-gray-100 active:scale-90 transition-all duration-100"
           aria-label="Next month"
         >
           ›
@@ -66,8 +66,11 @@ export default function HistoryPage() {
 
       {/* Calendar grid */}
       {isLoading ? (
-        <div className="w-full h-48 flex items-center justify-center text-gray-400 text-sm">
-          Loading...
+        <div className="w-full h-48 flex items-center justify-center text-green-300 text-sm">
+          <svg className="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" opacity="0.3" />
+            <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
         </div>
       ) : (
         <CalendarGrid

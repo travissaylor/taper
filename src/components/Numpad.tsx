@@ -15,7 +15,7 @@ interface NumpadProps {
  */
 export function Numpad({ onKey }: NumpadProps) {
   const btnClass =
-    'min-h-16 text-2xl font-medium rounded-xl bg-white border border-green-200 active:bg-green-100 select-none touch-manipulation';
+    'min-h-16 text-2xl font-medium rounded-xl bg-white border border-green-200 select-none touch-manipulation transition-transform duration-100 active:scale-95 active:bg-green-100';
 
   return (
     <div className="grid grid-cols-4 gap-2">

@@ -12,7 +12,7 @@ export function TabBar() {
   };
 
   const linkClass = (href: string) =>
-    `flex flex-1 flex-col items-center py-3 text-xs ${
+    `flex flex-1 flex-col items-center py-3 text-xs transition-colors duration-200 ${
       isActive(href)
         ? 'text-green-700 font-medium'
         : 'text-green-400'

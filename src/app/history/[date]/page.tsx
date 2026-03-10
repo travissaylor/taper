@@ -1,13 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { use, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type Dose, type Craving } from '@/lib/db';
 import { EntryEditForm } from '@/components/EntryEditForm';
 
 interface DayDetailPageProps {
-  params: { date: string };
+  params: Promise<{ date: string }>;
 }
 
 type EntryItem =

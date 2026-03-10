@@ -34,8 +34,10 @@ export function Timeline({ doses, cravings }: TimelineProps) {
 
   if (entries.length === 0) {
     return (
-      <div className="text-center py-8 text-green-400 text-sm">
-        Nothing logged yet today. Use the buttons below to start.
+      <div className="text-center py-12 animate-fade-up">
+        <div className="text-3xl mb-3 opacity-30">○</div>
+        <p className="text-green-600 text-sm font-medium">Your day is a clean slate</p>
+        <p className="text-green-400 text-xs mt-1">Tap a button below when you&apos;re ready</p>
       </div>
     );
   }
@@ -43,11 +45,12 @@ export function Timeline({ doses, cravings }: TimelineProps) {
   return (
     <div className="flex flex-col divide-y divide-gray-100">
       {entries.map((item, idx) => {
+        const staggerClass = idx < 5 ? `stagger-${idx + 1}` : '';
         if (item.kind === 'dose') {
           const dose = item.entry as Dose;
           const unitAbbrev = dose.unit === 'grams' ? 'g' : 'caps';
           return (
-            <div key={`dose-${dose.id ?? idx}`} className="flex items-center gap-3 py-3">
+            <div key={`dose-${dose.id ?? idx}`} className={`flex items-center gap-3 py-3 animate-fade-up ${staggerClass}`}>
               <span className="text-green-500 text-lg leading-none">●</span>
               <div className="flex-1">
                 <span className="text-green-800 font-medium">
@@ -65,7 +68,7 @@ export function Timeline({ doses, cravings }: TimelineProps) {
         } else {
           const craving = item.entry as Craving;
           return (
-            <div key={`craving-${craving.id ?? idx}`} className="flex items-center gap-3 py-3">
+            <div key={`craving-${craving.id ?? idx}`} className={`flex items-center gap-3 py-3 animate-fade-up ${staggerClass}`}>
               <span className="text-green-400 text-lg leading-none">○</span>
               <div className="flex-1">
                 <span className="text-green-600">Craving resisted</span>
