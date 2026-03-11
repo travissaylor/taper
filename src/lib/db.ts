@@ -6,12 +6,12 @@ export interface Dose {
   unit: 'grams' | 'capsules';
   gramsEquivalent: number;
   timestamp: string; // ISO 8601 — timezone safe
-  mood?: 'rough' | 'okay' | 'good';
+  mood?: number; // float 0–10; old string values coexist (check typeof mood === 'number')
 }
 
 export interface Craving {
   id: number;
-  intensity?: 1 | 2 | 3 | 4 | 5;
+  intensity?: number; // float 0–10; old 1–5 integer values coexist
   timestamp: string; // ISO 8601
 }
 
@@ -49,6 +49,14 @@ db.version(3).stores({
   cravings: '++id, timestamp',
   settings: 'key',
   milestones: null,
+});
+
+// version 4: mood (Dose) changed to number, intensity (Craving) changed to number
+// No index changes needed; old string mood values coexist (handled at read-time)
+db.version(4).stores({
+  doses: '++id, timestamp, unit',
+  cravings: '++id, timestamp',
+  settings: 'key',
 });
 
 export { db };
