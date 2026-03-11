@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Refactor & Simplify
 status: completed
-stopped_at: Completed 08-02-PLAN.md
-last_updated: "2026-03-11T20:27:51.730Z"
+stopped_at: Completed 08-03-PLAN.md
+last_updated: "2026-03-11T20:28:11.600Z"
 last_activity: 2026-03-11 — Phase 6 Plan 3 completed (CravingDrawer + drawer migration)
 progress:
   total_phases: 8
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 07-today-history-and-entry-list P02 | 4 | 2 tasks | 7 files |
 | Phase 08-taper-plan-and-visualization P01 | 2 | 2 tasks | 3 files |
 | Phase 08-taper-plan-and-visualization P02 | 1 | 2 tasks | 2 files |
+| Phase 08-taper-plan-and-visualization P03 | 2 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,8 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 08-taper-plan-and-visualization]: Zustand v4 adds taperSetupDismissed boolean for permanent skip suppression
 - [Phase 08-taper-plan-and-visualization]: TaperSetupScreen converts inputs to grams at submit time; display stays in user's chosen unit
 - [Phase 08-taper-plan-and-visualization]: showSetupScreen gate requires hasMounted to prevent hydration mismatch on SSR
+- [Phase 08-taper-plan-and-visualization]: TaperChart returns null when no plan; parent handles empty state messaging
+- [Phase 08-taper-plan-and-visualization]: Settings save always resets taperStartDate to today with user-entered values
 
 ### Pending Todos
 
@@ -103,6 +106,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T20:27:51.728Z
-Stopped at: Completed 08-02-PLAN.md
+Last session: 2026-03-11T20:28:11.597Z
+Stopped at: Completed 08-03-PLAN.md
 Resume file: None
