@@ -30,8 +30,8 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 
 ### Today Page
 
-- [ ] **TDAY-05**: User sees daily consumption total that toggles between grams and capsules on tap
-- [ ] **TDAY-06**: User sees time since last dose (minutes, hours, or days as appropriate)
+- [x] **TDAY-05**: User sees daily consumption total that toggles between grams and capsules on tap
+- [x] **TDAY-06**: User sees time since last dose (minutes, hours, or days as appropriate)
 - [x] **TDAY-07**: Today page shows editable list of today's entries (doses + cravings)
 - [x] **TDAY-08**: User can tap an entry to edit or delete it (inline or via detail screen)
 
@@ -101,8 +101,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DLOG-04 | Phase 6 | Complete |
 | CRAV-04 | Phase 6 | Complete |
 | CRAV-05 | Phase 6 | Complete |
-| TDAY-05 | Phase 7 | Pending |
-| TDAY-06 | Phase 7 | Pending |
+| TDAY-05 | Phase 7 | Complete |
+| TDAY-06 | Phase 7 | Complete |
 | TDAY-07 | Phase 7 | Complete |
 | TDAY-08 | Phase 7 | Complete |
 | HIST-03 | Phase 7 | Complete |

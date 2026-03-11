@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Refactor & Simplify
 status: completed
-stopped_at: Completed 07-01-PLAN.md
-last_updated: "2026-03-11T18:12:44.217Z"
+stopped_at: Completed 07-02-PLAN.md
+last_updated: "2026-03-11T18:18:11.676Z"
 last_activity: 2026-03-11 — Phase 6 Plan 3 completed (CravingDrawer + drawer migration)
 progress:
   total_phases: 8
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 21
-  completed_plans: 20
+  completed_plans: 21
   percent: 0
 ---
 
@@ -56,6 +56,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 06-logging-drawers P02 | 5 | 1 tasks | 2 files |
 | Phase 06-logging-drawers P03 | 4 | 2 tasks | 11 files |
 | Phase 07-today-history-and-entry-list P01 | 2 | 2 tasks | 5 files |
+| Phase 07-today-history-and-entry-list P02 | 4 | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -82,6 +83,7 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 07-today-history-and-entry-list]: EntryCard accordion controlled by parent — isExpanded/onExpand/onCollapse props (not self-managed)
 - [Phase 07-today-history-and-entry-list]: formatDoseForDisplay uses preference unit not as-logged unit — always converts through gramsEquivalent
 - [Phase 07-today-history-and-entry-list]: Inline delete confirmation two-click replaces window.confirm in EntryEditForm
+- [Phase 07-today-history-and-entry-list]: entryUtils.tsx renamed from .ts — JSX in .ts causes esbuild failure; extension-transparent imports unchanged
 
 ### Pending Todos
 
@@ -94,6 +96,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T18:12:44.214Z
-Stopped at: Completed 07-01-PLAN.md
+Last session: 2026-03-11T18:18:11.674Z
+Stopped at: Completed 07-02-PLAN.md
 Resume file: None

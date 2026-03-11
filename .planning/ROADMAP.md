@@ -85,7 +85,7 @@ Plans:
 
 - [x] **Phase 5: Cleanup and Primitives** - Remove dead features (milestones, numpad, baseline gate), run data migrations, build GradientSlider and icons-only nav (completed 2026-03-11)
 - [x] **Phase 6: Logging Drawers** - Dose and craving entry via bottom drawer with device keyboard, mood/intensity gradient sliders (completed 2026-03-11)
-- [ ] **Phase 7: Today, History, and Entry List** - Shared entry component, Today page rework, History inline entries below calendar
+- [x] **Phase 7: Today, History, and Entry List** - Shared entry component, Today page rework, History inline entries below calendar (completed 2026-03-11)
 - [ ] **Phase 8: Taper Plan and Visualization** - Taper plan as first-class data model, simplified onboarding, Progress page actual-vs-plan chart
 
 ## Phase Details
@@ -134,7 +134,7 @@ Plans:
   3. Today page shows a list of today's dose and craving entries — user can tap any entry to edit or delete it
   4. History page shows entries for the selected calendar day directly below the calendar — no page navigation required
   5. Editing an entry in History uses the same component as editing an entry on Today
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 
 Plans:
 - [ ] 07-01-PLAN.md — Shared foundation: entryUtils, useDayEntries hook, EntryCard component, EntryEditForm updates
@@ -165,5 +165,5 @@ Phases execute in numeric order: 5 → 6 → 7 → 8
 | 4. Progress and Insights | v1.0 | 3/3 | Complete | 2026-03-10 |
 | 5. Cleanup and Primitives | 3/3 | Complete    | 2026-03-11 | - |
 | 6. Logging Drawers | 3/3 | Complete   | 2026-03-11 | - |
-| 7. Today, History, and Entry List | 1/2 | In Progress|  | - |
+| 7. Today, History, and Entry List | 2/2 | Complete   | 2026-03-11 | - |
 | 8. Taper Plan and Visualization | v1.1 | 0/TBD | Not started | - |
