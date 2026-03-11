@@ -42,12 +42,12 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 
 ### Navigation
 
-- [ ] **NAV-01**: Bottom nav uses descriptive icons only (no text labels)
-- [ ] **NAV-02**: Bottom nav icons have aria-labels for accessibility
+- [x] **NAV-01**: Bottom nav uses descriptive icons only (no text labels)
+- [x] **NAV-02**: Bottom nav icons have aria-labels for accessibility
 
 ### Visual & Cleanup
 
-- [ ] **CLNP-01**: Remove all yellow/amber colors from the UI; keep teal as primary accent
+- [x] **CLNP-01**: Remove all yellow/amber colors from the UI; keep teal as primary accent
 - [x] **CLNP-02**: Remove milestones feature (DB migration, components, engine)
 - [x] **CLNP-03**: Remove baseline gate (Zustand migration, users go straight to goal setting)
 - [x] **CLNP-04**: Remove custom numpad component and utilities
@@ -107,9 +107,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TDAY-08 | Phase 7 | Pending |
 | HIST-03 | Phase 7 | Pending |
 | HIST-04 | Phase 7 | Pending |
-| NAV-01 | Phase 5 | Pending |
-| NAV-02 | Phase 5 | Pending |
-| CLNP-01 | Phase 5 | Pending |
+| NAV-01 | Phase 5 | Complete |
+| NAV-02 | Phase 5 | Complete |
+| CLNP-01 | Phase 5 | Complete |
 | CLNP-02 | Phase 5 | Complete |
 | CLNP-03 | Phase 5 | Complete |
 | CLNP-04 | Phase 5 | Complete |

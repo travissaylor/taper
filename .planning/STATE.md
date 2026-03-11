@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Refactor & Simplify
 status: planning
-stopped_at: Completed 05-cleanup-and-primitives-03-PLAN.md
-last_updated: "2026-03-11T01:18:14.833Z"
+stopped_at: Completed 05-cleanup-and-primitives-02-PLAN.md
+last_updated: "2026-03-11T01:21:36.062Z"
 last_activity: 2026-03-10 — v1.1 roadmap created (Phases 5-8)
 progress:
   total_phases: 8
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 16
-  completed_plans: 15
+  completed_plans: 16
   percent: 0
 ---
 
@@ -51,6 +51,7 @@ Progress: [░░░░░░░░░░] 0%
 *Updated after each plan completion*
 | Phase 05-cleanup-and-primitives P01 | 358 | 2 tasks | 14 files |
 | Phase 05-cleanup-and-primitives P03 | 5 | 1 tasks | 3 files |
+| Phase 05-cleanup-and-primitives P02 | 10 | 2 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -66,6 +67,8 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 05-cleanup-and-primitives]: Zustand v3 migration: force onboardingPhase=complete, delete all goal fields
 - [Phase 05-cleanup-and-primitives]: DoseModal: native type=text inputMode=decimal with sanitizeDecimalInput guard replaces custom Numpad
 - [Phase 05-cleanup-and-primitives]: GradientSlider: native input[type=range] with inline gradient style; colors[] prop drives linear-gradient; cross-browser CSS in globals.css
+- [Phase 05-cleanup-and-primitives]: Craving entries use stone-400/stone-600 (icon + text) instead of amber — distinguished by open circle icon, not color
+- [Phase 05-cleanup-and-primitives]: pnpm used for package management — npm install fails on this project due to pnpm symlinks
 
 ### Pending Todos
 
@@ -78,6 +81,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T01:18:14.831Z
-Stopped at: Completed 05-cleanup-and-primitives-03-PLAN.md
+Last session: 2026-03-11T01:21:36.059Z
+Stopped at: Completed 05-cleanup-and-primitives-02-PLAN.md
 Resume file: None
