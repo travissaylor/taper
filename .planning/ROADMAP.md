@@ -134,7 +134,7 @@ Plans:
   3. Today page shows a list of today's dose and craving entries — user can tap any entry to edit or delete it
   4. History page shows entries for the selected calendar day directly below the calendar — no page navigation required
   5. Editing an entry in History uses the same component as editing an entry on Today
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 
 Plans:
 - [ ] 07-01-PLAN.md — Shared foundation: entryUtils, useDayEntries hook, EntryCard component, EntryEditForm updates
@@ -165,5 +165,5 @@ Phases execute in numeric order: 5 → 6 → 7 → 8
 | 4. Progress and Insights | v1.0 | 3/3 | Complete | 2026-03-10 |
 | 5. Cleanup and Primitives | 3/3 | Complete    | 2026-03-11 | - |
 | 6. Logging Drawers | 3/3 | Complete   | 2026-03-11 | - |
-| 7. Today, History, and Entry List | v1.1 | 0/2 | Planning complete | - |
+| 7. Today, History, and Entry List | 1/2 | In Progress|  | - |
 | 8. Taper Plan and Visualization | v1.1 | 0/TBD | Not started | - |

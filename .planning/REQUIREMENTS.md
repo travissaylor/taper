@@ -32,13 +32,13 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 
 - [ ] **TDAY-05**: User sees daily consumption total that toggles between grams and capsules on tap
 - [ ] **TDAY-06**: User sees time since last dose (minutes, hours, or days as appropriate)
-- [ ] **TDAY-07**: Today page shows editable list of today's entries (doses + cravings)
-- [ ] **TDAY-08**: User can tap an entry to edit or delete it (inline or via detail screen)
+- [x] **TDAY-07**: Today page shows editable list of today's entries (doses + cravings)
+- [x] **TDAY-08**: User can tap an entry to edit or delete it (inline or via detail screen)
 
 ### History
 
-- [ ] **HIST-03**: Calendar view shows entries for selected day below the calendar (no separate route)
-- [ ] **HIST-04**: History entries use the same shared component as Today entries
+- [x] **HIST-03**: Calendar view shows entries for selected day below the calendar (no separate route)
+- [x] **HIST-04**: History entries use the same shared component as Today entries
 
 ### Navigation
 
@@ -103,10 +103,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CRAV-05 | Phase 6 | Complete |
 | TDAY-05 | Phase 7 | Pending |
 | TDAY-06 | Phase 7 | Pending |
-| TDAY-07 | Phase 7 | Pending |
-| TDAY-08 | Phase 7 | Pending |
-| HIST-03 | Phase 7 | Pending |
-| HIST-04 | Phase 7 | Pending |
+| TDAY-07 | Phase 7 | Complete |
+| TDAY-08 | Phase 7 | Complete |
+| HIST-03 | Phase 7 | Complete |
+| HIST-04 | Phase 7 | Complete |
 | NAV-01 | Phase 5 | Complete |
 | NAV-02 | Phase 5 | Complete |
 | CLNP-01 | Phase 5 | Complete |

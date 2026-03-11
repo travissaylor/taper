@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Refactor & Simplify
 status: completed
-stopped_at: Phase 7 context gathered
-last_updated: "2026-03-11T17:55:08.992Z"
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-03-11T18:12:44.217Z"
 last_activity: 2026-03-11 — Phase 6 Plan 3 completed (CravingDrawer + drawer migration)
 progress:
   total_phases: 8
   completed_phases: 6
-  total_plans: 19
-  completed_plans: 19
+  total_plans: 21
+  completed_plans: 20
   percent: 0
 ---
 
@@ -55,6 +55,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 06-logging-drawers P01 | 2 | 2 tasks | 5 files |
 | Phase 06-logging-drawers P02 | 5 | 1 tasks | 2 files |
 | Phase 06-logging-drawers P03 | 4 | 2 tasks | 11 files |
+| Phase 07-today-history-and-entry-list P01 | 2 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,9 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 06-logging-drawers]: Advanced backfill section requires BOTH date and time to use custom timestamp; either alone falls back to now
 - [Phase 06-logging-drawers]: CravingDrawer has no advanced section — cravings are always logged now
 - [Phase 06-logging-drawers]: Legacy string mood and 1-5 integer intensity handled at read-time with typeof checks in Timeline, history, EntryEditForm
+- [Phase 07-today-history-and-entry-list]: EntryCard accordion controlled by parent — isExpanded/onExpand/onCollapse props (not self-managed)
+- [Phase 07-today-history-and-entry-list]: formatDoseForDisplay uses preference unit not as-logged unit — always converts through gramsEquivalent
+- [Phase 07-today-history-and-entry-list]: Inline delete confirmation two-click replaces window.confirm in EntryEditForm
 
 ### Pending Todos
 
@@ -90,6 +94,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T17:55:08.990Z
-Stopped at: Phase 7 context gathered
-Resume file: .planning/phases/07-today-history-and-entry-list/07-CONTEXT.md
+Last session: 2026-03-11T18:12:44.214Z
+Stopped at: Completed 07-01-PLAN.md
+Resume file: None
