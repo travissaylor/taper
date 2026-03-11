@@ -9,8 +9,11 @@ export function TaperSetupScreen() {
   const unit = usePreferences((s) => s.unit);
   const capsuleWeight = usePreferences((s) => s.capsuleWeight);
   const setUnit = usePreferences((s) => s.setUnit);
+  const setCapsuleWeight = usePreferences((s) => s.setCapsuleWeight);
   const setTaperPlan = usePreferences((s) => s.setTaperPlan);
   const setTaperSetupDismissed = usePreferences((s) => s.setTaperSetupDismissed);
+
+  const [capsuleWeightText, setCapsuleWeightText] = useState(String(capsuleWeight));
 
   // Default weekly reduction is 0.5g — convert to current unit for display
   const defaultReduction =
@@ -23,6 +26,15 @@ export function TaperSetupScreen() {
   const reductionNum = parseFloat(reduction);
   const isValid =
     !isNaN(doseNum) && doseNum > 0 && !isNaN(reductionNum) && reductionNum > 0;
+
+  function handleCapsuleWeightChange(raw: string) {
+    const sanitized = sanitizeDecimalInput(raw);
+    setCapsuleWeightText(sanitized);
+    const val = parseFloat(sanitized);
+    if (!isNaN(val) && val > 0) {
+      setCapsuleWeight(val);
+    }
+  }
 
   function handleUnitToggle(newUnit: Unit) {
     if (newUnit === unit) return;
@@ -92,6 +104,30 @@ export function TaperSetupScreen() {
             </button>
           </div>
         </section>
+
+        {/* Capsule weight — only visible when unit is capsules */}
+        {unit === 'capsules' && (
+          <section className="mb-6">
+            <label htmlFor="setup-capsule-weight" className="block text-xs font-medium uppercase tracking-wider text-teal-700 mb-3">
+              Grams per capsule
+            </label>
+            <div className="flex items-center gap-3">
+              <input
+                id="setup-capsule-weight"
+                type="text"
+                inputMode="decimal"
+                placeholder="e.g. 0.5"
+                value={capsuleWeightText}
+                onChange={(e) => handleCapsuleWeightChange(e.target.value)}
+                className="w-28 rounded-lg border-2 border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 focus:border-teal-600 focus:outline-none"
+              />
+              <span className="text-sm text-stone-500">g / capsule</span>
+            </div>
+            <p className="text-xs text-stone-400 mt-2">
+              Typical capsule weight is 0.5g. Check your capsule packaging.
+            </p>
+          </section>
+        )}
 
         {/* Current daily dose */}
         <section className="mb-6">
