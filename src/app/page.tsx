@@ -5,15 +5,10 @@ import { db } from '@/lib/db';
 import { usePreferences } from '@/lib/store';
 import { useHasMounted } from '@/hooks/useHasMounted';
 import { useTodayStats } from '@/hooks/useTodayStats';
-import { useMilestones } from '@/hooks/useMilestones';
 import { SummaryCard } from '@/components/SummaryCard';
-import { BaselineBanner } from '@/components/BaselineBanner';
 import { Timeline } from '@/components/Timeline';
-import { MilestoneCard } from '@/components/MilestoneCard';
 import { DoseModal } from '@/components/DoseModal';
 import { CravingToast } from '@/components/CravingToast';
-import { evaluateMilestones } from '@/lib/milestoneEngine';
-import { useBaselineStats } from '@/hooks/useBaselineStats';
 
 interface CravingToastState {
   id: number;
@@ -25,24 +20,14 @@ export default function TodayScreen() {
   const [isSavingCraving, setIsSavingCraving] = useState(false);
 
   const stats = useTodayStats();
-  const baselineStats = useBaselineStats();
-  const milestones = useMilestones();
   const unit = usePreferences((s) => s.unit);
-  const onboardingPhase = usePreferences((s) => s.onboardingPhase);
-  const dailyAmountGoalGrams = usePreferences((s) => s.dailyAmountGoalGrams);
-  const dailyDoseCountGoal = usePreferences((s) => s.dailyDoseCountGoal);
-  const firstDoseHourGoal = usePreferences((s) => s.firstDoseHourGoal);
   const hasMounted = useHasMounted();
-
-  // Show baseline banner when user is in baseline phase (SSR-safe)
-  const isBaseline = hasMounted && onboardingPhase === 'baseline';
 
   async function handleLogCraving() {
     if (isSavingCraving) return;
     setIsSavingCraving(true);
     try {
       const id = await db.cravings.add({ timestamp: new Date().toISOString() });
-      await evaluateMilestones();
       setCravingToastState({ id: id as number });
     } catch {
       // Silently fail — craving logging is low-stakes
@@ -54,71 +39,69 @@ export default function TodayScreen() {
   // Avoid hydration mismatch for unit display from persisted Zustand state
   const displayUnit = hasMounted ? unit : 'grams';
 
+  // True when DB has loaded but user has no doses today and no doses ever recorded
+  const isEmpty = stats !== undefined && stats.doseCount === 0 && stats.doses.length === 0;
+
   return (
     <main className="bg-white min-h-screen">
       <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6 flex flex-col gap-6">
-        {/* Summary card / Baseline banner */}
-        {isBaseline ? (
-          <BaselineBanner
-            dayCount={baselineStats?.dayCount ?? 0}
-            totalAmount={stats?.totalAmount ?? 0}
-            unit={displayUnit}
-          />
-        ) : stats ? (
+        {/* Summary card, empty state, or loading skeleton */}
+        {stats === undefined ? (
+          /* Loading skeleton */
+          <div className="bg-white rounded-lg border border-stone-200 p-6 animate-pulse">
+            <div className="h-10 bg-stone-100 rounded mb-3 w-32" />
+            <div className="h-4 bg-stone-50 rounded w-48 mb-4" />
+            <div className="h-4 bg-stone-50 rounded w-full" />
+          </div>
+        ) : isEmpty ? (
+          /* Zero entries — show empty state with prominent log button */
+          <div className="bg-white rounded-lg border border-stone-200 p-8 flex flex-col items-center gap-4 text-center">
+            <p className="text-stone-500 text-base">Log your first dose to get started</p>
+            <button
+              onClick={() => setShowDoseModal(true)}
+              className="px-8 py-4 rounded-xl bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
+            >
+              Log Dose
+            </button>
+          </div>
+        ) : (
           <SummaryCard
             totalAmount={stats.totalAmount}
             unit={displayUnit}
             doseCount={stats.doseCount}
             lastDoseTimestamp={stats.lastDoseTimestamp}
-            dailyAmountGoalGrams={hasMounted ? dailyAmountGoalGrams : null}
-            dailyDoseCountGoal={hasMounted ? dailyDoseCountGoal : null}
-            firstDoseHourGoal={hasMounted ? firstDoseHourGoal : null}
           />
-        ) : (
-          <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 animate-pulse">
-            <div className="h-10 bg-stone-100 rounded mb-3 w-32" />
-            <div className="h-4 bg-stone-50 rounded w-48 mb-4" />
-            <div className="h-4 bg-stone-50 rounded w-full" />
+        )}
+
+        {/* Action buttons — only show when data is loaded and not in empty state */}
+        {stats !== undefined && !isEmpty && (
+          <div className="flex gap-3 animate-fade-up stagger-2">
+            <button
+              onClick={() => setShowDoseModal(true)}
+              className="flex-1 py-4 rounded-xl bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
+            >
+              Log Dose
+            </button>
+            <button
+              onClick={handleLogCraving}
+              disabled={isSavingCraving}
+              className="flex-1 py-4 rounded-xl bg-white text-stone-700 font-semibold text-base border-2 border-stone-300 active:bg-stone-50 active:scale-[0.97] transition-all duration-100 disabled:opacity-40"
+            >
+              Log Craving
+            </button>
           </div>
         )}
 
-        {/* Action buttons */}
-        <div className="flex gap-3 animate-fade-up stagger-2">
-          <button
-            onClick={() => setShowDoseModal(true)}
-            className="flex-1 py-4 rounded-xl bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
-          >
-            Log Dose
-          </button>
-          <button
-            onClick={handleLogCraving}
-            disabled={isSavingCraving}
-            className="flex-1 py-4 rounded-xl bg-white text-amber-700 font-semibold text-base border-2 border-amber-400 active:bg-amber-50 active:scale-[0.97] transition-all duration-100 disabled:opacity-40"
-          >
-            Log Craving
-          </button>
-        </div>
-
         {/* Timeline */}
-        {stats ? (
+        {stats !== undefined && !isEmpty ? (
           <Timeline doses={stats.doses} cravings={stats.cravings} />
-        ) : (
+        ) : stats === undefined ? (
           <div className="flex flex-col gap-2">
             {[1, 2, 3].map((i) => (
               <div key={i} className="h-12 bg-white rounded-xl animate-pulse border border-gray-100" />
             ))}
           </div>
-        )}
-
-        {/* Milestones — only after onboarding complete and at least one earned */}
-        {hasMounted && onboardingPhase === 'complete' && milestones && milestones.length > 0 && (
-          <div className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold text-stone-900">Milestones</h2>
-            {milestones.map((m, i) => (
-              <MilestoneCard key={m.id} milestone={m} index={i} />
-            ))}
-          </div>
-        )}
+        ) : null}
       </div>
 
       {/* Overlays */}

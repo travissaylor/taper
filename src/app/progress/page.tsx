@@ -4,7 +4,6 @@ import { useProgressData } from '@/hooks/useProgressData';
 import { useFirstDoseDelay } from '@/hooks/useFirstDoseDelay';
 import { useCravingResistance } from '@/hooks/useCravingResistance';
 import { computeInsights } from '@/lib/insightEngine';
-import { usePreferences } from '@/lib/store';
 import { ConsumptionChart } from '@/components/ConsumptionChart';
 import { DoseDelayChart } from '@/components/DoseDelayChart';
 import { ResistanceCard } from '@/components/ResistanceCard';
@@ -14,12 +13,6 @@ export default function ProgressPage() {
   const dailyGrams = useProgressData(14);
   const firstDoses = useFirstDoseDelay(14);
   const resistanceStats = useCravingResistance(14);
-
-  const { dailyAmountGoalGrams, weeklyReductionTargetGrams } = usePreferences();
-
-  const targetGrams: number | null =
-    dailyAmountGoalGrams ??
-    (weeklyReductionTargetGrams != null ? weeklyReductionTargetGrams / 7 : null);
 
   // Loading state: any hook returning undefined means data not yet ready
   if (dailyGrams === undefined || firstDoses === undefined || resistanceStats === undefined) {
@@ -47,11 +40,11 @@ export default function ProgressPage() {
             Daily Consumption
           </h2>
           {dailyGrams.length > 0 ? (
-            <div className="bg-white rounded-2xl border border-stone-200 p-4">
-              <ConsumptionChart data={dailyGrams} targetGrams={targetGrams} />
+            <div className="bg-white rounded-lg border border-stone-200 p-4">
+              <ConsumptionChart data={dailyGrams} targetGrams={null} />
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-stone-200 p-4">
+            <div className="bg-white rounded-lg border border-stone-200 p-4">
               <p className="text-stone-500 text-sm text-center py-4">
                 Your trends will appear here after you log your first dose
               </p>
@@ -65,11 +58,11 @@ export default function ProgressPage() {
             First Dose Timing
           </h2>
           {firstDoses.length > 0 ? (
-            <div className="bg-white rounded-2xl border border-stone-200 p-4">
+            <div className="bg-white rounded-lg border border-stone-200 p-4">
               <DoseDelayChart data={firstDoses} />
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-stone-200 p-4">
+            <div className="bg-white rounded-lg border border-stone-200 p-4">
               <p className="text-stone-500 text-sm text-center py-4">
                 Your trends will appear here after a few days of logging
               </p>
@@ -91,7 +84,7 @@ export default function ProgressPage() {
             Insights
           </h2>
           {!hasEnoughData ? (
-            <div className="bg-white rounded-2xl border border-stone-200 p-4">
+            <div className="bg-white rounded-lg border border-stone-200 p-4">
               <p className="text-stone-500 text-sm text-center py-2">
                 Keep logging for a few more days to see your trends
               </p>

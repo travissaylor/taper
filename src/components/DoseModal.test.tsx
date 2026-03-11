@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { DoseModal } from './DoseModal';
 import { db } from '@/lib/db';
@@ -10,7 +10,6 @@ beforeEach(() => {
   usePreferences.setState({
     unit: 'grams',
     capsuleWeight: 0.5,
-    onboardingPhase: 'unit_setup',
   });
 });
 
@@ -22,26 +21,11 @@ beforeEach(async () => {
 const noop = () => {};
 
 describe('DoseModal', () => {
-  it('renders numpad buttons and amount display', () => {
+  it('renders native text input and amount display', () => {
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
 
-    // Digits 0-9
-    for (const d of ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) {
-      expect(screen.getByRole('button', { name: d })).toBeDefined();
-    }
-    // Decimal
-    expect(screen.getByRole('button', { name: '.' })).toBeDefined();
-    // Backspace
-    expect(screen.getByRole('button', { name: '←' })).toBeDefined();
-  });
-
-  it('accumulates digits on numpad press', () => {
-    render(<DoseModal onClose={noop} onLogCraving={noop} />);
-
-    fireEvent.click(screen.getByRole('button', { name: '4' }));
-    fireEvent.click(screen.getByRole('button', { name: '5' }));
-
-    expect(screen.getByText('45')).toBeDefined();
+    expect(screen.getByRole('textbox', { name: 'Amount' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Log dose' })).toBeDefined();
   });
 
   it('confirm button disabled when input empty', () => {
@@ -53,9 +37,8 @@ describe('DoseModal', () => {
   it('saves dose to Dexie on confirm', async () => {
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
 
-    fireEvent.click(screen.getByRole('button', { name: '4' }));
-    fireEvent.click(screen.getByRole('button', { name: '.' }));
-    fireEvent.click(screen.getByRole('button', { name: '5' }));
+    const input = screen.getByRole('textbox', { name: 'Amount' });
+    fireEvent.change(input, { target: { value: '4.5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log dose' }));
 
     await waitFor(async () => {
@@ -76,7 +59,8 @@ describe('DoseModal', () => {
     const before = Date.now();
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
 
-    fireEvent.click(screen.getByRole('button', { name: '1' }));
+    const input = screen.getByRole('textbox', { name: 'Amount' });
+    fireEvent.change(input, { target: { value: '1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log dose' }));
 
     await waitFor(async () => {
@@ -92,7 +76,8 @@ describe('DoseModal', () => {
   it('mood is optional — saves without mood when none selected', async () => {
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
 
-    fireEvent.click(screen.getByRole('button', { name: '2' }));
+    const input = screen.getByRole('textbox', { name: 'Amount' });
+    fireEvent.change(input, { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log dose' }));
 
     await waitFor(async () => {
@@ -105,11 +90,29 @@ describe('DoseModal', () => {
   it('shows confirmation toast after save', async () => {
     render(<DoseModal onClose={noop} onLogCraving={noop} />);
 
-    fireEvent.click(screen.getByRole('button', { name: '3' }));
+    const input = screen.getByRole('textbox', { name: 'Amount' });
+    fireEvent.change(input, { target: { value: '3' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log dose' }));
 
     await waitFor(() => {
       expect(screen.getByText(/Logged/)).toBeDefined();
     });
+  });
+
+  it('filters non-numeric characters from input', () => {
+    render(<DoseModal onClose={noop} onLogCraving={noop} />);
+
+    const input = screen.getByRole('textbox', { name: 'Amount' }) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '3.5abc' } });
+    expect(input.value).toBe('3.5');
+  });
+
+  it('prevents multiple decimal points in input', () => {
+    render(<DoseModal onClose={noop} onLogCraving={noop} />);
+
+    const input = screen.getByRole('textbox', { name: 'Amount' }) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '3.5.2' } });
+    // sanitizeDecimalInput keeps first dot, removes subsequent ones
+    expect(input.value).not.toMatch(/\.\d+\./);
   });
 });

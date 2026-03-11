@@ -1,12 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Numpad } from './Numpad';
-import { AnimatedCheckmark } from './AnimatedCheckmark';
-import { applyNumpadKey } from '@/lib/numpadUtils';
 import { db } from '@/lib/db';
 import { usePreferences } from '@/lib/store';
-import { evaluateMilestones } from '@/lib/milestoneEngine';
 
 interface DoseModalProps {
   onClose: () => void;
@@ -14,6 +10,17 @@ interface DoseModalProps {
 }
 
 type Mood = 'rough' | 'okay' | 'good';
+
+function sanitizeDecimalInput(value: string): string {
+  // Allow only digits and a single decimal point
+  const filtered = value.replace(/[^\d.]/g, '');
+  const parts = filtered.split('.');
+  if (parts.length > 2) {
+    // More than one dot — keep first dot only
+    return parts[0] + '.' + parts.slice(1).join('');
+  }
+  return filtered;
+}
 
 export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
   const unit = usePreferences((s) => s.unit);
@@ -23,8 +30,8 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  function handleKey(key: string) {
-    setInput((prev) => applyNumpadKey(prev, key));
+  function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setInput(sanitizeDecimalInput(e.target.value));
   }
 
   function handleMoodToggle(tag: Mood) {
@@ -51,8 +58,6 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
         mood,
       });
 
-      await evaluateMilestones();
-
       const label =
         currentUnit === 'grams'
           ? `Logged ${amount}g`
@@ -74,7 +79,7 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
 
   const moodTags: { label: string; value: Mood; activeClass: string }[] = [
     { label: 'Rough', value: 'rough', activeClass: 'bg-rose-500 text-white border-rose-500' },
-    { label: 'Okay', value: 'okay', activeClass: 'bg-amber-500 text-white border-amber-500' },
+    { label: 'Okay', value: 'okay', activeClass: 'bg-stone-500 text-white border-stone-500' },
     { label: 'Good', value: 'good', activeClass: 'bg-teal-600 text-white border-teal-600' },
   ];
 
@@ -94,21 +99,32 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
         <div className="w-8" />
       </div>
 
-      {/* Amount display */}
-      <div className="flex-1 flex flex-col items-center justify-start px-4 gap-4 pt-2">
-        <div className="text-5xl font-bold text-stone-900 min-h-[64px]">
-          {input === '' ? (
-            <span className="text-gray-300">0</span>
-          ) : (
-            <span>{input}</span>
-          )}{' '}
+      {/* Amount display and input */}
+      <div className="flex-1 flex flex-col items-center justify-start px-4 gap-4 pt-8">
+        {/* Amount label */}
+        <div className="text-5xl font-bold text-stone-900 min-h-[64px] flex items-baseline gap-2">
+          <span className={input === '' ? 'text-gray-300' : 'text-stone-900'}>
+            {input === '' ? '0' : input}
+          </span>
           <span className="text-2xl text-teal-600">
             {unit === 'grams' ? 'g' : 'caps'}
           </span>
         </div>
 
+        {/* Native text input */}
+        <input
+          type="text"
+          inputMode="decimal"
+          value={input}
+          onChange={handleInputChange}
+          placeholder="0"
+          autoFocus
+          className="w-40 text-center text-2xl font-medium border-b-2 border-stone-300 focus:border-teal-600 outline-none bg-transparent text-stone-900 py-2 transition-colors"
+          aria-label="Amount"
+        />
+
         {/* Mood tags */}
-        <div className="flex gap-2">
+        <div className="flex gap-2 mt-2">
           {moodTags.map(({ label, value, activeClass }) => (
             <button
               key={value}
@@ -123,11 +139,6 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
             </button>
           ))}
         </div>
-      </div>
-
-      {/* Numpad */}
-      <div className="px-4 pb-2">
-        <Numpad onKey={handleKey} />
       </div>
 
       {/* Confirm button */}
@@ -157,8 +168,7 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
       {/* Toast overlay */}
       {toastMessage && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="bg-teal-600 text-white text-xl font-semibold px-8 py-5 rounded-2xl shadow-lg animate-scale-in flex items-center gap-3">
-            <AnimatedCheckmark size={24} className="text-white" />
+          <div className="bg-teal-600 text-white text-xl font-semibold px-8 py-5 rounded-2xl shadow-lg animate-scale-in">
             {toastMessage}
           </div>
         </div>

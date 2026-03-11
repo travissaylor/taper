@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppInit } from "@/components/AppInit";
 import { TabBar } from "@/components/TabBar";
-import { OnboardingGate } from "@/components/OnboardingGate";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const geistSans = Geist({
@@ -43,9 +42,7 @@ export default function RootLayout({
         <ErrorBoundary>
           <AppInit />
           <TabBar />
-          <OnboardingGate>
-            {children}
-          </OnboardingGate>
+          {children}
         </ErrorBoundary>
       </body>
     </html>

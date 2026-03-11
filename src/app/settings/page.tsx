@@ -23,14 +23,6 @@ export default function SettingsPage() {
     setClearStatus('loading');
     await db.doses.clear();
     await db.cravings.clear();
-    await db.milestones.clear();
-    usePreferences.setState({
-      onboardingPhase: 'unit_setup',
-      dailyAmountGoalGrams: null,
-      dailyDoseCountGoal: null,
-      firstDoseHourGoal: null,
-      weeklyReductionTargetGrams: null,
-    });
     setClearStatus('done');
     setTimeout(() => window.location.reload(), 1000);
   }
