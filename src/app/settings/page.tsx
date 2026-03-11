@@ -43,6 +43,7 @@ export default function SettingsPage() {
 
   const [doseText, setDoseText] = useState<string>(displayDose);
   const [reductionText, setReductionText] = useState<string>(displayReduction);
+  const [capsuleWeightText, setCapsuleWeightText] = useState(String(capsuleWeight));
 
   function handleSaveTaperPlan() {
     const doseGrams =
@@ -135,13 +136,13 @@ export default function SettingsPage() {
             </h2>
             <div className="flex items-center gap-3">
               <input
-                type="number"
-                min="0.1"
-                max="2"
-                step="0.05"
-                value={capsuleWeight}
+                type="text"
+                inputMode="decimal"
+                value={capsuleWeightText}
                 onChange={(e) => {
-                  const val = parseFloat(e.target.value);
+                  const sanitized = sanitizeDecimalInput(e.target.value);
+                  setCapsuleWeightText(sanitized);
+                  const val = parseFloat(sanitized);
                   if (!isNaN(val) && val > 0) {
                     setCapsuleWeight(val);
                   }
