@@ -20,18 +20,10 @@ export interface Setting {
   value: unknown;
 }
 
-export interface Milestone {
-  id: string;       // primary key (milestone slug)
-  earnedAt: string; // ISO 8601
-  label: string;
-  description: string;
-}
-
 const db = new Dexie('TaperDB') as Dexie & {
   doses: EntityTable<Dose, 'id'>;
   cravings: EntityTable<Craving, 'id'>;
   settings: EntityTable<Setting, 'key'>;
-  milestones: EntityTable<Milestone, 'id'>;
 };
 
 db.version(1).stores({
@@ -49,6 +41,14 @@ db.version(2).stores({
   cravings: '++id, timestamp',
   settings: 'key',
   milestones: 'id, earnedAt', // id is the primary key; earnedAt indexed for orderBy
+});
+
+// version 3 drops the milestones table (feature removed in v1.1)
+db.version(3).stores({
+  doses: '++id, timestamp, unit',
+  cravings: '++id, timestamp',
+  settings: 'key',
+  milestones: null,
 });
 
 export { db };

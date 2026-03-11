@@ -1,6 +1,5 @@
 import { db } from '@/lib/db';
 import { usePreferences } from '@/lib/store';
-import { evaluateMilestones } from '@/lib/milestoneEngine';
 
 /**
  * Seed the app with 14 days of realistic sample data.
@@ -11,17 +10,11 @@ export async function seedSampleData(): Promise<void> {
   // 1. Clear existing data
   await db.doses.clear();
   await db.cravings.clear();
-  await db.milestones.clear();
 
-  // 2. Set preferences BEFORE seeding so evaluateMilestones() sees them
+  // 2. Set preferences BEFORE seeding
   const prefs = usePreferences.getState();
   prefs.setUnit('grams');
   prefs.setCapsuleWeight(0.5);
-  prefs.setWeeklyReductionTarget(2);
-  prefs.setDailyAmountGoal(8);
-  prefs.setDailyDoseCountGoal(4);
-  prefs.setFirstDoseHourGoal(10);
-  prefs.setOnboardingPhase('complete');
 
   // Helper: build a UTC ISO string from (daysAgo, hour, minute)
   // We compute dates relative to today, anchored at UTC midnight so the
@@ -93,7 +86,7 @@ export async function seedSampleData(): Promise<void> {
     { amount: 2,   unit: 'grams', gramsEquivalent: 2,   timestamp: ts(5, 14, 0) },
     { amount: 2.5, unit: 'grams', gramsEquivalent: 2.5, timestamp: ts(5, 18, 30), mood: 'okay' },
 
-    // Day 4: 3 doses, ~6g — first dose after noon (UTC 12+) for milestone
+    // Day 4: 3 doses, ~6g
     { amount: 2,   unit: 'grams', gramsEquivalent: 2,   timestamp: ts(4, 12, 15), mood: 'rough' },
     { amount: 2,   unit: 'grams', gramsEquivalent: 2,   timestamp: ts(4, 16, 0) },
     { amount: 2,   unit: 'grams', gramsEquivalent: 2,   timestamp: ts(4, 20, 30), mood: 'okay' },
@@ -103,7 +96,7 @@ export async function seedSampleData(): Promise<void> {
     { amount: 2,   unit: 'grams', gramsEquivalent: 2,   timestamp: ts(3, 14, 30), mood: 'good' },
     { amount: 2.5, unit: 'grams', gramsEquivalent: 2.5, timestamp: ts(3, 19, 0) },
 
-    // Day 2: 2 doses, ~4g — under baseline goal (8g)
+    // Day 2: 2 doses, ~4g
     { amount: 2,   unit: 'grams', gramsEquivalent: 2,   timestamp: ts(2, 11, 0), mood: 'good' },
     { amount: 2,   unit: 'grams', gramsEquivalent: 2,   timestamp: ts(2, 17, 30) },
 
@@ -137,7 +130,4 @@ export async function seedSampleData(): Promise<void> {
   ];
 
   await db.cravings.bulkAdd(cravings as Parameters<typeof db.cravings.bulkAdd>[0]);
-
-  // 5. Evaluate milestones based on seeded data + preferences
-  await evaluateMilestones();
 }
