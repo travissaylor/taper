@@ -8,6 +8,9 @@ import { SummaryCard } from '@/components/SummaryCard';
 import { EntryCard } from '@/components/EntryCard';
 import { DoseDrawer } from '@/components/DoseDrawer';
 import { CravingDrawer } from '@/components/CravingDrawer';
+import { TaperSetupScreen } from '@/components/TaperSetupScreen';
+import { computeDailyTarget, computeDaysRemaining } from '@/lib/taperCalc';
+import type { TaperPlan } from '@/lib/taperCalc';
 import type { Dose, Craving } from '@/lib/db';
 
 export default function TodayScreen() {
@@ -19,10 +22,43 @@ export default function TodayScreen() {
   const unit = usePreferences((s) => s.unit);
   const capsuleWeight = usePreferences((s) => s.capsuleWeight);
   const setUnit = usePreferences((s) => s.setUnit);
+  const taperStartDate = usePreferences((s) => s.taperStartDate);
+  const taperStartGrams = usePreferences((s) => s.taperStartGrams);
+  const weeklyReductionGrams = usePreferences((s) => s.weeklyReductionGrams);
+  const taperSetupDismissed = usePreferences((s) => s.taperSetupDismissed);
   const hasMounted = useHasMounted();
 
   // Avoid hydration mismatch for unit display from persisted Zustand state
   const displayUnit = hasMounted ? unit : 'grams';
+
+  // Setup gate: only show after mount to avoid hydration mismatch
+  const showSetupScreen = hasMounted && taperStartGrams === null && !taperSetupDismissed;
+
+  // Compute today's date as YYYY-MM-DD
+  const todayDate = (() => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  })();
+
+  // Build taper plan object when all three fields are non-null
+  const taperPlan: TaperPlan | null =
+    taperStartDate !== null && taperStartGrams !== null
+      ? { taperStartDate, taperStartGrams, weeklyReductionGrams }
+      : null;
+
+  const dailyTargetGrams = taperPlan ? computeDailyTarget(taperPlan, todayDate) : null;
+  const daysRemaining = taperPlan ? computeDaysRemaining(taperPlan, todayDate) : null;
+
+  // Convert daily target to display unit
+  const dailyTargetDisplay =
+    dailyTargetGrams !== null
+      ? displayUnit === 'capsules' && capsuleWeight > 0
+        ? `${Math.round((dailyTargetGrams / capsuleWeight) * 10) / 10} caps`
+        : `${dailyTargetGrams}g`
+      : null;
 
   // True when DB has loaded but user has no doses today and no doses ever recorded
   const isEmpty = stats !== undefined && stats.doseCount === 0 && stats.doses.length === 0;
@@ -34,6 +70,11 @@ export default function TodayScreen() {
         ...stats.cravings.map((c): EntryItem => ({ kind: 'craving', entry: c })),
       ].sort((a, b) => b.entry.timestamp.localeCompare(a.entry.timestamp))
     : [];
+
+  // Show setup screen before any other content when no plan exists
+  if (showSetupScreen) {
+    return <TaperSetupScreen />;
+  }
 
   return (
     <main className="bg-white min-h-screen">
@@ -66,6 +107,18 @@ export default function TodayScreen() {
             lastDoseTimestamp={stats.lastDoseTimestamp}
             onToggleUnit={() => setUnit(displayUnit === 'grams' ? 'capsules' : 'grams')}
           />
+        )}
+
+        {/* Taper info — show when plan exists and data is loaded */}
+        {stats !== undefined && !isEmpty && taperPlan !== null && dailyTargetDisplay !== null && daysRemaining !== null && (
+          <div className="flex gap-4 text-sm text-stone-600">
+            <span>Today&apos;s target: <span className="font-medium text-teal-700">{dailyTargetDisplay}</span></span>
+            <span>
+              {daysRemaining === 0
+                ? 'Plan complete'
+                : <><span className="font-medium text-stone-700">{daysRemaining}</span> days remaining</>}
+            </span>
+          </div>
         )}
 
         {/* Action buttons — only show when data is loaded and not in empty state */}
