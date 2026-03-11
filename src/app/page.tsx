@@ -1,40 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { db } from '@/lib/db';
 import { usePreferences } from '@/lib/store';
 import { useHasMounted } from '@/hooks/useHasMounted';
 import { useTodayStats } from '@/hooks/useTodayStats';
 import { SummaryCard } from '@/components/SummaryCard';
 import { Timeline } from '@/components/Timeline';
-import { DoseModal } from '@/components/DoseModal';
-import { CravingToast } from '@/components/CravingToast';
-
-interface CravingToastState {
-  id: number;
-}
+import { DoseDrawer } from '@/components/DoseDrawer';
+import { CravingDrawer } from '@/components/CravingDrawer';
 
 export default function TodayScreen() {
-  const [showDoseModal, setShowDoseModal] = useState(false);
-  const [cravingToastState, setCravingToastState] = useState<CravingToastState | null>(null);
-  const [isSavingCraving, setIsSavingCraving] = useState(false);
+  const [doseDrawerOpen, setDoseDrawerOpen] = useState(false);
+  const [cravingDrawerOpen, setCravingDrawerOpen] = useState(false);
 
   const stats = useTodayStats();
   const unit = usePreferences((s) => s.unit);
   const hasMounted = useHasMounted();
-
-  async function handleLogCraving() {
-    if (isSavingCraving) return;
-    setIsSavingCraving(true);
-    try {
-      const id = await db.cravings.add({ timestamp: new Date().toISOString() });
-      setCravingToastState({ id: id as number });
-    } catch {
-      // Silently fail — craving logging is low-stakes
-    } finally {
-      setIsSavingCraving(false);
-    }
-  }
 
   // Avoid hydration mismatch for unit display from persisted Zustand state
   const displayUnit = hasMounted ? unit : 'grams';
@@ -58,7 +39,7 @@ export default function TodayScreen() {
           <div className="bg-white rounded-lg border border-stone-200 p-8 flex flex-col items-center gap-4 text-center">
             <p className="text-stone-500 text-base">Log your first dose to get started</p>
             <button
-              onClick={() => setShowDoseModal(true)}
+              onClick={() => setDoseDrawerOpen(true)}
               className="px-8 py-4 rounded-lg bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
             >
               Log Dose
@@ -77,15 +58,14 @@ export default function TodayScreen() {
         {stats !== undefined && !isEmpty && (
           <div className="flex gap-3 animate-fade-up stagger-2">
             <button
-              onClick={() => setShowDoseModal(true)}
+              onClick={() => setDoseDrawerOpen(true)}
               className="flex-1 py-4 rounded-lg bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
             >
               Log Dose
             </button>
             <button
-              onClick={handleLogCraving}
-              disabled={isSavingCraving}
-              className="flex-1 py-4 rounded-lg bg-white text-stone-700 font-semibold text-base border-2 border-stone-300 active:bg-stone-50 active:scale-[0.97] transition-all duration-100 disabled:opacity-40"
+              onClick={() => setCravingDrawerOpen(true)}
+              className="flex-1 py-4 rounded-lg bg-white text-stone-700 font-semibold text-base border-2 border-stone-300 active:bg-stone-50 active:scale-[0.97] transition-all duration-100"
             >
               Log Craving
             </button>
@@ -104,23 +84,19 @@ export default function TodayScreen() {
         ) : null}
       </div>
 
-      {/* Overlays */}
-      {showDoseModal && (
-        <DoseModal
-          onClose={() => setShowDoseModal(false)}
-          onLogCraving={() => {
-            setShowDoseModal(false);
-            handleLogCraving();
-          }}
-        />
-      )}
-
-      {cravingToastState && (
-        <CravingToast
-          cravingId={cravingToastState.id}
-          onDismiss={() => setCravingToastState(null)}
-        />
-      )}
+      {/* Drawers */}
+      <DoseDrawer
+        open={doseDrawerOpen}
+        onOpenChange={setDoseDrawerOpen}
+        onLogCraving={() => {
+          setDoseDrawerOpen(false);
+          setCravingDrawerOpen(true);
+        }}
+      />
+      <CravingDrawer
+        open={cravingDrawerOpen}
+        onOpenChange={setCravingDrawerOpen}
+      />
     </main>
   );
 }

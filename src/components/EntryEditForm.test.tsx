@@ -11,13 +11,13 @@ beforeEach(async () => {
 });
 
 describe('EntryEditForm', () => {
-  it('renders dose edit fields (amount, time, mood)', async () => {
+  it('renders dose edit fields (amount, time, mood slider)', async () => {
     const id = await db.doses.add({
       amount: 2.5,
       unit: 'grams',
       gramsEquivalent: 2.5,
       timestamp: new Date(2026, 2, 10, 9, 30).toISOString(),
-      mood: 'okay',
+      mood: 0.5,
     });
     const dose = (await db.doses.get(id))!;
 
@@ -25,9 +25,23 @@ describe('EntryEditForm', () => {
 
     expect(screen.getByLabelText('amount')).toBeInTheDocument();
     expect(screen.getByLabelText('time')).toBeInTheDocument();
-    expect(screen.getByLabelText('mood-rough')).toBeInTheDocument();
-    expect(screen.getByLabelText('mood-okay')).toBeInTheDocument();
-    expect(screen.getByLabelText('mood-good')).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: /mood/i })).toBeInTheDocument();
+  });
+
+  it('converts legacy string mood to float on load (okay → 0.5)', async () => {
+    const id = await db.doses.add({
+      amount: 2.5,
+      unit: 'grams',
+      gramsEquivalent: 2.5,
+      timestamp: new Date(2026, 2, 10, 9, 30).toISOString(),
+      mood: 'okay' as unknown as number,
+    });
+    const dose = (await db.doses.get(id))!;
+
+    render(<EntryEditForm entry={dose} type="dose" onClose={() => {}} />);
+
+    const slider = screen.getByRole('slider', { name: /mood/i }) as HTMLInputElement;
+    expect(parseFloat(slider.value)).toBeCloseTo(0.5);
   });
 
   it('saves edited dose amount to Dexie', async () => {
@@ -51,6 +65,30 @@ describe('EntryEditForm', () => {
     await waitFor(async () => {
       const updated = await db.doses.get(id);
       expect(updated?.amount).toBe(3.0);
+    });
+  });
+
+  it('saves dose with float mood value when slider is changed', async () => {
+    const id = await db.doses.add({
+      amount: 2.5,
+      unit: 'grams',
+      gramsEquivalent: 2.5,
+      timestamp: new Date(2026, 2, 10, 9, 30).toISOString(),
+    });
+    const dose = (await db.doses.get(id))!;
+
+    render(<EntryEditForm entry={dose} type="dose" onClose={() => {}} />);
+
+    const slider = screen.getByRole('slider', { name: /mood/i });
+    fireEvent.change(slider, { target: { value: '0.75' } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('Save'));
+    });
+
+    await waitFor(async () => {
+      const updated = await db.doses.get(id);
+      expect(updated?.mood).toBe(0.75);
     });
   });
 
@@ -104,30 +142,43 @@ describe('EntryEditForm', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders craving edit fields (intensity)', async () => {
+  it('renders craving edit fields (intensity slider)', async () => {
     const id = await db.cravings.add({
-      intensity: 3,
+      intensity: 0.6,
       timestamp: new Date(2026, 2, 10, 14, 0).toISOString(),
     });
     const craving = (await db.cravings.get(id))!;
 
     render(<EntryEditForm entry={craving} type="craving" onClose={() => {}} />);
 
-    for (let i = 1; i <= 5; i++) {
-      expect(screen.getByLabelText(`intensity-${i}`)).toBeInTheDocument();
-    }
+    expect(screen.getByRole('slider', { name: /intensity/i })).toBeInTheDocument();
   });
 
-  it('updates craving intensity', async () => {
+  it('converts legacy integer intensity (1-5) to float on load', async () => {
     const id = await db.cravings.add({
-      intensity: 2,
+      intensity: 3 as unknown as number, // legacy value
       timestamp: new Date(2026, 2, 10, 14, 0).toISOString(),
     });
     const craving = (await db.cravings.get(id))!;
 
     render(<EntryEditForm entry={craving} type="craving" onClose={() => {}} />);
 
-    fireEvent.click(screen.getByLabelText('intensity-4'));
+    const slider = screen.getByRole('slider', { name: /intensity/i }) as HTMLInputElement;
+    // 3 / 5 = 0.6
+    expect(parseFloat(slider.value)).toBeCloseTo(0.6);
+  });
+
+  it('updates craving intensity as float via slider', async () => {
+    const id = await db.cravings.add({
+      intensity: 0.4,
+      timestamp: new Date(2026, 2, 10, 14, 0).toISOString(),
+    });
+    const craving = (await db.cravings.get(id))!;
+
+    render(<EntryEditForm entry={craving} type="craving" onClose={() => {}} />);
+
+    const slider = screen.getByRole('slider', { name: /intensity/i });
+    fireEvent.change(slider, { target: { value: '0.8' } });
 
     await act(async () => {
       fireEvent.click(screen.getByText('Save'));
@@ -135,7 +186,7 @@ describe('EntryEditForm', () => {
 
     await waitFor(async () => {
       const updated = await db.cravings.get(id);
-      expect(updated?.intensity).toBe(4);
+      expect(updated?.intensity).toBe(0.8);
     });
   });
 });

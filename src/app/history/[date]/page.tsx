@@ -48,6 +48,50 @@ function isValidDateParam(dateStr: string): boolean {
   return d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day;
 }
 
+function renderMoodBadge(mood: Dose['mood']) {
+  if (mood === undefined || mood === null) return null;
+
+  if (typeof mood === 'number') {
+    let bg: string;
+    let text: string;
+    let label: string;
+    if (mood < 0.33) {
+      bg = 'bg-rose-50'; text = 'text-rose-600'; label = 'Rough';
+    } else if (mood <= 0.66) {
+      bg = 'bg-stone-100'; text = 'text-stone-600'; label = 'Okay';
+    } else {
+      bg = 'bg-teal-100'; text = 'text-teal-700'; label = 'Good';
+    }
+    return <span className={`ml-2 text-xs px-2 py-0.5 rounded-full ${bg} ${text}`}>{label}</span>;
+  }
+
+  // Legacy string mood
+  if (mood === 'rough') return <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">Rough</span>;
+  if (mood === 'okay') return <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">Okay</span>;
+  if (mood === 'good') return <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-teal-100 text-teal-700">Good</span>;
+  return null;
+}
+
+function renderIntensityBadge(intensity: Craving['intensity']) {
+  if (intensity == null) return null;
+
+  if (typeof intensity === 'number' && intensity >= 0 && intensity <= 1) {
+    // New float value
+    return (
+      <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">
+        {Math.round(intensity * 100)}%
+      </span>
+    );
+  }
+
+  // Legacy integer value (1–5)
+  return (
+    <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">
+      {intensity}/5
+    </span>
+  );
+}
+
 export default function DayDetailPage({ params }: DayDetailPageProps) {
   const { date } = use(params);
   const router = useRouter();
@@ -182,26 +226,14 @@ export default function DayDetailPage({ params }: DayDetailPageProps) {
                         <span className="font-medium text-sm text-stone-900">
                           {(item.entry as Dose).amount} {(item.entry as Dose).unit}
                         </span>
-                        {(item.entry as Dose).mood === 'rough' && (
-                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">Rough</span>
-                        )}
-                        {(item.entry as Dose).mood === 'okay' && (
-                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">Okay</span>
-                        )}
-                        {(item.entry as Dose).mood === 'good' && (
-                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-teal-100 text-teal-700">Good</span>
-                        )}
+                        {renderMoodBadge((item.entry as Dose).mood)}
                       </div>
                     ) : (
                       <div>
                         <span className="font-medium text-sm text-stone-600">
                           Craving resisted
                         </span>
-                        {(item.entry as Craving).intensity && (
-                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">
-                            {(item.entry as Craving).intensity}/5
-                          </span>
-                        )}
+                        {renderIntensityBadge((item.entry as Craving).intensity)}
                       </div>
                     )}
                     <p className="text-xs text-stone-500 mt-0.5">

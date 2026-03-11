@@ -3,6 +3,10 @@
 import { useState } from 'react';
 import { db, type Dose, type Craving } from '@/lib/db';
 import { usePreferences } from '@/lib/store';
+import { GradientSlider } from './GradientSlider';
+
+const MOOD_COLORS = ['#ef4444', '#eab308', '#22c55e'];
+const INTENSITY_COLORS = ['#22c55e', '#eab308', '#ef4444'];
 
 interface EntryEditFormProps {
   entry: Dose | Craving;
@@ -10,11 +14,28 @@ interface EntryEditFormProps {
   onClose: () => void;
 }
 
-const MOOD_OPTIONS: Array<{ value: Dose['mood']; label: string; activeClass: string }> = [
-  { value: 'rough', label: 'Rough', activeClass: 'bg-rose-500 text-white border-rose-500' },
-  { value: 'okay', label: 'Okay', activeClass: 'bg-stone-500 text-white border-stone-500' },
-  { value: 'good', label: 'Good', activeClass: 'bg-teal-600 text-white border-teal-600' },
-];
+/**
+ * Convert legacy string mood to float (approximate mapping).
+ */
+function legacyMoodToFloat(mood: unknown): number | undefined {
+  if (typeof mood === 'number') return mood;
+  if (mood === 'rough') return 0.15;
+  if (mood === 'okay') return 0.5;
+  if (mood === 'good') return 0.85;
+  return undefined;
+}
+
+/**
+ * Convert legacy integer intensity (1–5) to float (0–1).
+ */
+function legacyIntensityToFloat(intensity: unknown): number | undefined {
+  if (typeof intensity === 'number') {
+    if (intensity >= 0 && intensity <= 1) return intensity;
+    // Legacy 1-5 range
+    return intensity / 5;
+  }
+  return undefined;
+}
 
 /**
  * Inline edit/delete form for a dose or craving entry.
@@ -37,10 +58,12 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
     const mm = String(d.getMinutes()).padStart(2, '0');
     return `${hh}:${mm}`;
   });
-  const [mood, setMood] = useState<Dose['mood']>(dose?.mood);
+  const [mood, setMood] = useState<number | undefined>(() => legacyMoodToFloat(dose?.mood));
 
   // Craving fields
-  const [intensity, setIntensity] = useState<Craving['intensity']>(craving?.intensity);
+  const [intensity, setIntensity] = useState<number | undefined>(() =>
+    legacyIntensityToFloat(craving?.intensity)
+  );
 
   async function handleSave() {
     if (isSaving) return;
@@ -124,50 +147,28 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
           {/* Mood field */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Mood
+              Mood (optional)
             </label>
-            <div className="flex gap-2">
-              {MOOD_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  onClick={() => setMood(opt.value === mood ? undefined : opt.value)}
-                  className={[
-                    'flex-1 py-2.5 rounded-full text-sm border transition-colors',
-                    mood === opt.value
-                      ? opt.activeClass
-                      : 'bg-white text-gray-600 border-gray-300',
-                  ].join(' ')}
-                  aria-label={`mood-${opt.value}`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <GradientSlider
+              value={mood ?? 0.5}
+              onChange={(v) => setMood(v)}
+              colors={MOOD_COLORS}
+              aria-label="mood slider"
+            />
           </div>
         </>
       ) : (
         /* Craving: intensity field */
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Intensity
+            Intensity (optional)
           </label>
-          <div className="flex gap-2">
-            {([1, 2, 3, 4, 5] as const).map((level) => (
-              <button
-                key={level}
-                onClick={() => setIntensity(intensity === level ? undefined : level)}
-                className={[
-                  'flex-1 py-1.5 rounded-lg text-sm border transition-colors',
-                  intensity === level
-                    ? 'bg-stone-500 text-white border-stone-500'
-                    : 'bg-white text-gray-600 border-gray-300',
-                ].join(' ')}
-                aria-label={`intensity-${level}`}
-              >
-                {level}
-              </button>
-            ))}
-          </div>
+          <GradientSlider
+            value={intensity ?? 0.5}
+            onChange={(v) => setIntensity(v)}
+            colors={INTENSITY_COLORS}
+            aria-label="intensity slider"
+          />
         </div>
       )}
 

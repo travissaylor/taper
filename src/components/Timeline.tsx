@@ -26,6 +26,64 @@ const MOOD_CONFIG: Record<string, { label: string; bg: string; text: string }> =
   good: { label: 'Good', bg: 'bg-teal-100', text: 'text-teal-700' },
 };
 
+function renderMoodBadge(mood: Dose['mood']) {
+  if (mood === undefined || mood === null) return null;
+
+  if (typeof mood === 'number') {
+    // Float mood value — display as colored dot based on range
+    let bg: string;
+    let text: string;
+    let label: string;
+    if (mood < 0.33) {
+      bg = 'bg-rose-50';
+      text = 'text-rose-600';
+      label = 'Rough';
+    } else if (mood <= 0.66) {
+      bg = 'bg-stone-100';
+      text = 'text-stone-600';
+      label = 'Okay';
+    } else {
+      bg = 'bg-teal-100';
+      text = 'text-teal-700';
+      label = 'Good';
+    }
+    return (
+      <span className={`ml-2 text-xs px-2 py-0.5 rounded-full ${bg} ${text}`}>
+        {label}
+      </span>
+    );
+  }
+
+  // Legacy string mood
+  const config = MOOD_CONFIG[mood as string];
+  if (!config) return null;
+  return (
+    <span className={`ml-2 text-xs px-2 py-0.5 rounded-full ${config.bg} ${config.text}`}>
+      {config.label}
+    </span>
+  );
+}
+
+function renderIntensityBadge(intensity: Craving['intensity']) {
+  if (intensity == null) return null;
+
+  if (typeof intensity === 'number' && intensity >= 0 && intensity <= 1) {
+    // New float value — display as percentage
+    return (
+      <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">
+        {Math.round(intensity * 100)}%
+      </span>
+    );
+  }
+
+  // Legacy integer value (1–5)
+  return (
+    <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">
+      {intensity}/5
+    </span>
+  );
+}
+
 export function Timeline({ doses, cravings }: TimelineProps) {
   const entries: TimelineEntry[] = [
     ...doses.map((d) => ({ kind: 'dose' as const, entry: d, timestamp: d.timestamp })),
@@ -56,11 +114,7 @@ export function Timeline({ doses, cravings }: TimelineProps) {
                 <span className="text-stone-900 font-medium">
                   {dose.amount}{unitAbbrev}
                 </span>
-                {dose.mood && MOOD_CONFIG[dose.mood] && (
-                  <span className={`ml-2 text-xs px-2 py-0.5 rounded-full ${MOOD_CONFIG[dose.mood].bg} ${MOOD_CONFIG[dose.mood].text}`}>
-                    {MOOD_CONFIG[dose.mood].label}
-                  </span>
-                )}
+                {renderMoodBadge(dose.mood)}
               </div>
               <span className="text-sm text-stone-500">{formatTimeOfDay(dose.timestamp)}</span>
             </div>
@@ -72,11 +126,7 @@ export function Timeline({ doses, cravings }: TimelineProps) {
               <span className="text-stone-400 text-lg leading-none">○</span>
               <div className="flex-1">
                 <span className="text-stone-600">Craving resisted</span>
-                {craving.intensity != null && (
-                  <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">
-                    {craving.intensity}/5
-                  </span>
-                )}
+                {renderIntensityBadge(craving.intensity)}
               </div>
               <span className="text-sm text-stone-500">{formatTimeOfDay(craving.timestamp)}</span>
             </div>
