@@ -84,7 +84,7 @@ Plans:
 **Milestone Goal:** Strip the app down to a cleaner, more minimal experience — taper plan as first-class citizen, device keyboard instead of custom numpad, redesigned logging drawers, and visual cleanup.
 
 - [x] **Phase 5: Cleanup and Primitives** - Remove dead features (milestones, numpad, baseline gate), run data migrations, build GradientSlider and icons-only nav (completed 2026-03-11)
-- [ ] **Phase 6: Logging Drawers** - Dose and craving entry via bottom drawer with device keyboard, mood/intensity gradient sliders
+- [x] **Phase 6: Logging Drawers** - Dose and craving entry via bottom drawer with device keyboard, mood/intensity gradient sliders (completed 2026-03-11)
 - [ ] **Phase 7: Today, History, and Entry List** - Shared entry component, Today page rework, History inline entries below calendar
 - [ ] **Phase 8: Taper Plan and Visualization** - Taper plan as first-class data model, simplified onboarding, Progress page actual-vs-plan chart
 
@@ -117,7 +117,7 @@ Plans:
   3. Dose drawer includes a mood gradient slider (red to green) that is optional and does not block logging
   4. Dose drawer has an Advanced section that expands to reveal custom date/time fields for backfilling entries
   5. User logs a craving via a bottom drawer with the same visual pattern as the dose drawer, including an intensity gradient slider
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 - [ ] 06-01-PLAN.md — Install vaul, Dexie v4 migration (float mood/intensity), extract shared input utilities
@@ -160,6 +160,6 @@ Phases execute in numeric order: 5 → 6 → 7 → 8
 | 3. Onboarding, Taper Plan, and Goals | v1.0 | 4/4 | Complete | 2026-03-10 |
 | 4. Progress and Insights | v1.0 | 3/3 | Complete | 2026-03-10 |
 | 5. Cleanup and Primitives | 3/3 | Complete    | 2026-03-11 | - |
-| 6. Logging Drawers | 2/3 | In Progress|  | - |
+| 6. Logging Drawers | 3/3 | Complete   | 2026-03-11 | - |
 | 7. Today, History, and Entry List | v1.1 | 0/TBD | Not started | - |
 | 8. Taper Plan and Visualization | v1.1 | 0/TBD | Not started | - |

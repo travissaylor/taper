@@ -26,7 +26,7 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 ### Craving Logging
 
 - [x] **CRAV-04**: User logs a craving via bottom drawer with intensity gradient slider
-- [ ] **CRAV-05**: Craving drawer uses same visual pattern as dose drawer
+- [x] **CRAV-05**: Craving drawer uses same visual pattern as dose drawer
 
 ### Today Page
 
@@ -100,7 +100,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DLOG-03 | Phase 6 | Complete |
 | DLOG-04 | Phase 6 | Complete |
 | CRAV-04 | Phase 6 | Complete |
-| CRAV-05 | Phase 6 | Pending |
+| CRAV-05 | Phase 6 | Complete |
 | TDAY-05 | Phase 7 | Pending |
 | TDAY-06 | Phase 7 | Pending |
 | TDAY-07 | Phase 7 | Pending |
