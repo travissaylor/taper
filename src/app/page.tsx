@@ -5,16 +5,20 @@ import { usePreferences } from '@/lib/store';
 import { useHasMounted } from '@/hooks/useHasMounted';
 import { useTodayStats } from '@/hooks/useTodayStats';
 import { SummaryCard } from '@/components/SummaryCard';
-import { Timeline } from '@/components/Timeline';
+import { EntryCard } from '@/components/EntryCard';
 import { DoseDrawer } from '@/components/DoseDrawer';
 import { CravingDrawer } from '@/components/CravingDrawer';
+import type { Dose, Craving } from '@/lib/db';
 
 export default function TodayScreen() {
   const [doseDrawerOpen, setDoseDrawerOpen] = useState(false);
   const [cravingDrawerOpen, setCravingDrawerOpen] = useState(false);
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   const stats = useTodayStats();
   const unit = usePreferences((s) => s.unit);
+  const capsuleWeight = usePreferences((s) => s.capsuleWeight);
+  const setUnit = usePreferences((s) => s.setUnit);
   const hasMounted = useHasMounted();
 
   // Avoid hydration mismatch for unit display from persisted Zustand state
@@ -22,6 +26,14 @@ export default function TodayScreen() {
 
   // True when DB has loaded but user has no doses today and no doses ever recorded
   const isEmpty = stats !== undefined && stats.doseCount === 0 && stats.doses.length === 0;
+
+  type EntryItem = { kind: 'dose'; entry: Dose } | { kind: 'craving'; entry: Craving };
+  const entries: EntryItem[] = stats
+    ? [
+        ...stats.doses.map((d): EntryItem => ({ kind: 'dose', entry: d })),
+        ...stats.cravings.map((c): EntryItem => ({ kind: 'craving', entry: c })),
+      ].sort((a, b) => b.entry.timestamp.localeCompare(a.entry.timestamp))
+    : [];
 
   return (
     <main className="bg-white min-h-screen">
@@ -47,10 +59,12 @@ export default function TodayScreen() {
           </div>
         ) : (
           <SummaryCard
-            totalAmount={stats.totalAmount}
+            totalGrams={stats.totalGrams}
             unit={displayUnit}
+            capsuleWeight={capsuleWeight}
             doseCount={stats.doseCount}
             lastDoseTimestamp={stats.lastDoseTimestamp}
+            onToggleUnit={() => setUnit(displayUnit === 'grams' ? 'capsules' : 'grams')}
           />
         )}
 
@@ -72,9 +86,31 @@ export default function TodayScreen() {
           </div>
         )}
 
-        {/* Timeline */}
+        {/* Entry list */}
         {stats !== undefined && !isEmpty ? (
-          <Timeline doses={stats.doses} cravings={stats.cravings} />
+          entries.length === 0 ? (
+            <div className="text-center py-12 animate-fade-up">
+              <div className="text-3xl mb-3 opacity-30">&#9675;</div>
+              <p className="text-teal-600 text-sm font-medium">Your day is a clean slate</p>
+              <p className="text-stone-500 text-xs mt-1">Tap a button below when you&apos;re ready</p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2 animate-fade-up stagger-3">
+              {entries.map((item) => {
+                const key = `${item.kind}-${item.entry.id}`;
+                return (
+                  <EntryCard
+                    key={key}
+                    entry={item.entry}
+                    kind={item.kind}
+                    isExpanded={expandedKey === key}
+                    onExpand={() => setExpandedKey(key)}
+                    onCollapse={() => setExpandedKey(null)}
+                  />
+                );
+              })}
+            </div>
+          )
         ) : stats === undefined ? (
           <div className="flex flex-col gap-2">
             {[1, 2, 3].map((i) => (
