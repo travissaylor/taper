@@ -8,11 +8,16 @@ import { ConsumptionChart } from '@/components/ConsumptionChart';
 import { DoseDelayChart } from '@/components/DoseDelayChart';
 import { ResistanceCard } from '@/components/ResistanceCard';
 import { InsightCard } from '@/components/InsightCard';
+import { TaperChart } from '@/components/TaperChart';
+import { usePreferences } from '@/lib/store';
+import { useHasMounted } from '@/hooks/useHasMounted';
 
 export default function ProgressPage() {
   const dailyGrams = useProgressData(14);
   const firstDoses = useFirstDoseDelay(14);
   const resistanceStats = useCravingResistance(14);
+  const hasMounted = useHasMounted();
+  const taperStartGrams = usePreferences((s) => s.taperStartGrams);
 
   // Loading state: any hook returning undefined means data not yet ready
   if (dailyGrams === undefined || firstDoses === undefined || resistanceStats === undefined) {
@@ -51,6 +56,26 @@ export default function ProgressPage() {
             </div>
           )}
         </section>
+
+        {/* Taper Progress */}
+        {hasMounted && (
+          <section>
+            <h2 className="text-sm font-medium text-stone-500 uppercase tracking-wide mb-3">
+              Taper Progress
+            </h2>
+            {taperStartGrams !== null ? (
+              <div className="bg-white rounded-lg border border-stone-200 p-4">
+                <TaperChart />
+              </div>
+            ) : (
+              <div className="bg-white rounded-lg border border-stone-200 p-4">
+                <p className="text-stone-500 text-sm text-center py-4">
+                  Set up a taper plan in Settings to see your progress here
+                </p>
+              </div>
+            )}
+          </section>
+        )}
 
         {/* First Dose Timing */}
         <section>
