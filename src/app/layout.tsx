@@ -18,15 +18,13 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Taper",
   description: "A calm, private kratom taper tracker",
-  other: {
-    "theme-color": "#0d9488",
-  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#0d9488",
 };
 
 export default function RootLayout({
