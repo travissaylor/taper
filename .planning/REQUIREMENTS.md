@@ -1,84 +1,65 @@
 # Requirements: Taper
 
-**Defined:** 2026-03-09
+**Defined:** 2026-03-10
 **Core Value:** Every interaction makes logging a dose or craving take less than 10 seconds, so the user actually does it — because consistent tracking is what makes gradual reduction work.
 
-## v1 Requirements
+## v1.1 Requirements
 
-Requirements for initial release. Each maps to roadmap phases.
+Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 
-### Data Foundation
+### Taper Plan
 
-- [x] **DATA-01**: All user data stored locally via IndexedDB (no server, no accounts, no analytics)
-- [x] **DATA-02**: User can configure preferred unit (grams or capsules) during onboarding
-- [x] **DATA-03**: User can set capsule weight for gram conversion (e.g., "my capsules are ~0.5g each")
-- [x] **DATA-04**: App requests persistent storage to prevent browser eviction (Safari ITP mitigation)
+- [ ] **TPLN-01**: User can set their current daily dose and weekly reduction amount (default 0.5g) on first launch
+- [ ] **TPLN-02**: App calculates and displays daily target based on taper plan
+- [ ] **TPLN-03**: Today page shows days remaining until taper plan complete
+- [ ] **TPLN-04**: User can edit taper plan settings from the Settings page
+- [ ] **TPLN-05**: Progress page shows actual consumption vs taper plan line chart
+- [ ] **TPLN-06**: Progress page chart shows future projected days in a different color based on the plan
 
 ### Dose Logging
 
-- [x] **DOSE-01**: User can log a dose with amount via numpad-style entry in under 10 seconds
-- [x] **DOSE-02**: Dose unit (grams/capsules) remembered from last entry
-- [x] **DOSE-03**: Dose time auto-fills to now but is editable
-- [x] **DOSE-04**: User can optionally add a one-tap mood tag (rough/okay/good) to a dose
-- [x] **DOSE-05**: User sees visual confirmation after logging a dose
-- [x] **DOSE-06**: User can edit a previously logged dose
-- [x] **DOSE-07**: User can delete a previously logged dose
+- [ ] **DLOG-01**: User logs a dose via bottom drawer (not full-screen modal) with device keyboard
+- [ ] **DLOG-02**: User can toggle between grams and capsules in the dose drawer (capsules convert via settings)
+- [ ] **DLOG-03**: Dose drawer includes mood gradient slider (red→yellow→green, normalized 0-1)
+- [ ] **DLOG-04**: Dose drawer has collapsible Advanced section for setting custom date/time (backfilling)
 
-### Craving Tracking
+### Craving Logging
 
-- [x] **CRAV-01**: User can log a craving (urge felt but resisted) with one tap
-- [x] **CRAV-02**: User can optionally rate craving intensity (1-5)
-- [x] **CRAV-03**: Craving logs are tracked separately from dose logs
+- [ ] **CRAV-04**: User logs a craving via bottom drawer with intensity gradient slider
+- [ ] **CRAV-05**: Craving drawer uses same visual pattern as dose drawer
 
-### Today Screen
+### Today Page
 
-- [x] **TDAY-01**: User sees doses taken today vs daily target on a single screen
-- [x] **TDAY-02**: User sees running total (grams or capsules) for today
-- [x] **TDAY-03**: User sees time since last dose
-- [x] **TDAY-04**: User can access dose log and craving log from the today screen
-
-### Onboarding
-
-- [x] **ONBD-01**: New user goes through onboarding: unit config → baseline week → taper plan → soft goals
-- [x] **ONBD-02**: Baseline week: user logs naturally for 5-7 days with no goals or targets shown
-- [x] **ONBD-03**: App clearly communicates baseline purpose ("learning your pattern")
-- [x] **ONBD-04**: After baseline, app suggests taper schedule based on ~10% weekly reduction from average
-- [x] **ONBD-05**: User can accept, adjust, or ignore the suggested taper plan
-
-### Taper Plan & Goals
-
-- [x] **PLAN-01**: User can set a soft goal: reduce total daily amount
-- [x] **PLAN-02**: User can set a soft goal: reduce number of doses per day
-- [x] **PLAN-03**: User can set a soft goal: push first dose later each day
-- [x] **PLAN-04**: Goals are framed as directional progress, not binary pass/fail
-
-### Progress Visualization
-
-- [x] **PROG-01**: User sees weekly bar chart of total daily consumption with downward trend visible
-- [x] **PROG-02**: User sees dose delay chart: average time of first dose trending later
-- [x] **PROG-03**: User sees craving resistance rate (cravings logged vs doses taken ratio)
-- [x] **PROG-04**: Progress framing uses "lightest week" / "best day" language, never shame
-
-### Milestones
-
-- [x] **MILE-01**: User earns permanent milestones that cannot be lost (not streak counters)
-- [x] **MILE-02**: Milestones based on cumulative facts (e.g., "first day under 10g", "first time waiting until noon")
-- [x] **MILE-03**: A bad day does not erase any earned milestone
-
-### Insights
-
-- [x] **INSI-01**: User sees gentle insight cards based on their data patterns
-- [x] **INSI-02**: Insights include time-of-day patterns, dose delay improvements, weekly comparisons
-- [x] **INSI-03**: Insights show graceful empty state when insufficient data (<7 days)
+- [ ] **TDAY-05**: User sees daily consumption total that toggles between grams and capsules on tap
+- [ ] **TDAY-06**: User sees time since last dose (minutes, hours, or days as appropriate)
+- [ ] **TDAY-07**: Today page shows editable list of today's entries (doses + cravings)
+- [ ] **TDAY-08**: User can tap an entry to edit or delete it (inline or via detail screen)
 
 ### History
 
-- [x] **HIST-01**: User can view chronological log of all doses and cravings
-- [x] **HIST-02**: User can edit or delete any historical entry
+- [ ] **HIST-03**: Calendar view shows entries for selected day below the calendar (no separate route)
+- [ ] **HIST-04**: History entries use the same shared component as Today entries
 
-## v2 Requirements
+### Navigation
 
-Deferred to future release. Tracked but not in current roadmap.
+- [ ] **NAV-01**: Bottom nav uses descriptive icons only (no text labels)
+- [ ] **NAV-02**: Bottom nav icons have aria-labels for accessibility
+
+### Visual & Cleanup
+
+- [ ] **CLNP-01**: Remove all yellow/amber colors from the UI; keep teal as primary accent
+- [ ] **CLNP-02**: Remove milestones feature (DB migration, components, engine)
+- [ ] **CLNP-03**: Remove baseline gate (Zustand migration, users go straight to goal setting)
+- [ ] **CLNP-04**: Remove custom numpad component and utilities
+- [ ] **CLNP-05**: Overall minimal, clean aesthetic refresh
+
+## v1.0 Requirements (Complete)
+
+All 39 v1.0 requirements shipped. See MILESTONES.md for details.
+
+## Future Requirements
+
+Deferred to future milestones. Tracked but not in current roadmap.
 
 ### Symptoms & Journaling
 
@@ -90,11 +71,6 @@ Deferred to future release. Tracked but not in current roadmap.
 - **EXPRT-01**: User can export data to JSON file
 - **EXPRT-02**: User can export summary to PDF for doctor/therapist visit
 
-### Advanced Taper
-
-- **TAPR-01**: User can create customizable taper schedules beyond the default 10%
-- **TAPR-02**: User can set daily target reminders ("your target today is ≤ 8g")
-
 ## Out of Scope
 
 | Feature | Reason |
@@ -102,12 +78,10 @@ Deferred to future release. Tracked but not in current roadmap.
 | User accounts / login | Local-only by design — no server, no auth |
 | Cloud sync | Contradicts privacy-first philosophy |
 | Social features / sharing | Kratom use carries stigma; privacy is the premise |
-| Push notifications / dose reminders | Dose reminders are use triggers — counterproductive for reduction |
+| Push notifications | Dose reminders are use triggers — counterproductive for reduction |
 | Streak counters | Documented #1 cause of recovery app abandonment via shame spirals |
-| Abstinence framing / sobriety counter | Tapering is gradual reduction, not zero-date; binary framing punishes progress |
 | AI-generated insights | Local-only means no API calls; rule-based insights are sufficient |
-| Mandatory fields beyond amount | Every required field is a barrier to logging; optional fields preserve compliance |
-| Medication reminders | Scope creep into different product category |
+| Milestones/achievements | Removed in v1.1 — not effective; may revisit later |
 
 ## Traceability
 
@@ -115,51 +89,37 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DATA-01 | Phase 1 | Complete |
-| DATA-02 | Phase 1 | Complete |
-| DATA-03 | Phase 1 | Complete |
-| DATA-04 | Phase 1 | Complete |
-| DOSE-01 | Phase 2 | Complete |
-| DOSE-02 | Phase 2 | Complete |
-| DOSE-03 | Phase 2 | Complete |
-| DOSE-04 | Phase 2 | Complete |
-| DOSE-05 | Phase 2 | Complete |
-| DOSE-06 | Phase 2 | Complete |
-| DOSE-07 | Phase 2 | Complete |
-| CRAV-01 | Phase 2 | Complete |
-| CRAV-02 | Phase 2 | Complete |
-| CRAV-03 | Phase 2 | Complete |
-| TDAY-01 | Phase 2 | Complete |
-| TDAY-02 | Phase 2 | Complete |
-| TDAY-03 | Phase 2 | Complete |
-| TDAY-04 | Phase 2 | Complete |
-| HIST-01 | Phase 2 | Complete |
-| HIST-02 | Phase 2 | Complete |
-| ONBD-01 | Phase 3 | Complete |
-| ONBD-02 | Phase 3 | Complete |
-| ONBD-03 | Phase 3 | Complete |
-| ONBD-04 | Phase 3 | Complete |
-| ONBD-05 | Phase 3 | Complete |
-| PLAN-01 | Phase 3 | Complete |
-| PLAN-02 | Phase 3 | Complete |
-| PLAN-03 | Phase 3 | Complete |
-| PLAN-04 | Phase 3 | Complete |
-| MILE-01 | Phase 3 | Complete |
-| MILE-02 | Phase 3 | Complete |
-| MILE-03 | Phase 3 | Complete |
-| PROG-01 | Phase 4 | Complete |
-| PROG-02 | Phase 4 | Complete |
-| PROG-03 | Phase 4 | Complete |
-| PROG-04 | Phase 4 | Complete |
-| INSI-01 | Phase 4 | Complete |
-| INSI-02 | Phase 4 | Complete |
-| INSI-03 | Phase 4 | Complete |
+| TPLN-01 | — | Pending |
+| TPLN-02 | — | Pending |
+| TPLN-03 | — | Pending |
+| TPLN-04 | — | Pending |
+| TPLN-05 | — | Pending |
+| TPLN-06 | — | Pending |
+| DLOG-01 | — | Pending |
+| DLOG-02 | — | Pending |
+| DLOG-03 | — | Pending |
+| DLOG-04 | — | Pending |
+| CRAV-04 | — | Pending |
+| CRAV-05 | — | Pending |
+| TDAY-05 | — | Pending |
+| TDAY-06 | — | Pending |
+| TDAY-07 | — | Pending |
+| TDAY-08 | — | Pending |
+| HIST-03 | — | Pending |
+| HIST-04 | — | Pending |
+| NAV-01 | — | Pending |
+| NAV-02 | — | Pending |
+| CLNP-01 | — | Pending |
+| CLNP-02 | — | Pending |
+| CLNP-03 | — | Pending |
+| CLNP-04 | — | Pending |
+| CLNP-05 | — | Pending |
 
 **Coverage:**
-- v1 requirements: 39 total
-- Mapped to phases: 39
-- Unmapped: 0 ✓
+- v1.1 requirements: 25 total
+- Mapped to phases: 0
+- Unmapped: 25 ⚠️
 
 ---
-*Requirements defined: 2026-03-09*
-*Last updated: 2026-03-09 after roadmap creation*
+*Requirements defined: 2026-03-10*
+*Last updated: 2026-03-10 after initial definition*
