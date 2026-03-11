@@ -58,6 +58,13 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 - [x] **CLNP-04**: Remove custom numpad component and utilities
 - [x] **CLNP-05**: Overall minimal, clean aesthetic refresh
 
+### PWA & Offline
+
+- [ ] **PWA-01**: iOS home screen shows a designed teal icon with white "T" (apple-touch-icon via Next.js file convention)
+- [ ] **PWA-02**: Manifest icons have correct purpose entries (separate any and maskable with safe-zone padding)
+- [ ] **PWA-03**: theme-color uses the proper viewport export API instead of metadata.other workaround
+- [ ] **PWA-04**: App loads and functions fully offline after first visit (service worker caches _next/static assets and all route HTML shells)
+
 ## v1.0 Requirements (Complete)
 
 All 39 v1.0 requirements shipped. See MILESTONES.md for details.
@@ -100,8 +107,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TPLN-04 | Phase 8 | Complete |
 | TPLN-05 | Phase 8 | Complete |
 | TPLN-06 | Phase 8 | Complete |
-| CAPS-01 | Phase 9 | Planned |
-| CAPS-02 | Phase 9 | Planned |
+| CAPS-01 | Phase 9 | Complete |
+| CAPS-02 | Phase 9 | Complete |
 | DLOG-01 | Phase 6 | Complete |
 | DLOG-02 | Phase 6 | Complete |
 | DLOG-03 | Phase 6 | Complete |
@@ -121,12 +128,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CLNP-03 | Phase 5 | Complete |
 | CLNP-04 | Phase 5 | Complete |
 | CLNP-05 | Phase 5 | Complete |
+| PWA-01 | Phase 10 | Planned |
+| PWA-02 | Phase 10 | Planned |
+| PWA-03 | Phase 10 | Planned |
+| PWA-04 | Phase 10 | Planned |
 
 **Coverage:**
-- v1.1 requirements: 27 total
-- Mapped to phases: 27
+- v1.1 requirements: 31 total
+- Mapped to phases: 31
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-10*
-*Last updated: 2026-03-11 after Phase 9 planning (capsule weight configuration)*
+*Last updated: 2026-03-11 after Phase 10 planning (PWA icons and offline support)*
