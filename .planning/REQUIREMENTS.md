@@ -60,9 +60,9 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 
 ### PWA & Offline
 
-- [ ] **PWA-01**: iOS home screen shows a designed teal icon with white "T" (apple-touch-icon via Next.js file convention)
-- [ ] **PWA-02**: Manifest icons have correct purpose entries (separate any and maskable with safe-zone padding)
-- [ ] **PWA-03**: theme-color uses the proper viewport export API instead of metadata.other workaround
+- [x] **PWA-01**: iOS home screen shows a designed teal icon with white "T" (apple-touch-icon via Next.js file convention)
+- [x] **PWA-02**: Manifest icons have correct purpose entries (separate any and maskable with safe-zone padding)
+- [x] **PWA-03**: theme-color uses the proper viewport export API instead of metadata.other workaround
 - [ ] **PWA-04**: App loads and functions fully offline after first visit (service worker caches _next/static assets and all route HTML shells)
 
 ## v1.0 Requirements (Complete)

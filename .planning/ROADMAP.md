@@ -182,7 +182,7 @@ Plans:
   2. Android manifest has separate any and maskable icon entries with correct safe-zone padding
   3. App loads and functions fully offline (JS/CSS cached, not just HTML shell)
   4. All 4 app routes are navigable offline
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 
 Plans:
 - [ ] 10-01-PLAN.md — Icon PNGs (apple-icon, 192, 512, 512-maskable), manifest purpose fix, layout theme-color cleanup
@@ -204,4 +204,4 @@ Phases execute in numeric order: 5 → 6 → 7 → 8 → 9 → 10
 | 7. Today, History, and Entry List | v1.1 | 2/2 | Complete | 2026-03-11 |
 | 8. Taper Plan and Visualization | v1.1 | 3/3 | Complete | 2026-03-11 |
 | 9. Capsule Gram Weight Configuration | v1.1 | 1/1 | Complete | 2026-03-11 |
-| 10. PWA Icons & Offline | v1.1 | 0/2 | Planned | - |
+| 10. PWA Icons & Offline | 1/2 | In Progress|  | - |

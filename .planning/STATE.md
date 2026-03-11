@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Refactor & Simplify
 status: completed
-stopped_at: Completed 09-01-PLAN.md
-last_updated: "2026-03-11T21:04:46.791Z"
+stopped_at: Completed 10-01-PLAN.md
+last_updated: "2026-03-11T21:36:45.476Z"
 last_activity: 2026-03-11 — Phase 6 Plan 3 completed (CravingDrawer + drawer migration)
 progress:
-  total_phases: 9
+  total_phases: 10
   completed_phases: 9
-  total_plans: 25
-  completed_plans: 25
+  total_plans: 27
+  completed_plans: 26
   percent: 0
 ---
 
@@ -61,6 +61,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 08-taper-plan-and-visualization P02 | 1 | 2 tasks | 2 files |
 | Phase 08-taper-plan-and-visualization P03 | 2 | 2 tasks | 3 files |
 | Phase 09-capsule-gram-weight-configuration-in-taper-setup P01 | 5 | 2 tasks | 3 files |
+| Phase 10-pwa-icons-favicon-and-offline-support-with-iphone-focus P01 | 8 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -97,10 +98,13 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 08-taper-plan-and-visualization]: Settings save always resets taperStartDate to today with user-entered values
 - [Phase 09-capsule-gram-weight-configuration-in-taper-setup]: capsuleWeightText local state initialized from store value, not reset when toggling to grams; setCapsuleWeight called immediately on valid input
 - [Phase 09-capsule-gram-weight-configuration-in-taper-setup]: Settings capsule weight: removed min/max/step HTML attrs (not applicable to text inputs), replaced type=number with type=text inputMode=decimal
+- [Phase 10-pwa-icons-favicon-and-offline-support-with-iphone-focus]: manifest.ts icon purpose split: icon-192 and icon-512 are purpose=any; icon-512-maskable is purpose=maskable
+- [Phase 10-pwa-icons-favicon-and-offline-support-with-iphone-focus]: themeColor moved from metadata.other hack to proper viewport.themeColor export per Next.js convention
 
 ### Roadmap Evolution
 
 - Phase 9 added: Capsule gram weight configuration in taper setup
+- Phase 10 added: PWA icons, favicon, and offline support with iPhone focus
 
 ### Pending Todos
 
@@ -113,6 +117,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T21:02:23.983Z
-Stopped at: Completed 09-01-PLAN.md
+Last session: 2026-03-11T21:36:45.473Z
+Stopped at: Completed 10-01-PLAN.md
 Resume file: None
