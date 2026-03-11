@@ -16,6 +16,11 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 - [x] **TPLN-05**: Progress page shows actual consumption vs taper plan line chart
 - [x] **TPLN-06**: Progress page chart shows future projected days in a different color based on the plan
 
+### Capsule Configuration
+
+- [ ] **CAPS-01**: When user selects capsules in TaperSetupScreen, a grams-per-capsule input appears inline so the taper plan stores correct gram values from day one
+- [ ] **CAPS-02**: Settings capsule weight input uses type="text" inputMode="decimal" per project convention (fix type="number" violation)
+
 ### Dose Logging
 
 - [x] **DLOG-01**: User logs a dose via bottom drawer (not full-screen modal) with device keyboard
@@ -95,6 +100,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TPLN-04 | Phase 8 | Complete |
 | TPLN-05 | Phase 8 | Complete |
 | TPLN-06 | Phase 8 | Complete |
+| CAPS-01 | Phase 9 | Planned |
+| CAPS-02 | Phase 9 | Planned |
 | DLOG-01 | Phase 6 | Complete |
 | DLOG-02 | Phase 6 | Complete |
 | DLOG-03 | Phase 6 | Complete |
@@ -116,10 +123,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CLNP-05 | Phase 5 | Complete |
 
 **Coverage:**
-- v1.1 requirements: 25 total
-- Mapped to phases: 25
-- Unmapped: 0 ✓
+- v1.1 requirements: 27 total
+- Mapped to phases: 27
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-10*
-*Last updated: 2026-03-10 after roadmap creation (v1.1 Phases 5-8)*
+*Last updated: 2026-03-11 after Phase 9 planning (capsule weight configuration)*

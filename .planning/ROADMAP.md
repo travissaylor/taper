@@ -3,7 +3,7 @@
 ## Milestones
 
 - ✅ **v1.0 Core Taper Tracker** - Phases 1-4 (shipped 2026-03-10)
-- 🚧 **v1.1 Refactor & Simplify** - Phases 5-8 (in progress)
+- 🚧 **v1.1 Refactor & Simplify** - Phases 5-9 (in progress)
 
 ## Phases
 
@@ -87,6 +87,7 @@ Plans:
 - [x] **Phase 6: Logging Drawers** - Dose and craving entry via bottom drawer with device keyboard, mood/intensity gradient sliders (completed 2026-03-11)
 - [x] **Phase 7: Today, History, and Entry List** - Shared entry component, Today page rework, History inline entries below calendar (completed 2026-03-11)
 - [x] **Phase 8: Taper Plan and Visualization** - Taper plan as first-class data model, simplified onboarding, Progress page actual-vs-plan chart (completed 2026-03-11)
+- [ ] **Phase 9: Capsule Gram Weight Configuration** - Capsule weight input in taper setup flow, Settings input convention fix
 
 ## Phase Details
 
@@ -157,10 +158,24 @@ Plans:
 - [ ] 08-02-PLAN.md — TaperSetupScreen component + Today page setup gate and taper info display
 - [ ] 08-03-PLAN.md — TaperChart on Progress page + Settings taper plan editing section
 
+### Phase 9: Capsule Gram Weight Configuration
+**Goal**: New capsule users can configure their capsule gram weight during initial taper setup so their plan stores correct gram values from day one, and all numeric inputs follow the project type="text" inputMode="decimal" convention
+**Depends on**: Phase 8
+**Requirements**: CAPS-01, CAPS-02
+**Success Criteria** (what must be TRUE):
+  1. When a user selects Capsules in TaperSetupScreen, a "Grams per capsule" input appears between the unit toggle and the dose field
+  2. The capsule weight value persists to the store immediately, so even if the user skips setup, their configured weight is saved
+  3. Start My Plan uses the user-configured capsule weight for gram conversion (not the default 0.5)
+  4. Settings capsule weight input uses type="text" inputMode="decimal" (no type="number" inputs remain in the codebase)
+**Plans:** 1 plan
+
+Plans:
+- [ ] 09-01-PLAN.md — Add capsule weight input to TaperSetupScreen + fix Settings input convention
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 5 → 6 → 7 → 8
+Phases execute in numeric order: 5 → 6 → 7 → 8 → 9
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -168,7 +183,8 @@ Phases execute in numeric order: 5 → 6 → 7 → 8
 | 2. Core Logging Loop | v1.0 | 4/4 | Complete | 2026-03-10 |
 | 3. Onboarding, Taper Plan, and Goals | v1.0 | 4/4 | Complete | 2026-03-10 |
 | 4. Progress and Insights | v1.0 | 3/3 | Complete | 2026-03-10 |
-| 5. Cleanup and Primitives | 3/3 | Complete    | 2026-03-11 | - |
-| 6. Logging Drawers | 3/3 | Complete   | 2026-03-11 | - |
-| 7. Today, History, and Entry List | 2/2 | Complete   | 2026-03-11 | - |
-| 8. Taper Plan and Visualization | 3/3 | Complete   | 2026-03-11 | - |
+| 5. Cleanup and Primitives | v1.1 | 3/3 | Complete | 2026-03-11 |
+| 6. Logging Drawers | v1.1 | 3/3 | Complete | 2026-03-11 |
+| 7. Today, History, and Entry List | v1.1 | 2/2 | Complete | 2026-03-11 |
+| 8. Taper Plan and Visualization | v1.1 | 3/3 | Complete | 2026-03-11 |
+| 9. Capsule Gram Weight Configuration | v1.1 | 0/1 | Planned | - |
