@@ -51,7 +51,7 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 - [x] **CLNP-02**: Remove milestones feature (DB migration, components, engine)
 - [x] **CLNP-03**: Remove baseline gate (Zustand migration, users go straight to goal setting)
 - [x] **CLNP-04**: Remove custom numpad component and utilities
-- [ ] **CLNP-05**: Overall minimal, clean aesthetic refresh
+- [x] **CLNP-05**: Overall minimal, clean aesthetic refresh
 
 ## v1.0 Requirements (Complete)
 
@@ -113,7 +113,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CLNP-02 | Phase 5 | Complete |
 | CLNP-03 | Phase 5 | Complete |
 | CLNP-04 | Phase 5 | Complete |
-| CLNP-05 | Phase 5 | Pending |
+| CLNP-05 | Phase 5 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 25 total
