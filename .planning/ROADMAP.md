@@ -79,7 +79,7 @@ Plans:
 
 </details>
 
-### 🚧 v1.1 Refactor & Simplify (In Progress)
+### v1.1 Refactor & Simplify (In Progress)
 
 **Milestone Goal:** Strip the app down to a cleaner, more minimal experience — taper plan as first-class citizen, device keyboard instead of custom numpad, redesigned logging drawers, and visual cleanup.
 
@@ -100,7 +100,12 @@ Plans:
   3. The milestones feature is completely absent: no milestone cards in the UI, no milestones table in the database (Dexie v3)
   4. Custom numpad component does not appear anywhere in the app — all existing entry points use native input before drawers are built
   5. Existing users' data is intact and the app loads without runtime errors after migrations run
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — Data migrations (Dexie v3, Zustand v3) and dead code deletion (milestones, numpad, baseline gate)
+- [ ] 05-02-PLAN.md — Visual cleanup (remove amber, flatten cards) and icons-only TabBar with lucide-react
+- [ ] 05-03-PLAN.md — GradientSlider primitive component with tests and cross-browser CSS
 
 ### Phase 6: Logging Drawers
 **Goal**: Users can log a dose or craving via a bottom drawer that uses the device keyboard and never buries the confirm button on iOS
@@ -149,7 +154,7 @@ Phases execute in numeric order: 5 → 6 → 7 → 8
 | 2. Core Logging Loop | v1.0 | 4/4 | Complete | 2026-03-10 |
 | 3. Onboarding, Taper Plan, and Goals | v1.0 | 4/4 | Complete | 2026-03-10 |
 | 4. Progress and Insights | v1.0 | 3/3 | Complete | 2026-03-10 |
-| 5. Cleanup and Primitives | v1.1 | 0/TBD | Not started | - |
+| 5. Cleanup and Primitives | v1.1 | 0/3 | Not started | - |
 | 6. Logging Drawers | v1.1 | 0/TBD | Not started | - |
 | 7. Today, History, and Entry List | v1.1 | 0/TBD | Not started | - |
 | 8. Taper Plan and Visualization | v1.1 | 0/TBD | Not started | - |
