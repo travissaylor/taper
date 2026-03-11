@@ -89,37 +89,37 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TPLN-01 | — | Pending |
-| TPLN-02 | — | Pending |
-| TPLN-03 | — | Pending |
-| TPLN-04 | — | Pending |
-| TPLN-05 | — | Pending |
-| TPLN-06 | — | Pending |
-| DLOG-01 | — | Pending |
-| DLOG-02 | — | Pending |
-| DLOG-03 | — | Pending |
-| DLOG-04 | — | Pending |
-| CRAV-04 | — | Pending |
-| CRAV-05 | — | Pending |
-| TDAY-05 | — | Pending |
-| TDAY-06 | — | Pending |
-| TDAY-07 | — | Pending |
-| TDAY-08 | — | Pending |
-| HIST-03 | — | Pending |
-| HIST-04 | — | Pending |
-| NAV-01 | — | Pending |
-| NAV-02 | — | Pending |
-| CLNP-01 | — | Pending |
-| CLNP-02 | — | Pending |
-| CLNP-03 | — | Pending |
-| CLNP-04 | — | Pending |
-| CLNP-05 | — | Pending |
+| TPLN-01 | Phase 8 | Pending |
+| TPLN-02 | Phase 8 | Pending |
+| TPLN-03 | Phase 8 | Pending |
+| TPLN-04 | Phase 8 | Pending |
+| TPLN-05 | Phase 8 | Pending |
+| TPLN-06 | Phase 8 | Pending |
+| DLOG-01 | Phase 6 | Pending |
+| DLOG-02 | Phase 6 | Pending |
+| DLOG-03 | Phase 6 | Pending |
+| DLOG-04 | Phase 6 | Pending |
+| CRAV-04 | Phase 6 | Pending |
+| CRAV-05 | Phase 6 | Pending |
+| TDAY-05 | Phase 7 | Pending |
+| TDAY-06 | Phase 7 | Pending |
+| TDAY-07 | Phase 7 | Pending |
+| TDAY-08 | Phase 7 | Pending |
+| HIST-03 | Phase 7 | Pending |
+| HIST-04 | Phase 7 | Pending |
+| NAV-01 | Phase 5 | Pending |
+| NAV-02 | Phase 5 | Pending |
+| CLNP-01 | Phase 5 | Pending |
+| CLNP-02 | Phase 5 | Pending |
+| CLNP-03 | Phase 5 | Pending |
+| CLNP-04 | Phase 5 | Pending |
+| CLNP-05 | Phase 5 | Pending |
 
 **Coverage:**
 - v1.1 requirements: 25 total
-- Mapped to phases: 0
-- Unmapped: 25 ⚠️
+- Mapped to phases: 25
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-10*
-*Last updated: 2026-03-10 after initial definition*
+*Last updated: 2026-03-10 after roadmap creation (v1.1 Phases 5-8)*

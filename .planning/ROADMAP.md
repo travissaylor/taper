@@ -1,23 +1,14 @@
 # Roadmap: Taper
 
-## Overview
+## Milestones
 
-Four phases that build from the data foundation outward: storage layer first, then the daily logging loop that earns trust through speed and non-judgment, then onboarding that gates goal-setting behind real baseline data, then the progress layer that makes invisible reduction visible. Each phase delivers one coherent capability that the next phase depends on.
+- ✅ **v1.0 Core Taper Tracker** - Phases 1-4 (shipped 2026-03-10)
+- 🚧 **v1.1 Refactor & Simplify** - Phases 5-8 (in progress)
 
 ## Phases
 
-**Phase Numbering:**
-- Integer phases (1, 2, 3): Planned milestone work
-- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
-
-Decimal phases appear between their surrounding integers in numeric order.
-
-- [x] **Phase 1: Foundation** - Local-first data layer, storage persistence, and PWA manifest (completed 2026-03-10)
-- [x] **Phase 2: Core Logging Loop** - Dose entry, craving entry, Today screen, and history (completed 2026-03-10)
-- [x] **Phase 3: Onboarding, Taper Plan, and Goals** - Baseline gate, plan generation, soft goals, and milestones (completed 2026-03-10)
-- [x] **Phase 4: Progress and Insights** - Charts, trends, craving resistance, and gentle insight cards (completed 2026-03-10)
-
-## Phase Details
+<details>
+<summary>✅ v1.0 Core Taper Tracker (Phases 1-4) - SHIPPED 2026-03-10</summary>
 
 ### Phase 1: Foundation
 **Goal**: The app can safely store and retrieve user data on-device with no risk of silent eviction
@@ -47,10 +38,10 @@ Plans:
 **Plans:** 4/4 plans complete
 
 Plans:
-- [ ] 02-01-PLAN.md — Utility functions (numpad, date) and navigation infrastructure (TabBar)
-- [ ] 02-02-PLAN.md — Full-screen dose entry modal with custom numpad
-- [ ] 02-03-PLAN.md — History calendar view, day detail, and entry editing
-- [ ] 02-04-PLAN.md — Today screen with craving logging, summary stats, and timeline
+- [x] 02-01-PLAN.md — Utility functions (numpad, date) and navigation infrastructure (TabBar)
+- [x] 02-02-PLAN.md — Full-screen dose entry modal with custom numpad
+- [x] 02-03-PLAN.md — History calendar view, day detail, and entry editing
+- [x] 02-04-PLAN.md — Today screen with craving logging, summary stats, and timeline
 
 ### Phase 3: Onboarding, Taper Plan, and Goals
 **Goal**: New users are gently guided through baseline logging, receive a data-driven taper suggestion, and can set soft directional goals — with milestones that can never be lost
@@ -65,10 +56,10 @@ Plans:
 **Plans:** 4/4 plans complete
 
 Plans:
-- [ ] 03-01-PLAN.md — Data layer: Dexie v2 milestones table, Zustand onboarding phase + goals, taper calc, milestone engine
-- [ ] 03-02-PLAN.md — Onboarding flow: OnboardingGate, OnboardingFlow, BaselineBanner, TaperPlanCard, baseline stats
-- [ ] 03-03-PLAN.md — Goal setup card with directional framing, MilestoneCard, Today screen milestone display
-- [ ] 03-04-PLAN.md — Wire GoalSetupCard into flow, goals summary on Today screen, human verification
+- [x] 03-01-PLAN.md — Data layer: Dexie v2 milestones table, Zustand onboarding phase + goals, taper calc, milestone engine
+- [x] 03-02-PLAN.md — Onboarding flow: OnboardingGate, OnboardingFlow, BaselineBanner, TaperPlanCard, baseline stats
+- [x] 03-03-PLAN.md — Goal setup card with directional framing, MilestoneCard, Today screen milestone display
+- [x] 03-04-PLAN.md — Wire GoalSetupCard into flow, goals summary on Today screen, human verification
 
 ### Phase 4: Progress and Insights
 **Goal**: Users can see their reduction trend over time and receive gentle, data-backed encouragement
@@ -82,18 +73,83 @@ Plans:
 **Plans:** 3/3 plans complete
 
 Plans:
-- [ ] 04-01-PLAN.md — Data layer: aggregation hooks (daily grams, first-dose delay), insight engine, resistance stats, tests
-- [ ] 04-02-PLAN.md — Chart components (ConsumptionChart, DoseDelayChart), ResistanceCard, InsightCard, Progress page, TabBar update
-- [ ] 04-03-PLAN.md — Visual verification via agent-browser and human checkpoint
+- [x] 04-01-PLAN.md — Data layer: aggregation hooks (daily grams, first-dose delay), insight engine, resistance stats, tests
+- [x] 04-02-PLAN.md — Chart components (ConsumptionChart, DoseDelayChart), ResistanceCard, InsightCard, Progress page, TabBar update
+- [x] 04-03-PLAN.md — Visual verification via agent-browser and human checkpoint
+
+</details>
+
+### 🚧 v1.1 Refactor & Simplify (In Progress)
+
+**Milestone Goal:** Strip the app down to a cleaner, more minimal experience — taper plan as first-class citizen, device keyboard instead of custom numpad, redesigned logging drawers, and visual cleanup.
+
+- [ ] **Phase 5: Cleanup and Primitives** - Remove dead features (milestones, numpad, baseline gate), run data migrations, build GradientSlider and icons-only nav
+- [ ] **Phase 6: Logging Drawers** - Dose and craving entry via bottom drawer with device keyboard, mood/intensity gradient sliders
+- [ ] **Phase 7: Today, History, and Entry List** - Shared entry component, Today page rework, History inline entries below calendar
+- [ ] **Phase 8: Taper Plan and Visualization** - Taper plan as first-class data model, simplified onboarding, Progress page actual-vs-plan chart
+
+## Phase Details
+
+### Phase 5: Cleanup and Primitives
+**Goal**: Dead features are removed, data migrations are in place, and the primitive UI components that all later phases depend on are built
+**Depends on**: Phase 4 (v1.0 complete)
+**Requirements**: CLNP-01, CLNP-02, CLNP-03, CLNP-04, CLNP-05, NAV-01, NAV-02
+**Success Criteria** (what must be TRUE):
+  1. Bottom nav shows icons only with no text labels, and each icon has an aria-label readable by a screen reader
+  2. All yellow and amber colors are gone from the UI — only teal, stone grays, and white remain
+  3. The milestones feature is completely absent: no milestone cards in the UI, no milestones table in the database (Dexie v3)
+  4. Custom numpad component does not appear anywhere in the app — all existing entry points use native input before drawers are built
+  5. Existing users' data is intact and the app loads without runtime errors after migrations run
+**Plans**: TBD
+
+### Phase 6: Logging Drawers
+**Goal**: Users can log a dose or craving via a bottom drawer that uses the device keyboard and never buries the confirm button on iOS
+**Depends on**: Phase 5
+**Requirements**: DLOG-01, DLOG-02, DLOG-03, DLOG-04, CRAV-04, CRAV-05
+**Success Criteria** (what must be TRUE):
+  1. User taps Log Dose, a bottom drawer slides up, the device numeric keyboard appears, and the confirm button is visible above the keyboard on iPhone
+  2. User can toggle between grams and capsules inside the dose drawer — the amount converts correctly via capsule weight setting
+  3. Dose drawer includes a mood gradient slider (red to green) that is optional and does not block logging
+  4. Dose drawer has an Advanced section that expands to reveal custom date/time fields for backfilling entries
+  5. User logs a craving via a bottom drawer with the same visual pattern as the dose drawer, including an intensity gradient slider
+**Plans**: TBD
+
+### Phase 7: Today, History, and Entry List
+**Goal**: Today entries and History entries share one component, Today shows an editable live list, and History displays entries inline below the calendar
+**Depends on**: Phase 6
+**Requirements**: TDAY-05, TDAY-06, TDAY-07, TDAY-08, HIST-03, HIST-04
+**Success Criteria** (what must be TRUE):
+  1. Today page shows today's total and user can tap it to toggle between grams and capsules display
+  2. Today page shows time since last dose in human-readable form (minutes, hours, or days as appropriate)
+  3. Today page shows a list of today's dose and craving entries — user can tap any entry to edit or delete it
+  4. History page shows entries for the selected calendar day directly below the calendar — no page navigation required
+  5. Editing an entry in History uses the same component as editing an entry on Today
+**Plans**: TBD
+
+### Phase 8: Taper Plan and Visualization
+**Goal**: Users set their taper goal upfront, the app tracks it as structured data, and the Progress page shows actual consumption against the plan with a future projection
+**Depends on**: Phase 7
+**Requirements**: TPLN-01, TPLN-02, TPLN-03, TPLN-04, TPLN-05, TPLN-06
+**Success Criteria** (what must be TRUE):
+  1. A new user sets their current daily dose and weekly reduction amount before reaching the main app — no baseline wait required
+  2. Today page shows how many days remain until the taper plan reaches its floor dose
+  3. Today page shows the daily target dose derived from the taper plan
+  4. User can navigate to Settings and edit their taper plan (current dose, weekly reduction) at any time
+  5. Progress page shows a line chart with actual daily consumption and the taper plan target line, including future projected days in a distinct color
+**Plans**: TBD
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4
+Phases execute in numeric order: 5 → 6 → 7 → 8
 
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 1. Foundation | 2/2 | Complete    | 2026-03-10 |
-| 2. Core Logging Loop | 4/4 | Complete    | 2026-03-10 |
-| 3. Onboarding, Taper Plan, and Goals | 4/4 | Complete    | 2026-03-10 |
-| 4. Progress and Insights | 3/3 | Complete   | 2026-03-10 |
+| Phase | Milestone | Plans Complete | Status | Completed |
+|-------|-----------|----------------|--------|-----------|
+| 1. Foundation | v1.0 | 2/2 | Complete | 2026-03-10 |
+| 2. Core Logging Loop | v1.0 | 4/4 | Complete | 2026-03-10 |
+| 3. Onboarding, Taper Plan, and Goals | v1.0 | 4/4 | Complete | 2026-03-10 |
+| 4. Progress and Insights | v1.0 | 3/3 | Complete | 2026-03-10 |
+| 5. Cleanup and Primitives | v1.1 | 0/TBD | Not started | - |
+| 6. Logging Drawers | v1.1 | 0/TBD | Not started | - |
+| 7. Today, History, and Entry List | v1.1 | 0/TBD | Not started | - |
+| 8. Taper Plan and Visualization | v1.1 | 0/TBD | Not started | - |
