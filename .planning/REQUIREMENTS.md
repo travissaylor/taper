@@ -10,8 +10,8 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 ### Taper Plan
 
 - [ ] **TPLN-01**: User can set their current daily dose and weekly reduction amount (default 0.5g) on first launch
-- [ ] **TPLN-02**: App calculates and displays daily target based on taper plan
-- [ ] **TPLN-03**: Today page shows days remaining until taper plan complete
+- [x] **TPLN-02**: App calculates and displays daily target based on taper plan
+- [x] **TPLN-03**: Today page shows days remaining until taper plan complete
 - [ ] **TPLN-04**: User can edit taper plan settings from the Settings page
 - [ ] **TPLN-05**: Progress page shows actual consumption vs taper plan line chart
 - [ ] **TPLN-06**: Progress page chart shows future projected days in a different color based on the plan
@@ -90,8 +90,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | TPLN-01 | Phase 8 | Pending |
-| TPLN-02 | Phase 8 | Pending |
-| TPLN-03 | Phase 8 | Pending |
+| TPLN-02 | Phase 8 | Complete |
+| TPLN-03 | Phase 8 | Complete |
 | TPLN-04 | Phase 8 | Pending |
 | TPLN-05 | Phase 8 | Pending |
 | TPLN-06 | Phase 8 | Pending |
