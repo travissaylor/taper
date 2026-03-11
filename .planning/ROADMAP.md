@@ -86,7 +86,7 @@ Plans:
 - [x] **Phase 5: Cleanup and Primitives** - Remove dead features (milestones, numpad, baseline gate), run data migrations, build GradientSlider and icons-only nav (completed 2026-03-11)
 - [x] **Phase 6: Logging Drawers** - Dose and craving entry via bottom drawer with device keyboard, mood/intensity gradient sliders (completed 2026-03-11)
 - [x] **Phase 7: Today, History, and Entry List** - Shared entry component, Today page rework, History inline entries below calendar (completed 2026-03-11)
-- [ ] **Phase 8: Taper Plan and Visualization** - Taper plan as first-class data model, simplified onboarding, Progress page actual-vs-plan chart
+- [x] **Phase 8: Taper Plan and Visualization** - Taper plan as first-class data model, simplified onboarding, Progress page actual-vs-plan chart (completed 2026-03-11)
 
 ## Phase Details
 
@@ -150,7 +150,7 @@ Plans:
   3. Today page shows the daily target dose derived from the taper plan
   4. User can navigate to Settings and edit their taper plan (current dose, weekly reduction) at any time
   5. Progress page shows a line chart with actual daily consumption and the taper plan target line, including future projected days in a distinct color
-**Plans:** 1/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 - [ ] 08-01-PLAN.md — Zustand v4 migration + taperCalc.ts rewrite (step-down model with tests)
@@ -171,4 +171,4 @@ Phases execute in numeric order: 5 → 6 → 7 → 8
 | 5. Cleanup and Primitives | 3/3 | Complete    | 2026-03-11 | - |
 | 6. Logging Drawers | 3/3 | Complete   | 2026-03-11 | - |
 | 7. Today, History, and Entry List | 2/2 | Complete   | 2026-03-11 | - |
-| 8. Taper Plan and Visualization | 1/3 | In Progress|  | - |
+| 8. Taper Plan and Visualization | 3/3 | Complete   | 2026-03-11 | - |

@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Refactor & Simplify
 status: completed
-stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-03-11T20:24:09.917Z"
+stopped_at: Completed 08-02-PLAN.md
+last_updated: "2026-03-11T20:27:51.730Z"
 last_activity: 2026-03-11 — Phase 6 Plan 3 completed (CravingDrawer + drawer migration)
 progress:
   total_phases: 8
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 24
-  completed_plans: 22
+  completed_plans: 24
   percent: 0
 ---
 
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 07-today-history-and-entry-list P01 | 2 | 2 tasks | 5 files |
 | Phase 07-today-history-and-entry-list P02 | 4 | 2 tasks | 7 files |
 | Phase 08-taper-plan-and-visualization P01 | 2 | 2 tasks | 3 files |
+| Phase 08-taper-plan-and-visualization P02 | 1 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -88,6 +89,8 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 08-taper-plan-and-visualization]: Fixed-gram step-down replaces percentage-based taper model: simpler UX, deterministic math
 - [Phase 08-taper-plan-and-visualization]: Date arithmetic uses str.replace(/-/g, '/') pattern to force local timezone parsing
 - [Phase 08-taper-plan-and-visualization]: Zustand v4 adds taperSetupDismissed boolean for permanent skip suppression
+- [Phase 08-taper-plan-and-visualization]: TaperSetupScreen converts inputs to grams at submit time; display stays in user's chosen unit
+- [Phase 08-taper-plan-and-visualization]: showSetupScreen gate requires hasMounted to prevent hydration mismatch on SSR
 
 ### Pending Todos
 
@@ -100,6 +103,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T20:24:09.915Z
-Stopped at: Completed 08-01-PLAN.md
+Last session: 2026-03-11T20:27:51.728Z
+Stopped at: Completed 08-02-PLAN.md
 Resume file: None
