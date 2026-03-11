@@ -150,7 +150,12 @@ Plans:
   3. Today page shows the daily target dose derived from the taper plan
   4. User can navigate to Settings and edit their taper plan (current dose, weekly reduction) at any time
   5. Progress page shows a line chart with actual daily consumption and the taper plan target line, including future projected days in a distinct color
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 08-01-PLAN.md — Zustand v4 migration + taperCalc.ts rewrite (step-down model with tests)
+- [ ] 08-02-PLAN.md — TaperSetupScreen component + Today page setup gate and taper info display
+- [ ] 08-03-PLAN.md — TaperChart on Progress page + Settings taper plan editing section
 
 ## Progress
 
@@ -166,4 +171,4 @@ Phases execute in numeric order: 5 → 6 → 7 → 8
 | 5. Cleanup and Primitives | 3/3 | Complete    | 2026-03-11 | - |
 | 6. Logging Drawers | 3/3 | Complete   | 2026-03-11 | - |
 | 7. Today, History, and Entry List | 2/2 | Complete   | 2026-03-11 | - |
-| 8. Taper Plan and Visualization | v1.1 | 0/TBD | Not started | - |
+| 8. Taper Plan and Visualization | v1.1 | 0/3 | Not started | - |
