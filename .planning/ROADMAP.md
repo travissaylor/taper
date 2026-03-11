@@ -87,7 +87,7 @@ Plans:
 - [x] **Phase 6: Logging Drawers** - Dose and craving entry via bottom drawer with device keyboard, mood/intensity gradient sliders (completed 2026-03-11)
 - [x] **Phase 7: Today, History, and Entry List** - Shared entry component, Today page rework, History inline entries below calendar (completed 2026-03-11)
 - [x] **Phase 8: Taper Plan and Visualization** - Taper plan as first-class data model, simplified onboarding, Progress page actual-vs-plan chart (completed 2026-03-11)
-- [ ] **Phase 9: Capsule Gram Weight Configuration** - Capsule weight input in taper setup flow, Settings input convention fix
+- [x] **Phase 9: Capsule Gram Weight Configuration** - Capsule weight input in taper setup flow, Settings input convention fix (completed 2026-03-11)
 
 ## Phase Details
 
@@ -167,7 +167,7 @@ Plans:
   2. The capsule weight value persists to the store immediately, so even if the user skips setup, their configured weight is saved
   3. Start My Plan uses the user-configured capsule weight for gram conversion (not the default 0.5)
   4. Settings capsule weight input uses type="text" inputMode="decimal" (no type="number" inputs remain in the codebase)
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [ ] 09-01-PLAN.md — Add capsule weight input to TaperSetupScreen + fix Settings input convention
@@ -187,4 +187,4 @@ Phases execute in numeric order: 5 → 6 → 7 → 8 → 9
 | 6. Logging Drawers | v1.1 | 3/3 | Complete | 2026-03-11 |
 | 7. Today, History, and Entry List | v1.1 | 2/2 | Complete | 2026-03-11 |
 | 8. Taper Plan and Visualization | v1.1 | 3/3 | Complete | 2026-03-11 |
-| 9. Capsule Gram Weight Configuration | v1.1 | 0/1 | Planned | - |
+| 9. Capsule Gram Weight Configuration | 1/1 | Complete   | 2026-03-11 | - |

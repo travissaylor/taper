@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Refactor & Simplify
 status: completed
-stopped_at: Completed 08-03-PLAN.md
-last_updated: "2026-03-11T20:35:20.572Z"
+stopped_at: Completed 09-01-PLAN.md
+last_updated: "2026-03-11T21:02:23.985Z"
 last_activity: 2026-03-11 — Phase 6 Plan 3 completed (CravingDrawer + drawer migration)
 progress:
-  total_phases: 8
-  completed_phases: 8
-  total_plans: 24
-  completed_plans: 24
+  total_phases: 9
+  completed_phases: 9
+  total_plans: 25
+  completed_plans: 25
   percent: 0
 ---
 
@@ -60,6 +60,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 08-taper-plan-and-visualization P01 | 2 | 2 tasks | 3 files |
 | Phase 08-taper-plan-and-visualization P02 | 1 | 2 tasks | 2 files |
 | Phase 08-taper-plan-and-visualization P03 | 2 | 2 tasks | 3 files |
+| Phase 09-capsule-gram-weight-configuration-in-taper-setup P01 | 5 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -94,6 +95,12 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 08-taper-plan-and-visualization]: showSetupScreen gate requires hasMounted to prevent hydration mismatch on SSR
 - [Phase 08-taper-plan-and-visualization]: TaperChart returns null when no plan; parent handles empty state messaging
 - [Phase 08-taper-plan-and-visualization]: Settings save always resets taperStartDate to today with user-entered values
+- [Phase 09-capsule-gram-weight-configuration-in-taper-setup]: capsuleWeightText local state initialized from store value, not reset when toggling to grams; setCapsuleWeight called immediately on valid input
+- [Phase 09-capsule-gram-weight-configuration-in-taper-setup]: Settings capsule weight: removed min/max/step HTML attrs (not applicable to text inputs), replaced type=number with type=text inputMode=decimal
+
+### Roadmap Evolution
+
+- Phase 9 added: Capsule gram weight configuration in taper setup
 
 ### Pending Todos
 
@@ -106,6 +113,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T20:28:11.597Z
-Stopped at: Completed 08-03-PLAN.md
+Last session: 2026-03-11T21:02:23.983Z
+Stopped at: Completed 09-01-PLAN.md
 Resume file: None
