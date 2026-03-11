@@ -117,7 +117,12 @@ Plans:
   3. Dose drawer includes a mood gradient slider (red to green) that is optional and does not block logging
   4. Dose drawer has an Advanced section that expands to reveal custom date/time fields for backfilling entries
   5. User logs a craving via a bottom drawer with the same visual pattern as the dose drawer, including an intensity gradient slider
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 06-01-PLAN.md — Install vaul, Dexie v4 migration (float mood/intensity), extract shared input utilities
+- [ ] 06-02-PLAN.md — DoseDrawer component with unit toggle, mood slider, advanced backfill section
+- [ ] 06-03-PLAN.md — CravingDrawer, wire both drawers into Today page, delete old DoseModal/CravingToast
 
 ### Phase 7: Today, History, and Entry List
 **Goal**: Today entries and History entries share one component, Today shows an editable live list, and History displays entries inline below the calendar
@@ -155,6 +160,6 @@ Phases execute in numeric order: 5 → 6 → 7 → 8
 | 3. Onboarding, Taper Plan, and Goals | v1.0 | 4/4 | Complete | 2026-03-10 |
 | 4. Progress and Insights | v1.0 | 3/3 | Complete | 2026-03-10 |
 | 5. Cleanup and Primitives | 3/3 | Complete    | 2026-03-11 | - |
-| 6. Logging Drawers | v1.1 | 0/TBD | Not started | - |
+| 6. Logging Drawers | v1.1 | 0/3 | Not started | - |
 | 7. Today, History, and Entry List | v1.1 | 0/TBD | Not started | - |
 | 8. Taper Plan and Visualization | v1.1 | 0/TBD | Not started | - |
