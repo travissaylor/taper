@@ -92,9 +92,7 @@ describe('EntryEditForm', () => {
     });
   });
 
-  it('deletes dose from Dexie on confirm', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-
+  it('deletes dose from Dexie after inline confirmation', async () => {
     const id = await db.doses.add({
       amount: 2.5,
       unit: 'grams',
@@ -105,21 +103,25 @@ describe('EntryEditForm', () => {
 
     render(<EntryEditForm entry={dose} type="dose" onClose={() => {}} />);
 
+    // First click shows inline confirmation
     await act(async () => {
       fireEvent.click(screen.getByLabelText('delete'));
+    });
+
+    expect(screen.getByText('Delete this entry?')).toBeInTheDocument();
+
+    // Second click on "confirm delete" actually deletes
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText('confirm delete'));
     });
 
     await waitFor(async () => {
       const result = await db.doses.get(id);
       expect(result).toBeUndefined();
     });
-
-    vi.restoreAllMocks();
   });
 
-  it('does not delete when confirmation cancelled', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
-
+  it('does not delete when inline confirmation cancelled', async () => {
     const id = await db.doses.add({
       amount: 2.5,
       unit: 'grams',
@@ -130,16 +132,21 @@ describe('EntryEditForm', () => {
 
     render(<EntryEditForm entry={dose} type="dose" onClose={() => {}} />);
 
+    // First click shows inline confirmation
     await act(async () => {
       fireEvent.click(screen.getByLabelText('delete'));
     });
 
-    // Dose should still exist
+    expect(screen.getByText('Delete this entry?')).toBeInTheDocument();
+
+    // Click Cancel — dose should still exist
+    await act(async () => {
+      fireEvent.click(screen.getByText('Cancel'));
+    });
+
     const result = await db.doses.get(id);
     expect(result).toBeDefined();
     expect(result?.amount).toBe(2.5);
-
-    vi.restoreAllMocks();
   });
 
   it('renders craving edit fields (intensity slider)', async () => {

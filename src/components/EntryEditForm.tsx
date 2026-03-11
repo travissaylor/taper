@@ -48,6 +48,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
   const capsuleWeight = usePreferences((s) => s.capsuleWeight);
 
   const [isSaving, setIsSaving] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   // Dose fields
   const [amount, setAmount] = useState(dose?.amount ?? 0);
@@ -95,9 +96,6 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
   }
 
   async function handleDelete() {
-    const confirmed = window.confirm('Delete this entry? This can\'t be undone.');
-    if (!confirmed) return;
-
     try {
       if (isDose && dose) {
         await db.doses.delete(dose.id);
@@ -120,11 +118,10 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
               Amount ({dose.unit})
             </label>
             <input
-              type="number"
-              min={0}
-              step={dose.unit === 'grams' ? 0.1 : 1}
+              type="text"
+              inputMode="decimal"
               value={amount}
-              onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
+              onChange={(e) => { const val = e.target.value.replace(',', '.'); setAmount(parseFloat(val) || 0); }}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
               aria-label="amount"
             />
@@ -173,28 +170,47 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
       )}
 
       {/* Action buttons */}
-      <div className="flex gap-2 pt-1">
-        <button
-          onClick={handleSave}
-          disabled={isSaving}
-          className="flex-1 py-3 bg-teal-600 text-white rounded-lg text-sm font-medium active:bg-teal-700 transition-colors disabled:opacity-40"
-        >
-          Save
-        </button>
-        <button
-          onClick={onClose}
-          className="flex-1 py-3 bg-white text-gray-600 border border-gray-300 rounded-lg text-sm font-medium active:bg-gray-50 transition-colors"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleDelete}
-          className="py-3 px-4 bg-red-500 text-white rounded-lg text-sm font-medium active:bg-red-700 transition-colors"
-          aria-label="delete"
-        >
-          Delete
-        </button>
-      </div>
+      {confirmingDelete ? (
+        <div className="flex items-center gap-2 pt-1">
+          <span className="flex-1 text-sm text-stone-700">Delete this entry?</span>
+          <button
+            onClick={() => setConfirmingDelete(false)}
+            className="py-3 px-4 bg-white text-gray-600 border border-gray-300 rounded-lg text-sm font-medium active:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleDelete}
+            className="py-3 px-4 bg-red-500 text-white rounded-lg text-sm font-medium active:bg-red-700 transition-colors"
+            aria-label="confirm delete"
+          >
+            Delete
+          </button>
+        </div>
+      ) : (
+        <div className="flex gap-2 pt-1">
+          <button
+            onClick={handleSave}
+            disabled={isSaving}
+            className="flex-1 py-3 bg-teal-600 text-white rounded-lg text-sm font-medium active:bg-teal-700 transition-colors disabled:opacity-40"
+          >
+            Save
+          </button>
+          <button
+            onClick={onClose}
+            className="flex-1 py-3 bg-white text-gray-600 border border-gray-300 rounded-lg text-sm font-medium active:bg-gray-50 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => setConfirmingDelete(true)}
+            className="py-3 px-4 bg-red-500 text-white rounded-lg text-sm font-medium active:bg-red-700 transition-colors"
+            aria-label="delete"
+          >
+            Delete
+          </button>
+        </div>
+      )}
     </div>
   );
 }
