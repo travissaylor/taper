@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Refactor & Simplify
 status: planning
-stopped_at: Phase 5 context gathered
-last_updated: "2026-03-11T00:54:53.804Z"
+stopped_at: Completed 05-cleanup-and-primitives-01-PLAN.md
+last_updated: "2026-03-11T01:14:51.504Z"
 last_activity: 2026-03-10 — v1.1 roadmap created (Phases 5-8)
 progress:
   total_phases: 8
   completed_phases: 4
-  total_plans: 13
-  completed_plans: 13
+  total_plans: 16
+  completed_plans: 14
   percent: 0
 ---
 
@@ -49,6 +49,7 @@ Progress: [░░░░░░░░░░] 0%
 | 4. Progress and Insights | 3 | ~6 min |
 
 *Updated after each plan completion*
+| Phase 05-cleanup-and-primitives P01 | 358 | 2 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -60,6 +61,9 @@ Progress: [░░░░░░░░░░] 0%
 - v1.1: vaul ^1.1.2 confirmed for React 19 peer dep; lucide-react for icons
 - v1.1: iOS keyboard avoidance — use visualViewport or dvh units (vaul issue #619); spike on real device before Phase 6 tasks finalized
 - v1.1: Never use input[type=number] — use type="text" inputMode="decimal" with comma normalization
+- [Phase 05-cleanup-and-primitives]: Dexie v3 migration uses milestones: null to drop table
+- [Phase 05-cleanup-and-primitives]: Zustand v3 migration: force onboardingPhase=complete, delete all goal fields
+- [Phase 05-cleanup-and-primitives]: DoseModal: native type=text inputMode=decimal with sanitizeDecimalInput guard replaces custom Numpad
 
 ### Pending Todos
 
@@ -72,6 +76,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T00:54:53.801Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-cleanup-and-primitives/05-CONTEXT.md
+Last session: 2026-03-11T01:14:51.501Z
+Stopped at: Completed 05-cleanup-and-primitives-01-PLAN.md
+Resume file: None

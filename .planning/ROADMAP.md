@@ -100,7 +100,7 @@ Plans:
   3. The milestones feature is completely absent: no milestone cards in the UI, no milestones table in the database (Dexie v3)
   4. Custom numpad component does not appear anywhere in the app — all existing entry points use native input before drawers are built
   5. Existing users' data is intact and the app loads without runtime errors after migrations run
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
 - [ ] 05-01-PLAN.md — Data migrations (Dexie v3, Zustand v3) and dead code deletion (milestones, numpad, baseline gate)
@@ -154,7 +154,7 @@ Phases execute in numeric order: 5 → 6 → 7 → 8
 | 2. Core Logging Loop | v1.0 | 4/4 | Complete | 2026-03-10 |
 | 3. Onboarding, Taper Plan, and Goals | v1.0 | 4/4 | Complete | 2026-03-10 |
 | 4. Progress and Insights | v1.0 | 3/3 | Complete | 2026-03-10 |
-| 5. Cleanup and Primitives | v1.1 | 0/3 | Not started | - |
+| 5. Cleanup and Primitives | 1/3 | In Progress|  | - |
 | 6. Logging Drawers | v1.1 | 0/TBD | Not started | - |
 | 7. Today, History, and Entry List | v1.1 | 0/TBD | Not started | - |
 | 8. Taper Plan and Visualization | v1.1 | 0/TBD | Not started | - |
