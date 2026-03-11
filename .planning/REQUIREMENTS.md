@@ -18,10 +18,10 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 
 ### Dose Logging
 
-- [ ] **DLOG-01**: User logs a dose via bottom drawer (not full-screen modal) with device keyboard
-- [ ] **DLOG-02**: User can toggle between grams and capsules in the dose drawer (capsules convert via settings)
+- [x] **DLOG-01**: User logs a dose via bottom drawer (not full-screen modal) with device keyboard
+- [x] **DLOG-02**: User can toggle between grams and capsules in the dose drawer (capsules convert via settings)
 - [x] **DLOG-03**: Dose drawer includes mood gradient slider (red→yellow→green, normalized 0-1)
-- [ ] **DLOG-04**: Dose drawer has collapsible Advanced section for setting custom date/time (backfilling)
+- [x] **DLOG-04**: Dose drawer has collapsible Advanced section for setting custom date/time (backfilling)
 
 ### Craving Logging
 
@@ -95,10 +95,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TPLN-04 | Phase 8 | Pending |
 | TPLN-05 | Phase 8 | Pending |
 | TPLN-06 | Phase 8 | Pending |
-| DLOG-01 | Phase 6 | Pending |
-| DLOG-02 | Phase 6 | Pending |
+| DLOG-01 | Phase 6 | Complete |
+| DLOG-02 | Phase 6 | Complete |
 | DLOG-03 | Phase 6 | Complete |
-| DLOG-04 | Phase 6 | Pending |
+| DLOG-04 | Phase 6 | Complete |
 | CRAV-04 | Phase 6 | Complete |
 | CRAV-05 | Phase 6 | Pending |
 | TDAY-05 | Phase 7 | Pending |

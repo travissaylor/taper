@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Refactor & Simplify
 status: planning
-stopped_at: Completed 06-01-PLAN.md
-last_updated: "2026-03-11T01:47:03.061Z"
+stopped_at: Completed 06-02-PLAN.md
+last_updated: "2026-03-11T01:50:53.973Z"
 last_activity: 2026-03-10 — v1.1 roadmap created (Phases 5-8)
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 19
-  completed_plans: 17
+  completed_plans: 18
   percent: 0
 ---
 
@@ -53,6 +53,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 05-cleanup-and-primitives P03 | 5 | 1 tasks | 3 files |
 | Phase 05-cleanup-and-primitives P02 | 10 | 2 tasks | 15 files |
 | Phase 06-logging-drawers P01 | 2 | 2 tasks | 5 files |
+| Phase 06-logging-drawers P02 | 5 | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,8 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 05-cleanup-and-primitives]: pnpm used for package management — npm install fails on this project due to pnpm symlinks
 - [Phase 06-logging-drawers]: Dose.mood changed from string union to number for float slider values in v1.1 drawers
 - [Phase 06-logging-drawers]: No .upgrade() needed for Dexie v4 — old string mood values coexist; reads check typeof mood === 'number'
+- [Phase 06-logging-drawers]: Mood state is undefined until slider first interacted with — dose saves without mood field at all (not mood: 0)
+- [Phase 06-logging-drawers]: Advanced backfill section requires BOTH date and time to use custom timestamp; either alone falls back to now
 
 ### Pending Todos
 
@@ -84,6 +87,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T01:47:03.058Z
-Stopped at: Completed 06-01-PLAN.md
+Last session: 2026-03-11T01:50:53.971Z
+Stopped at: Completed 06-02-PLAN.md
 Resume file: None
