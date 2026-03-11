@@ -154,7 +154,7 @@ Phases execute in numeric order: 5 → 6 → 7 → 8
 | 2. Core Logging Loop | v1.0 | 4/4 | Complete | 2026-03-10 |
 | 3. Onboarding, Taper Plan, and Goals | v1.0 | 4/4 | Complete | 2026-03-10 |
 | 4. Progress and Insights | v1.0 | 3/3 | Complete | 2026-03-10 |
-| 5. Cleanup and Primitives | 3/3 | Complete   | 2026-03-11 | - |
+| 5. Cleanup and Primitives | 3/3 | Complete    | 2026-03-11 | - |
 | 6. Logging Drawers | v1.1 | 0/TBD | Not started | - |
 | 7. Today, History, and Entry List | v1.1 | 0/TBD | Not started | - |
 | 8. Taper Plan and Visualization | v1.1 | 0/TBD | Not started | - |
