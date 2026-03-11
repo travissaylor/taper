@@ -1,224 +1,198 @@
 # Project Research Summary
 
-**Project:** Taper — private kratom reduction tracker
-**Domain:** Local-first health/wellness PWA (substance reduction, harm reduction framing)
-**Researched:** 2026-03-09
-**Confidence:** HIGH (stack, architecture); MEDIUM-HIGH (features, pitfalls)
+**Project:** Taper — private kratom reduction tracker (v1.1 refactor)
+**Domain:** Local-first mobile health/wellness PWA
+**Researched:** 2026-03-10
+**Confidence:** HIGH
 
 ## Executive Summary
 
-Taper is a privacy-first, local-only kratom reduction tracker built on an existing Next.js 16 / React 19 / Tailwind 4 scaffold. The research confirms this is a well-understood problem space: a client-side data layer (IndexedDB via Dexie.js), reactive charting (Recharts), and date arithmetic (date-fns) are the right additions to the existing stack — no backend, no accounts, no third-party services of any kind. The architecture follows the standard local-first PWA pattern: server-component shells hand off to client islands that read directly from IndexedDB via reactive hooks, with a pure engine layer for business logic.
+The v1.1 refactor is a focused UX modernization of an existing, working codebase. The core data layer (Dexie + Zustand + Recharts on Next.js 16 / React 19) is validated and stays unchanged. The work is primarily component replacement: a full-screen modal becomes a bottom drawer, a custom numpad becomes device keyboard input, three-value mood toggles become gradient sliders, and read-only entry lists become shared editable components. Only two net-new libraries are justified — `vaul` for the bottom drawer and `lucide-react` for icons — and everything else is implemented with the existing stack.
 
-The recommended approach is to build the data foundation first (Dexie schema, storage hooks, PWA manifest), then the core logging loop (dose entry, Today screen), then onboarding with its baseline-first gate, then the taper plan engine, and finally the progress visualization layer. This order respects the feature dependency graph: the log must exist before the Today screen is meaningful, the baseline must be measured before a taper plan can be suggested, and charting is only valuable once there is history to visualize.
+The recommended approach is to build bottom-up: primitive components first (GradientSlider, TabBar icons), then the drawer shells (DoseDrawer, CravingDrawer), then the data model changes (Dexie v3 migration, Zustand v3 migration, taperCalc extension), then the composite components (EntryList, TaperPlanChart), and finally page-level integration. This ordering is enforced by real dependency chains: the drawer must exist before form content can be added to it, and the taper plan data model must be defined before the actual-vs-plan chart can be built.
 
-The dominant risks are not technical — they are UX and platform. Safari's 7-day storage eviction can silently delete all data if `navigator.storage.persist()` is not called early. Shame-inducing framing (streak counters, red over-target colors, failure language) is the #1 abandonment driver for reduction apps according to clinical literature. Goal-setting before baseline data exists leads to unrealistic targets and early dropout. These UX constraints must be treated as hard requirements, not stylistic preferences.
+The single highest-risk area is iOS Safari keyboard behavior. When a native keyboard opens inside a `fixed`-position drawer, the confirm button is reliably buried behind the keyboard unless the layout is anchored to `visualViewport` height rather than `100vh`. This is not theoretical — it is the most common failure mode for this exact pattern and must be tested on a physical iOS device before any other drawer work is considered done. The second risk tier covers data migrations: Dexie and Zustand both require explicit version increments with migration functions, and the sequence of deletions (remove call sites, build, delete files, test) must be followed exactly to avoid runtime crashes on existing users' devices.
 
 ## Key Findings
 
 ### Recommended Stack
 
-The existing Next.js 16 / React 19 / Tailwind 4 / TypeScript scaffold requires four new runtime libraries and a minimal PWA setup. No backend, no auth library, no API client — the entire application runs client-side.
+The existing stack requires only two additions. All other v1.1 features are achievable with what is already installed. For the full stack detail see `.planning/research/STACK.md`.
 
-**Core technologies (new additions):**
-- **dexie ^4.3.0**: IndexedDB wrapper — primary data store for dose logs, craving logs, settings. Only IndexedDB library with first-class React hooks (`useLiveQuery`) that auto-rerender on data changes. Schema versioning handles migrations.
-- **dexie-react-hooks ^4.3.0**: `useLiveQuery` hook — reactive queries bound to React components. Required alongside dexie for React integration.
-- **recharts ^3.8.0**: SVG charts — weekly consumption bars, dose delay trends. React-native (not a wrapper); composable declarative API; v3 resolves React 19 peer dep issues.
-- **date-fns ^4.1.0**: Date arithmetic — weekly rollups, time-since-last-dose, taper schedule math. Pure functions; tree-shakeable; v4 adds first-class timezone support.
-- **PWA**: `app/manifest.ts` (built-in Next.js) + `public/sw.js` (manual service worker). No third-party PWA package needed for the local-only use case.
+**New libraries to add:**
+- `vaul ^1.1.2`: Bottom drawer with gesture dismiss — the only React bottom-sheet library that handles iOS Safari keyboard elevation correctly via the Visual Viewport API. React 19 peer dep confirmed in v1.1.2. Install with `pnpm add vaul`.
+- `lucide-react ^0.577.0`: Tree-shaken SVG icon set. Includes `pill`, `calendar-days`, `chart-line`, `settings-2` which map directly to the four nav destinations. Install with `pnpm add lucide-react`.
+
+**Features delivered without new libraries:**
+- Numeric device keyboard: native `<input type="text" inputMode="decimal">` — no library adds value here
+- Gradient mood/intensity slider: native `<input type="range">` + CSS `linear-gradient` — approximately 20 lines of TSX
+- Taper plan chart: existing Recharts `ComposedChart` with two `Line` components — zero new dependencies
 
 ### Expected Features
 
-**Must have (table stakes — launch blockers):**
-- Unit configuration (grams vs capsules, capsule weight) — required before first log entry
-- Dose log entry with numpad, unit toggle, < 10 seconds end-to-end
-- Craving log entry (one-tap, optional intensity)
-- Today screen: doses taken, total grams, time since last dose, target for the day
-- Historical log view with edit and delete support
-- Baseline week flow — 7 days of logging before any goals are presented
-- Auto-suggested 10% weekly taper plan from measured baseline
-- Soft goals (reduce amount / reduce frequency / push first dose later)
-- Weekly consumption bar chart with target line
-- Permanent milestones (cumulative, cannot be lost — no streak counters)
-- Local-only IndexedDB storage (`navigator.storage.persist()` called on init)
-- Onboarding sequence: unit config → baseline week → taper plan → goals
+For the full feature analysis and UX pattern detail see `.planning/research/FEATURES.md`.
 
-**Should have (competitive differentiators — add after core is stable):**
-- Dose delay trend visualization (first-dose time getting later each week)
-- Gentle insight/nudge cards based on actual data patterns
-- Craving resistance rate display (urges resisted vs total urges)
-- Mood correlation view in weekly chart
+**Must have for v1.1 launch (table stakes):**
+- Bottom drawer (vaul) with keyboard avoidance — gates all entry flows
+- Device keyboard dose entry (`inputMode="decimal"`) — replaces custom numpad
+- GradientSlider component for mood (dose entry) and intensity (craving entry) — both optional fields
+- Taper plan data model + upfront onboarding (current dose + weekly reduction %) — replaces baseline gate
+- Today page: summary cards + g/caps toggle + "days until done" + EntryList below summary
+- History page: CalendarGrid + inline EntryList for selected day (no sub-route navigation)
+- Taper plan visualization on Progress page: actual vs plan dual-line chart with future projection
+- Icons-only nav (4 destinations, `aria-label` on each, first-session labels)
+- Remove: custom numpad, baseline gate, milestones feature
+
+**Should have (competitive differentiators, v1.1 post-validation):**
+- Swipe-to-reveal delete on entry list items (tap-to-edit is sufficient for initial launch)
+- "Ahead of pace" annotation on taper chart
+- Horizontal scroll for long taper charts (only relevant for plans > 3 months)
 
 **Defer to v2+:**
-- Withdrawal symptom tracker (high complexity, medical sensitivity)
-- Journal prompts and trigger identification
-- Local JSON export (recommended for earlier; see pitfalls)
-- Customizable taper schedules beyond the 10% default
+- Withdrawal symptom tracker (separate product surface)
+- Journal / trigger prompts (high design investment)
+- Local data export (low priority until requested)
 
-**Anti-features (deliberately excluded forever):**
-- Streak counters — documented relapse driver; use permanent milestones instead
-- Cloud sync / backup — contradicts local-only privacy premise
-- Push notifications — dose reminders are use triggers, counterproductive for reduction
-- Social features / sharing — kratom carries stigma; privacy is the product's core promise
-- Abstinence/sobriety counter — binary pass/fail framing; use reduction framing instead
+**Anti-features to avoid outright:**
+- Backdrop-tap auto-dismiss on entry drawers (causes data loss — confirmed by NNGroup)
+- Streak / sobriety counters (documented driver of recovery app abandonment)
+- Mandatory mood/intensity fields (every required field beyond amount is a logging barrier)
+- Sheet stacking (sheets over sheets destroy navigation clarity)
+- Milestones / achievements (binary win/loss framing in a reduction context)
 
 ### Architecture Approach
 
-The app uses a layered local-first architecture: thin server-component route shells import client islands that read from IndexedDB via reactive `useLiveQuery` hooks. All business logic (taper math, milestone detection, insight generation) lives in a pure `lib/engine.ts` with no side effects, making it independently testable. Zustand with `persist` middleware handles ephemeral UI state (unit preference, capsule weight, onboarding flag) in localStorage — not time-series data, which belongs exclusively in Dexie.
+The architecture is a component-by-component replacement within the existing Next.js App Router structure. No routing changes, no new data-fetching patterns, no new state management layers. The core patterns — `useLiveQuery` for reactive Dexie reads, Zustand for preferences, `useHasMounted` for SSR guards — are preserved exactly. The primary structural changes are: (1) `DoseModal` (full-screen overlay) is replaced by `DoseDrawer` (bottom sheet via vaul), (2) `Timeline` (read-only Today entries) is replaced by `EntryList` (shared editable component used by both Today and History), and (3) the taper plan is promoted from a scalar preference to a first-class data model with start date and start dose. For the full component inventory and build-order dependency map see `.planning/research/ARCHITECTURE.md`.
 
-**Major components:**
-1. **`lib/db.ts`** — Dexie singleton (one instance per app); tables: `doses`, `cravings`, `settings`; versioned from day 1
-2. **`lib/engine.ts`** — Pure functions: `suggestWeeklyTarget`, `detectMilestones`, insight generation; no React, no db calls
-3. **`lib/store.ts`** — Zustand store with `persist`: unit preference, capsule weight, onboarding completion flag
-4. **`hooks/`** — `useLiveQuery` wrappers: `useTodaySummary`, `useWeeklyData`; components never query Dexie directly
-5. **`components/today/`** — `TodayView` (read), `DoseLogger` (write), `CravingLogger` (write); all `"use client"`
-6. **`components/onboarding/`** — `OnboardingFlow`; wizard state; gates plan creation behind baseline completion
-7. **`components/progress/`** — `ProgressView`, `WeeklyChart`, `InsightsCarousel`; built last, requires data history
+**Major new components and their responsibilities:**
 
-**Build order (dependency-driven):**
-`lib/db.ts` → `lib/engine.ts` → `lib/store.ts` → `hooks/` → `components/ui/` → PWA manifest + SW → `DoseLogger` → `TodayView` → `OnboardingFlow` → `components/progress/`
+1. `GradientSlider` (Level 0) — pure presentational, no DB/store deps; builds first; shared by DoseDrawer, CravingDrawer, EntryEditForm
+2. `DoseDrawer` / `CravingDrawer` (Level 1) — vaul-based bottom sheets with keyboard avoidance; replace DoseModal and immediate-write craving log
+3. `EntryList` (Level 3) — shared editable entry display; replaces Timeline; used by Today (read-only) and History (editable)
+4. `TaperPlanChart` (Level 3) — Recharts ComposedChart with actual vs plan dual-line series; depends on `projectDailyTarget()` pure function
+5. Page integration (Level 4) — wire DoseDrawer, CravingDrawer, EntryList, TaperPlanChart into app/page.tsx, history/page.tsx, progress/page.tsx
+
+**Data model changes (Level 2):**
+- Dexie v3: drop `milestones` table (`milestones: null`)
+- Zustand v3: add `taperStartDate`, `taperStartGrams`, `weeklyReductionPct`; migrate all existing `onboardingPhase` values to `'complete'`
+- `taperCalc.ts`: add pure function `projectDailyTarget(startGrams, startDate, reductionPct, targetDate)`
 
 ### Critical Pitfalls
 
-1. **Safari silently deletes all data after 7 days of inactivity** — Call `navigator.storage.persist()` on app init; show iOS Home Screen install prompt after first log; frame install as data protection. Failure here destroys months of user data with zero warning.
+For the full pitfall catalog with recovery costs and a "looks done but isn't" verification checklist see `.planning/research/PITFALLS.md`.
 
-2. **SSR/hydration mismatch** — All IndexedDB and localStorage reads must happen inside `useEffect` or `useLiveQuery` (which runs client-only). Never render stored values in the initial server-rendered HTML. Use `useHasMounted` guard for Zustand persisted state.
+1. **Device keyboard buries confirm button on iOS** — Use `visualViewport` resize listener or `dvh` units (Safari 16+) to anchor the drawer height. The confirm button must use sticky bottom positioning tracked to visual viewport height, not `100vh`. Test on a physical iPhone before declaring the drawer done. This is fatal to the logging flow and will silently appear fine in DevTools.
 
-3. **Shame-inducing framing** — No red colors for over-target values, no streak counters, no "failed," "missed," or "reset" language. Frame over-target days as data: "You took 8g vs your 6g target. Yesterday was 5g." This must be a design system constraint enforced before any progress UI is built.
+2. **`input type="number"` locale and iOS bugs** — Never use `type="number"`. Use `type="text" inputMode="decimal" pattern="[0-9]*\.?[0-9]*"`. On German/French iPhones, `type="number"` silently returns empty string for values with comma separators. Always normalize commas to periods before `parseFloat()`.
 
-4. **Goal-setting before baseline data exists** — Gate taper plan and goal-setting UI behind 7 logged days. Show a progress indicator during baseline week. Auto-calculate the suggestion from actual average, not user input. Unrealistic self-set goals lead to immediate failure and abandonment.
+3. **Dexie schema not migrated when dropping milestones table** — Must add `db.version(3).stores({ milestones: null })`. Existing users' databases are at version 2; without an explicit increment, the table is not dropped and runtime errors follow when `milestoneEngine` call sites are deleted. Code deletion and DB migration must ship in the same commit.
 
-5. **No schema migration strategy** — Use Dexie's `version().upgrade()` from the first commit. Every schema change in every phase requires a version increment and upgrade function. Never add fields to TypeScript types without a corresponding migration.
+4. **Zustand store version not bumped after `onboardingPhase` enum change** — Must increment store from `version: 2` to `version: 3` AND add a `migrate()` branch that sets `onboardingPhase: 'complete'` for all existing users. Without the migration, users with stale phase values (`'baseline'`, `'goal_setup'`) will experience undefined behavior.
 
-6. **SVG chart performance at scale** — Always aggregate to daily totals before passing to Recharts. Never plot individual log entries. Lazy-load chart components with `next/dynamic({ ssr: false })`. Default view to last 4 weeks.
-
-7. **No data export** — Local-only apps have no server backup. Export (JSON download) should be available as soon as meaningful data can accumulate — not deferred to a late phase.
+5. **Dangling references after feature deletion cause runtime crashes** — Delete features in strict order: (1) remove all call sites, (2) run `pnpm build` to confirm zero TS errors, (3) delete source files, (4) delete test files, (5) run `pnpm build && pnpm test`. Skipping the call-site-first order causes crashes that may be masked by hot reload during development and only surface for users in production.
 
 ## Implications for Roadmap
 
-Based on the feature dependency graph, architecture build order, and pitfall-to-phase mapping from research:
+Based on research, the dependency graph is unambiguous: drawer before form content, data model before visualization, migrations before deletions. The following phase structure follows from those constraints.
 
-### Phase 1: Foundation and Storage
+### Phase 1: Foundation — Primitive Components and Dead Code Removal
+**Rationale:** GradientSlider and TabBar have no dependencies on anything else in the refactor. They can be built and tested in isolation. Deleting dead features (milestones, numpad call sites) clears the codebase before new components are added. The Dexie and Zustand migrations must be in place before any code that depends on the new schema or removed features ships.
+**Delivers:** GradientSlider component, icons-only TabBar, Dexie v3 migration (milestones dropped), Zustand v3 migration (taper plan fields added, phase enum simplified), `milestoneEngine` / `MilestoneCard` / `BaselineBanner` / `Numpad` deleted
+**Features addressed:** Icons-only nav, milestones removal, baseline gate removal (migration only — UI changes come in Phase 4)
+**Pitfalls addressed:** Dangling references (delete call sites before files), Dexie version increment, Zustand version bump
 
-**Rationale:** Everything depends on the database schema and storage patterns. Establishing these correctly (Dexie singleton, schema v1, `navigator.storage.persist()`, SSR patterns) prevents the highest-severity pitfalls from ever occurring. This phase has no visible UI — it's infrastructure.
+### Phase 2: Dose and Craving Logging Drawers
+**Rationale:** The bottom drawer is the foundation for all entry flows. It must be built and iOS-verified before any form content is added. GradientSlider (Phase 1) must be complete first so it can be dropped into the drawer.
+**Delivers:** DoseDrawer (vaul, device keyboard, mood slider), CravingDrawer (vaul, intensity slider), Numpad deleted
+**Features addressed:** Bottom drawer with keyboard avoidance, device keyboard dose entry, GradientSlider for mood and intensity
+**Stack used:** `vaul ^1.1.2`, `lucide-react ^0.577.0` (close icon), native `inputMode="decimal"`
+**Pitfalls addressed:** Keyboard buries confirm button (test on physical iPhone), `type="number"` locale bugs, drawer scroll/dismiss gesture conflict, mood slider accessibility (aria-label, 44px thumb)
 
-**Delivers:** `lib/db.ts` with versioned schema, `lib/store.ts` with Zustand preferences, `hooks/` with `useLiveQuery` wrappers, `useHasMounted` guard, `navigator.storage.persist()` call on init, PWA manifest and service worker.
+### Phase 3: Shared Entry List and History Rework
+**Rationale:** `EntryList` depends on `DoseDrawer`/`CravingDrawer` for its edit action (opens drawer pre-filled). History page rework depends on `EntryList`.
+**Delivers:** `EntryList` shared component (replaces Timeline), History page inline entries below calendar (replaces sub-route navigation), Today page wired to EntryList
+**Features addressed:** Inline-editable entry list, shared Today/History entry display, tap-to-edit via drawer, History inline entries
+**Pitfalls addressed:** History entries off-screen (scroll-into-view after day select, loading skeleton)
 
-**Addresses:** Local-only storage requirement, privacy contract (no external requests, CSP header).
+### Phase 4: Taper Plan Data Model and Onboarding Simplification
+**Rationale:** The taper plan visualization (Phase 5) cannot be built until the plan data model is defined and persisted. Onboarding simplification and the new `projectDailyTarget()` pure function are the prerequisite.
+**Delivers:** Simplified 2-step onboarding (unit + goal, no baseline week), `taperStartDate`/`taperStartGrams`/`weeklyReductionPct` stored in Zustand v3, `projectDailyTarget()` pure function in `taperCalc.ts`, `OnboardingFlow` simplified, `BaselineBanner` fully removed from render paths, "days until done" on Today SummaryCard
+**Features addressed:** Taper plan as first-class data, upfront onboarding without baseline gate, "days until done" derived stat
+**Pitfalls addressed:** `onboardingPhase` migration to `'complete'` for existing users (Zustand v3 schema set up in Phase 1; this phase populates the new fields and updates the UI), storing taper plan without a start date
 
-**Avoids:** Safari eviction (Pitfall 1), SSR/hydration mismatch (Pitfall 2), localStorage for health data (Pitfall 3), no schema migration strategy (Pitfall 4), sensitive data leaks (Pitfall 8).
-
-**Research flag:** Standard patterns — no phase research needed. Official Dexie and Next.js docs cover this completely.
-
-### Phase 2: Core Logging Loop
-
-**Rationale:** The dose logger and Today screen are the primary daily interaction. They must be fast (< 10 seconds end-to-end), friction-free, and immediately useful even without a taper plan. This phase makes the app worth opening every day.
-
-**Delivers:** Unit configuration screen, `DoseLogger` with numpad + unit toggle + optional mood tag, `CravingLogger` (one-tap), `TodayView` with running totals, historical log view with edit/delete, entry confirmation feedback.
-
-**Addresses:** All "table stakes" features from FEATURES.md. Establishes the daily return habit.
-
-**Avoids:** Mandatory fields beyond dose amount (kills compliance), double-logging (confirmation feedback), missing undo/edit (trust signal).
-
-**Research flag:** Standard patterns — no phase research needed.
-
-### Phase 3: Onboarding and Baseline Gate
-
-**Rationale:** Onboarding must come after the logging components exist because it drives directly into the log UI. The baseline-first gate is a hard architectural requirement: no taper plan, no goal UI, and no targets should be reachable until 7 days of dose data exist. This gate prevents the premature goal-setting pitfall.
-
-**Delivers:** `OnboardingFlow` wizard (unit config → baseline week → plan setup → goal selection), baseline progress indicator ("4 more days to unlock your plan"), taper plan auto-calculation from baseline average, soft goals UI (reduce amount / reduce frequency / push first dose later), permanent milestones (event-triggered, cumulative).
-
-**Addresses:** Baseline week flow, taper plan suggestion, soft goals, permanent milestones — all P1 launch features.
-
-**Avoids:** Goal-setting before baseline (Pitfall 6), unrealistic targets from user-input goals.
-
-**Research flag:** Standard patterns — no phase research needed. The 10% taper math is simple; milestone logic is pure functions.
-
-### Phase 4: Progress Visualization
-
-**Rationale:** Charts are only meaningful once history exists. Building visualization last means it has real data to render from day one of development testing. This phase also requires the shame-framing constraint to be established as a design system rule before any UI is built.
-
-**Delivers:** `ProgressView` with weekly consumption bar chart (target line overlay), dose delay trend visualization, craving resistance rate, `InsightsCarousel` with gentle nudge cards, mood correlation view.
-
-**Addresses:** All P2 features from FEATURES.md. Makes invisible progress visible.
-
-**Avoids:** SVG chart performance (aggregate to daily totals, lazy-load, Pitfall 7), shame framing (no red colors, no failure language, Pitfall 5), loading full history for aggregation queries (date-indexed Dexie queries only).
-
-**Research flag:** May benefit from phase research into Recharts aggregation patterns and `next/dynamic` with chart libraries, particularly the data pipeline from `useLiveQuery` → `engine.ts` → chart props.
-
-### Phase 5: PWA Polish and Data Export
-
-**Rationale:** PWA installability and data export are both "must address early" per pitfall research, but their polish (iOS-specific install prompt, service worker update banner, export UX) belongs after the core experience is stable.
-
-**Delivers:** iOS-specific install prompt (shown after first log, with data protection framing), service worker update notification (`skipWaiting()` + "update available" banner), JSON export (all doses, cravings, settings — human-readable), "Last exported X days ago" nudge in settings.
-
-**Addresses:** PWA installability on iOS and Android; data backup escape hatch for local-only users.
-
-**Avoids:** iOS install friction (Pitfall 11), service worker stale sessions (Pitfall 9), no data export leaving users trapped (Pitfall 10).
-
-**Research flag:** iOS PWA install detection (user agent sniffing) may benefit from a targeted research spike to confirm the current best practice for iOS Safari detection in 2026.
+### Phase 5: Taper Plan Visualization
+**Rationale:** Requires taper plan data model (Phase 4) and existing Recharts installation. Last phase because it is the highest implementation complexity and has no downstream dependencies within v1.1.
+**Delivers:** `TaperPlanChart` component (actual vs plan dual-line chart, future projection, today reference line, "days until done" annotation), Progress page updated to include TaperPlanChart
+**Features addressed:** Taper plan timeline visualization, actual vs plan comparison, projection to target floor
+**Stack used:** Existing Recharts `ComposedChart` — no new dependencies
+**Pitfalls addressed:** Storing taper plan without a start date (already solved in Phase 4)
 
 ### Phase Ordering Rationale
 
-- **Storage before UI:** The Dexie schema is the foundation everything else writes to. Getting versioning right from the start prevents the highest-cost migration debt.
-- **Logging before visualization:** Charts have nothing to show without logged data. The daily logging loop is also the primary retention mechanism — it must work perfectly before progress screens matter.
-- **Onboarding after logging components exist:** The onboarding flow imports and uses the dose logger; it cannot be built before its dependencies.
-- **Shame constraint before progress UI:** The design system rule banning streak counters, red over-target colors, and failure language must be documented and enforced before Phase 4 begins. It is harder to remove shame framing after it ships than to prohibit it upfront.
-- **PWA polish last:** Install prompts and service worker updates are higher-value when the app already provides daily value. Prompting installation on a day-1 empty app is counterproductive.
+- Phase 1 first because it has no inbound dependencies and clears dead code that would otherwise pollute every subsequent PR
+- Phase 2 before Phase 3 because EntryList's edit action opens the drawer — the drawer must exist and be stable before EntryList is built
+- Phase 3 before Phase 4 because Today page integration (Phase 3) and onboarding changes (Phase 4) both touch `app/page.tsx` — keeping them separate avoids merge conflicts
+- Phase 4 before Phase 5 because `TaperPlanChart` cannot render anything meaningful without `taperStartDate` and `taperStartGrams`
 
 ### Research Flags
 
-Phases likely needing deeper research during planning:
-- **Phase 4 (Progress Visualization):** Recharts with `next/dynamic` + `ssr: false`, aggregation pipeline from Dexie `useLiveQuery` through `engine.ts` to chart props — the integration between reactive queries and chart rendering is the most novel combination in this stack.
-- **Phase 5 (PWA Polish):** iOS Safari user-agent detection for install prompt targeting; `ServiceWorkerRegistration.waiting` event pattern for update banners — platform-specific details that shift frequently.
+Phase that may benefit from a brief targeted spike before detailed task breakdown:
+- **Phase 2:** The iOS keyboard avoidance interaction between vaul and `visualViewport` is the one area where research identified a known open bug (vaul issue #619) with multiple competing workarounds but no single canonical solution confirmed for all iOS versions. A 30-minute hands-on spike with `dvh` vs `visualViewport` listener on a real device before writing detailed tasks will save rework.
 
-Phases with standard patterns (skip research-phase):
-- **Phase 1 (Foundation):** Dexie singleton + schema versioning is thoroughly documented in official Dexie docs. `navigator.storage.persist()` is a one-liner.
-- **Phase 2 (Core Logging):** Numpad UI, Dexie writes, `useLiveQuery` reads — all covered by official docs and established patterns.
-- **Phase 3 (Onboarding):** Multi-step wizard with Zustand state + Dexie reads for baseline calculation. Standard React patterns throughout.
+Phases with well-documented patterns — skip additional research during planning:
+- **Phase 1:** Pure CSS component + standard Dexie/Zustand migration patterns; both are well-documented in official docs
+- **Phase 3:** EntryList is a standard list component; History inline entries is a standard `useState` + `scrollIntoView` pattern
+- **Phase 4:** Onboarding simplification and Zustand field additions follow the existing migration pattern established in Phase 1
+- **Phase 5:** Recharts ComposedChart dual-line is documented in official Recharts API; `projectDailyTarget` is pure arithmetic
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | All four libraries verified against npm and official documentation. Version compatibility with React 19 confirmed. PWA approach matches official Next.js guide updated 2026-02-27. |
-| Features | HIGH (core UX) / MEDIUM (clinical nuances) | Table-stakes features derived from competitor analysis and harm reduction literature. 10% taper rate is clinical consensus. Streak anti-pattern backed by Smashing Magazine UX research and clinical relapse literature. |
-| Architecture | HIGH | Patterns verified against official Next.js App Router docs, Dexie React tutorial, and Zustand persist documentation. Anti-patterns explicitly documented. |
-| Pitfalls | HIGH (technical) / MEDIUM (UX psychology) | Technical pitfalls (Safari eviction, SSR mismatch, localStorage limits) backed by official WebKit and Next.js documentation. UX pitfalls backed by peer-reviewed clinical literature and app abandonment research. |
+| Stack | HIGH | All library versions confirmed via npm and GitHub releases; React 19 peer dep for vaul confirmed in v1.1.2 release notes; no guesswork |
+| Features | HIGH (UX patterns); MEDIUM (taper visualization) | UX patterns verified against NNGroup, Material Design 3, LogRocket; no direct competitor matches the dual-line taper chart — pattern is reasonable but unvalidated against user behavior |
+| Architecture | HIGH | Based on direct codebase inspection of all relevant source files; no assumptions about what exists |
+| Pitfalls | HIGH (technical); MEDIUM (UX) | Technical pitfalls confirmed against codebase and official Dexie/Zustand documentation; UX pitfalls based on community patterns from analogous apps |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **Timezone handling at midnight boundary:** date-fns v4 handles timezones via `@date-fns/tz`, but whether "today's doses" queries at midnight need explicit timezone handling depends on user behavior. Defer to implementation — add `@date-fns/tz` if users report midnight boundary bugs.
-- **iOS Safari version floor:** Safari's `navigator.storage.persist()` support and ITP behavior varies by iOS version. Research assumed modern iOS (17+). Users on older iOS may need a different fallback message.
-- **Recharts v3 + React 19 peer deps:** Research flagged a potential `react-is` version conflict in Recharts 3.x. Verify during Phase 4 implementation with `pnpm why react-is`.
-- **`next-pwa` / Turbopack compatibility:** The existing Next.js 16 scaffold may use Turbopack. Serwist (if added later) requires explicit Turbopack configuration via `@serwist/turbopack`. Verify build mode before adding any SW tooling.
-- **Data export format validation:** The research recommends JSON export in Phase 5, but the exact schema for export (does it mirror the Dexie table shape exactly, or is it a more human-friendly format?) needs a design decision during that phase's planning.
+- **vaul + iOS keyboard confirmed workaround:** Research confirms the bug exists (vaul issue #619) and three mitigation approaches, but the definitive solution for the project's specific drawer structure (`dvh` vs `visualViewport` listener vs `paddingBottom: env(keyboard-inset-height)`) should be validated on a physical device in Phase 2 before detailed task breakdown.
+
+- **GradientSlider Firefox cross-browser parity:** Tailwind v4 arbitrary values for `[&::-moz-range-track]` are documented as working (MEDIUM confidence from community thread, not official MDN). Firefox on Android should be spot-checked during Phase 1 to confirm the CSS approach works without a fallback.
+
+- **"Ahead of pace" annotation design:** The chart annotation for when actual dose is below the plan is a P2 feature. The specific Recharts API (`<ReferenceLine>` vs `<Label>` vs custom tooltip) is not resolved — treat as a small research task at the start of Phase 5.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- [Dexie.js official site](https://dexie.org/) — library overview, hooks API, React tutorial, schema versioning, singleton pattern
-- [Next.js PWA Official Guide](https://nextjs.org/docs/app/guides/progressive-web-apps) — manifest setup, service worker, install prompt (updated 2026-02-27)
-- [Next.js Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) — "use client" boundary rules
-- [Next.js Hydration Error Documentation](https://nextjs.org/docs/messages/react-hydration-error) — SSR mismatch causes and fixes
-- [WebKit: Updates to Storage Policy (Safari ITP)](https://webkit.org/blog/14403/updates-to-storage-policy/) — 7-day eviction behavior
-- [MDN: Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) — `navigator.storage.persist()`
-- [National Harm Reduction Coalition: Principles of Harm Reduction](https://harmreduction.org/about-us/principles-of-harm-reduction/) — framing and UX principles
+
+- [vaul GitHub releases](https://github.com/emilkowalski/vaul/releases) — v1.1.2 React 19 peer dep confirmed
+- [vaul issue #619](https://github.com/emilkowalski/vaul/issues/619) — iOS keyboard elevation bug documented
+- [lucide-react npm](https://www.npmjs.com/package/lucide-react) — v0.577.0, 10,675 dependents
+- [Recharts ComposedChart API](https://recharts.github.io/en-US/api/ComposedChart/) — dual-line overlay confirmed
+- [MDN: inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/inputmode) — `decimal` value for numeric keyboard
+- [NNGroup: Bottom Sheets UX Guidelines](https://www.nngroup.com/articles/bottom-sheet/) — dismiss behavior, data-loss risk
+- [Dexie.js migration docs](https://dexie.org/docs/Tutorial/Migrating-existing-DB-to-Dexie) — `null` in `.stores()` to drop tables
+- [Zustand persist middleware docs](https://zustand.docs.pmnd.rs/reference/middlewares/persist) — version + migrate pattern
+- Direct codebase inspection (2026-03-10) — all architecture findings confirmed against source
 
 ### Secondary (MEDIUM confidence)
-- [Smashing Magazine: Designing A Streak System (Feb 2026)](https://www.smashingmagazine.com/2026/02/designing-streak-system-ux-psychology/) — streak anti-pattern evidence
-- [JMIR: When and Why Adults Abandon Lifestyle Mobile Apps (2024)](https://www.jmir.org/2024/1/e56897) — app abandonment triggers
-- [PMC: Craving-Manager App RCT](https://pmc.ncbi.nlm.nih.gov/articles/PMC10226427/) — craving tracking clinical evidence
-- [NRAES: How to Taper Off Kratom Safely](https://www.nraes.org/how-to-taper-off-kratom-safely/) — 10% weekly reduction as clinical standard
-- [Zustand persist middleware in Next.js](https://dev.to/abdulsamad/how-to-use-zustands-persist-middleware-in-nextjs-4lb5) — hydration mismatch patterns
-- [Recharts releases (GitHub)](https://github.com/recharts/recharts/releases) — v3.8.0 React 19 compatibility
 
-### Tertiary (LOW confidence — needs validation during implementation)
-- [Dexie.js + Next.js integration (Medium)](https://medium.com/dexie-js/dexie-js-next-js-fd15556653e6) — useLiveQuery client-only behavior in App Router
-- [LogRocket: Next.js 16 PWA offline support](https://blog.logrocket.com/nextjs-16-pwa-offline-support/) — third-party, may not reflect latest Next.js behavior
-- [MagicBell: PWA iOS limitations and Safari support](https://www.magicbell.com/blog/pwa-ios-limitations-safari-support-complete-guide) — iOS-specific install prompt patterns
+- [Tailwind CSS discussion #8748](https://github.com/tailwindlabs/tailwindcss/discussions/8748) — arbitrary value approach for range slider pseudo-elements
+- [LogRocket: Bottom Sheets](https://blog.logrocket.com/ux-design/bottom-sheets-optimized-ux/) — backdrop-tap data-loss pattern
+- [Material Design 3: Navigation Bar](https://m3.material.io/components/navigation-bar/guidelines) — icons-only trade-off acknowledged
+- [NNGroup: Contextual Swipe](https://www.nngroup.com/articles/contextual-swipe/) — swipe-to-reveal patterns
+- [W3C WAI APG: Slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider/examples/slider-color-viewer/) — accessible range slider
+- [Smashing Magazine: Golden Rules of Mobile Navigation](https://www.smashingmagazine.com/2016/11/the-golden-rules-of-mobile-navigation-design/) — 3-5 destinations, label guidance
+
+### Tertiary (referenced; validate during implementation)
+
+- [saricden.com: iOS virtual keyboard fixed elements](https://saricden.com/how-to-make-fixed-elements-respect-the-virtual-keyboard-on-ios) — visualViewport workaround approach
+- [DEV: Fix keyboard overlap with VisualViewport](https://dev.to/franciscomoretti/fix-mobile-keyboard-overlap-with-visualviewport-3a4a) — implementation pattern
+- [ctrl.blog: input[type=number] localization](https://www.ctrl.blog/entry/html5-input-number-localization.html) — locale comma bug evidence
 
 ---
-*Research completed: 2026-03-09*
+*Research completed: 2026-03-10*
 *Ready for roadmap: yes*

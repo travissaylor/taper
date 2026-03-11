@@ -1,456 +1,660 @@
 # Architecture Research
 
-**Domain:** Local-first health tracking PWA (Next.js App Router)
-**Researched:** 2026-03-09
-**Confidence:** HIGH (official Next.js docs, Dexie.js documentation, verified patterns)
+**Domain:** Mobile-first PWA — kratom taper tracker (v1.1 refactor integration)
+**Researched:** 2026-03-10
+**Confidence:** HIGH (based on direct codebase inspection of all relevant source files)
 
-## Standard Architecture
+---
+
+## Existing Architecture (v1.0 Baseline)
 
 ### System Overview
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                      Next.js App Router                          │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐   │
-│  │  /today      │  │  /progress   │  │  /onboarding         │   │
-│  │  (page.tsx)  │  │  (page.tsx)  │  │  (page.tsx)          │   │
-│  └──────┬───────┘  └──────┬───────┘  └──────────┬───────────┘   │
-│         │                  │                      │              │
-│  [Server Component shells — no data, just layout skeleton]      │
-├─────────────────────────────────────────────────────────────────┤
-│                   Client Component Layer ("use client")          │
-│  ┌─────────────┐  ┌──────────────┐  ┌──────────────────────┐    │
-│  │ TodayView   │  │ ProgressView │  │  DoseLogger          │    │
-│  │ (island)    │  │ (island)     │  │  (island)            │    │
-│  └──────┬──────┘  └──────┬───────┘  └──────────┬───────────┘    │
-│         │                │                      │               │
-├─────────┴────────────────┴──────────────────────┴───────────────┤
-│                   Data Access Layer                              │
-│  ┌───────────────────────────────────────────────────────────┐   │
-│  │  lib/db.ts — Dexie singleton (IndexedDB)                  │   │
-│  │  lib/store.ts — Zustand stores (session UI state)         │   │
-│  │  lib/engine.ts — Pure computation (taper math, insights)  │   │
-│  └───────────────────────────────────────────────────────────┘   │
-├─────────────────────────────────────────────────────────────────┤
-│                   Browser Storage                                │
-│  ┌─────────────────────────┐  ┌─────────────────────────────┐    │
-│  │  IndexedDB (Dexie)      │  │  localStorage (Zustand)     │    │
-│  │  doses, cravings,       │  │  unit pref, capsule weight, │    │
-│  │  milestones, settings   │  │  onboarding state           │    │
-│  └─────────────────────────┘  └─────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────────┘
+│                     Next.js App Router (Pages)                   │
+│                                                                  │
+│  ┌──────────┐  ┌──────────────┐  ┌──────────┐  ┌────────────┐   │
+│  │  /        │  │  /history    │  │ /progress│  │ /settings  │   │
+│  │  Today    │  │  +[date]     │  │          │  │            │   │
+│  └────┬─────┘  └────┬─────────┘  └────┬─────┘  └────┬───────┘   │
+│       │              │                  │              │          │
+├───────┴──────────────┴──────────────────┴──────────────┴─────────┤
+│                     Client Components                             │
+│                                                                  │
+│  ┌────────────┐  ┌────────────┐  ┌─────────────┐  ┌──────────┐  │
+│  │ DoseModal  │  │ Timeline   │  │ CalendarGrid │  │ TabBar   │  │
+│  │ (full-screen│  │ (read-only)│  │ (month nav)  │  │ (nav)    │  │
+│  │  overlay)  │  │            │  │              │  │          │  │
+│  └────────────┘  └────────────┘  └─────────────┘  └──────────┘  │
+│                                                                  │
+│  ┌─────────────┐  ┌────────────┐  ┌────────────┐                 │
+│  │EntryEditForm│  │MilestoneCard│  │InsightCard │                 │
+│  │ (inline edit│  │ (display)  │  │ (display)  │                 │
+│  └─────────────┘  └────────────┘  └────────────┘                 │
+├──────────────────────────────────────────────────────────────────┤
+│                     Data Layer                                    │
+│                                                                  │
+│  ┌───────────────────────────────┐  ┌──────────────────────────┐  │
+│  │  Dexie v2 (IndexedDB)         │  │  Zustand v2 + localStorage│  │
+│  │  doses, cravings,             │  │  unit, capsuleWeight,     │  │
+│  │  settings, milestones         │  │  onboardingPhase, goals,  │  │
+│  │                               │  │  weeklyReductionTarget    │  │
+│  └───────────────────────────────┘  └──────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
-### Component Responsibilities
+### Existing Component Inventory
 
-| Component | Responsibility | Typical Implementation |
-|-----------|----------------|------------------------|
-| Route pages (`app/*/page.tsx`) | Shell layout, metadata, SEO; no data | Server Component, imports client islands |
-| `TodayView` | Today's dose total vs target, time since last dose, quick-log button | Client Component, `useLiveQuery` on today's doses |
-| `DoseLogger` | Fast numpad entry, g/capsule toggle, mood tag, submit | Client Component, local `useState` + `db.doses.add()` on submit |
-| `CravingLogger` | One-tap craving log with optional intensity | Client Component, minimal local state + `db.cravings.add()` |
-| `ProgressView` | Weekly charts, dose delay trends, craving resistance rate | Client Component, `useLiveQuery` aggregations |
-| `InsightsCarousel` | Gentle nudge cards: milestones, patterns, encouragement | Client Component, reads `lib/engine.ts` output |
-| `TaperPlanCard` | Show current weekly target, progress toward it | Client Component, reads plan + dose history |
-| `OnboardingFlow` | Baseline capture → plan setup → goal selection | Client Component with wizard state |
-| `lib/db.ts` | Dexie singleton: schema, versioning, migrations | Module-level singleton, exported for import anywhere |
-| `lib/store.ts` | Zustand stores for ephemeral UI state (unit preference, onboarding step) | Persist middleware to localStorage |
-| `lib/engine.ts` | Pure functions: baseline calc, 10% taper suggestion, milestone detection | No side effects, testable in isolation |
+| Component | Status in v1.1 | Notes |
+|-----------|---------------|-------|
+| `DoseModal` | DELETE — replaced by `DoseDrawer` | Full-screen `fixed inset-0` overlay |
+| `Numpad` | DELETE | Custom 4x3 numpad grid |
+| `MilestoneCard` | DELETE | Milestones feature removed |
+| `BaselineBanner` | DELETE | Baseline gate removed |
+| `Timeline` | DELETE — replaced by `EntryList` | Read-only, Today page only |
+| `CalendarGrid` | KEEP unchanged | Month view, marks days with entries |
+| `EntryEditForm` | MODIFY — add `GradientSlider` | Inline edit/delete, both pages |
+| `TabBar` | MODIFY — icons only | Remove text labels |
+| `SummaryCard` | MODIFY — add "days until done" | Keep existing teal design |
+| `OnboardingFlow` | MODIFY — remove baseline phase | Simplify to 2-step |
+| `OnboardingGate` | MODIFY — remove baseline special-case | |
+| `InsightCard` | KEEP | |
+| `ConsumptionChart` | KEEP + minor extend | Accept plan projection data |
+| `TaperPlanCard` | KEEP or adapt | Already exists, review overlap |
 
-## Recommended Project Structure
+### Existing Data Model
+
+```
+Dexie DB (TaperDB, version 2):
+  doses:      { id, amount, unit, gramsEquivalent, timestamp, mood? }
+              mood: 'rough' | 'okay' | 'good'   (enum — keep as-is)
+  cravings:   { id, intensity?: 1|2|3|4|5, timestamp }
+  settings:   { key, value }   (unused — preferences in Zustand)
+  milestones: { id (slug), earnedAt, label, description }  — DROPPING in v3
+
+Zustand (taper-preferences, version 2, localStorage):
+  unit, capsuleWeight, onboardingPhase,
+  dailyAmountGoalGrams, dailyDoseCountGoal, firstDoseHourGoal,
+  weeklyReductionTargetGrams
+```
+
+---
+
+## v1.1 Integration Points
+
+### 1. Drawer Component Pattern
+
+**What changes:** `DoseModal` (full-screen `fixed inset-0`) becomes a bottom drawer (`fixed bottom-0`). Craving logging (currently an immediate DB write with no UI form) is promoted to a `CravingDrawer` with an intensity slider.
+
+**Integration with Next.js App Router:**
+App Router has no special drawer API. Drawers are standard client components rendered conditionally inside `'use client'` pages. No layout-level state is needed — Today and History each manage their own drawer open/close state locally via `useState`. This avoids cross-page state leaking through the layout.
+
+**Drawer shell structure:**
+```
+// Backdrop (z-40) — separate DOM node so tap-to-dismiss works independently
+<div className="fixed inset-0 z-40 bg-black/30" onClick={onClose} />
+
+// Drawer panel (z-50)
+<div className="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl
+                max-h-[85vh] overflow-y-auto animate-slide-up"
+     style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+  {/* content */}
+</div>
+```
+
+The existing `animate-slide-up` keyframe in `globals.css` already handles the enter animation (`translateY(100%) → translateY(0)`). No new CSS needed for the base animation.
+
+**Key difference from DoseModal:** DoseModal uses `fixed inset-0` (full screen). The drawer uses `fixed bottom-0` + partial height + separate backdrop element. The existing animation class reuses unchanged.
+
+---
+
+### 2. Device Keyboard Input (Replacing Custom Numpad)
+
+**What changes:** Delete `Numpad.tsx` and `numpadUtils.ts`. Replace with `<input type="text" inputMode="decimal">` in `DoseDrawer`.
+
+**Recommended input approach:**
+```tsx
+<input
+  type="text"
+  inputMode="decimal"
+  pattern="[0-9]*\.?[0-9]*"
+  autoFocus
+  value={input}
+  onChange={(e) => setInput(e.target.value)}
+  className="text-5xl font-bold text-center w-full border-none outline-none"
+/>
+```
+
+- `inputMode="decimal"` triggers the numeric keyboard with decimal point on iOS and Android
+- `type="number"` is avoided: it adds spinner arrows, has inconsistent decimal handling across browsers, and disables `e.target.value` string access
+- Validation is unchanged: `parseFloat(input)`, reject NaN and <= 0
+- `autoFocus` on drawer open triggers keyboard immediately — critical for "< 10 seconds" logging goal
+
+**iOS Safari autoFocus caveat:** `autoFocus` on a dynamically-mounted element inside a `fixed` container requires the element to be visible before the browser will focus it. Use `useEffect` with `ref.current?.focus()` after a `requestAnimationFrame` call once the drawer mounts.
+
+```tsx
+const inputRef = useRef<HTMLInputElement>(null);
+useEffect(() => {
+  requestAnimationFrame(() => inputRef.current?.focus());
+}, []);
+```
+
+**Files affected:**
+- DELETE: `src/components/Numpad.tsx`, `src/lib/numpadUtils.ts`, `src/lib/numpadUtils.test.ts`
+- NEW: `src/components/DoseDrawer.tsx` (replaces DoseModal)
+- NEW: `src/components/CravingDrawer.tsx`
+- `EntryEditForm.tsx` already uses `<input type="number">` for amount editing — no change needed there
+
+---
+
+### 3. Taper Plan Data Model Changes
+
+**Current state:** The taper plan is not persisted as a first-class object. Only `weeklyReductionTargetGrams` (a scalar) is stored in Zustand. There is no `startDate` or `startGrams`, so projecting future targets ("where should I be in week 4?") is impossible with the current model.
+
+**v1.1 requirement:** Plan set upfront at onboarding (no baseline gate). Need start date and starting dose to project week-by-week targets for the "actual vs plan" chart.
+
+**New Zustand fields (store version 3):**
+```typescript
+taperStartDate: string | null;      // "YYYY-MM-DD" — set when plan is created
+taperStartGrams: number | null;     // daily gram target at plan start
+weeklyReductionPct: number;         // default 0.10 (10%)
+```
+
+Keep `weeklyReductionTargetGrams` for backward compatibility with existing data. Add the three new fields with null defaults.
+
+**`OnboardingPhase` type simplification:**
+```typescript
+export type OnboardingPhase =
+  | 'unit_setup'   // Step 1: pick unit + optionally capsule weight
+  | 'goal_setup'   // Step 2: set starting dose + reduction percentage
+  | 'complete';
+// Remove: 'baseline', 'taper_plan'
+```
+
+**Zustand migration (version 2 → 3):**
+```typescript
+migrate: (persistedState: unknown, version: number) => {
+  const s = persistedState as Record<string, unknown>;
+  if (version < 3) {
+    s.taperStartDate = null;
+    s.taperStartGrams = s.dailyAmountGoalGrams ?? null;
+    s.weeklyReductionPct = 0.10;
+    // Remap any 'baseline' or 'taper_plan' phases to 'complete'
+    if (s.onboardingPhase === 'baseline' || s.onboardingPhase === 'taper_plan') {
+      s.onboardingPhase = 'complete';
+    }
+  }
+  return s as unknown as PreferencesState;
+}
+```
+
+**`taperCalc.ts` extension:** Add `projectDailyTarget()` as a pure function:
+```typescript
+export function projectDailyTarget(
+  startGrams: number,
+  startDate: string,    // "YYYY-MM-DD"
+  reductionPct: number, // 0.10 = 10%
+  targetDate: string    // "YYYY-MM-DD"
+): number
+```
+
+This is pure — no DB/store access. Compute the number of completed weeks between `startDate` and `targetDate`, then apply compound reduction. Used by `TaperPlanChart`.
+
+---
+
+### 4. Shared Entry Component (Today + History)
+
+**Current state:** Two separate entry display implementations exist:
+- `Timeline` (Today page) — read-only, no edit, renders doses + cravings in reverse chronological order
+- `/history/[date]/page.tsx` — its own inline entry list with `EntryEditForm` expansion, edit and delete
+
+Both render the same logical data (dose and craving entries for a day) with different capabilities.
+
+**v1.1 requirement:** Entries shown below calendar on `/history` (no navigation to sub-route). Today also shows entries. Both use the same component.
+
+**Recommended: extract `EntryList` component**
+```typescript
+// src/components/EntryList.tsx
+interface EntryListProps {
+  doses: Dose[];
+  cravings: Craving[];
+  editable?: boolean;   // default false
+}
+```
+
+`EntryList` handles: display (read-only when `editable` is false), edit expansion via `EntryEditForm` (when `editable` is true), empty state, time formatting.
+
+`Timeline.tsx` is deleted. `EntryList` with `editable={false}` covers the Today read-only view. `EntryList` with `editable={true}` covers the History inline view.
+
+**Data flow:** Dexie's `useLiveQuery` ensures live updates. When `EntryEditForm` saves a change via `db.doses.update()`, the `useLiveQuery` subscriptions in `useTodayStats` and the History page's query both fire automatically. No manual refresh or prop drilling of update callbacks is needed.
+
+**History page route change:** The `/history/[date]` sub-route is no longer the primary path for viewing day entries. However, keep the route (render `EntryList` there too) to avoid broken deep links. The main change is that `/history/page.tsx` now renders `EntryList` below the calendar for the selected day:
+```tsx
+const [selectedDate, setSelectedDate] = useState<string | null>(null);
+// CalendarGrid onSelectDay sets selectedDate instead of navigating
+// EntryList renders below CalendarGrid when selectedDate is set
+```
+
+---
+
+### 5. Removing Milestones (DB Migration + Component Cleanup)
+
+**Files to delete:**
+```
+src/components/MilestoneCard.tsx
+src/hooks/useMilestones.ts
+src/lib/milestoneEngine.ts
+src/lib/milestoneEngine.test.ts
+```
+
+**DB migration — Dexie version 3:**
+```typescript
+db.version(3).stores({
+  doses: '++id, timestamp, unit',
+  cravings: '++id, timestamp',
+  settings: 'key',
+  milestones: null,  // null = drop table
+});
+```
+Passing `null` in `.stores()` drops the table. Existing milestone rows are deleted automatically on upgrade. This is safe — no user-visible data is lost (milestones are derived/computed badges, not user-entered data).
+
+**Call sites to clean up (remove `evaluateMilestones()`):**
+- `src/components/DoseModal.tsx` (deleted anyway, but its replacement `DoseDrawer` must not include this call)
+- `src/app/page.tsx` — `handleLogCraving()` calls `evaluateMilestones()` after `db.cravings.add()`
+
+**`settings/page.tsx` cleanup:** Remove `await db.milestones.clear()` from `handleClear()`.
+
+**Ripple check:** `milestoneEngine.ts` calls `usePreferences.getState()` (non-hook Zustand access pattern). No other files use this specific pattern for milestones. Safe to delete in full.
+
+---
+
+### 6. Gradient Slider Component
+
+**What changes:** The three-button mood toggle (`Rough / Okay / Good`) and the 5-button craving intensity picker are replaced by continuous gradient sliders.
+
+**Mood slider (dose entry):** Gradient runs red → yellow → green (maps to `rough → okay → good`). The `mood` field in the DB stays as `'rough' | 'okay' | 'good'` — no DB migration needed. The slider position is local component state (float 0–1) and is discretized to the enum only on save:
+```
+0.0 – 0.33 → 'rough'
+0.33 – 0.67 → 'okay'
+0.67 – 1.0 → 'good'
+```
+When editing an existing dose, initialize slider position from the stored enum (rough → 0.17, okay → 0.5, good → 0.83).
+
+**Craving intensity slider:** Same visual component, different color map. Maps 0–1 to 1–5 integer on save: `Math.round(value * 4) + 1`.
+
+**`GradientSlider` component design:**
+```tsx
+// src/components/GradientSlider.tsx
+interface GradientSliderProps {
+  value: number;           // 0–1 normalized
+  onChange: (v: number) => void;
+  gradient: string;        // CSS linear-gradient string
+  label?: string;
+}
+```
+
+**CSS implementation:** Use `<input type="range">` (controlled). The gradient background is applied to the WebKit track pseudo-element. This must go in `globals.css` since Tailwind 4 has no track pseudo-element utility:
+```css
+.gradient-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 9999px;
+  /* gradient injected via inline style on the element */
+}
+.gradient-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: white;
+  border: 2px solid #0d9488;
+  margin-top: -8px;
+  cursor: pointer;
+}
+```
+
+For the gradient, pass it as an inline style on the track via a CSS custom property or use a `style` prop on a wrapper element. The simplest approach: wrap in a `<div>` with `style={{ background: gradient }}` and position the range input over it.
+
+---
+
+## Recommended Project Structure (v1.1 delta from v1.0)
 
 ```
 src/
 ├── app/
-│   ├── layout.tsx              # Root layout: fonts, PWA theme-color meta
-│   ├── manifest.ts             # Web app manifest (installable PWA)
-│   ├── globals.css             # Tailwind base + CSS variables
-│   ├── page.tsx                # Redirect to /today or /onboarding
-│   ├── today/
-│   │   └── page.tsx            # Server shell → renders <TodayView />
-│   ├── log/
-│   │   └── page.tsx            # Server shell → renders <DoseLogger />
-│   ├── progress/
-│   │   └── page.tsx            # Server shell → renders <ProgressView />
-│   └── onboarding/
-│       └── page.tsx            # Server shell → renders <OnboardingFlow />
+│   ├── layout.tsx                  # MODIFY — remove BaselineBanner imports
+│   ├── page.tsx                    # MODIFY — DoseDrawer, CravingDrawer, EntryList
+│   ├── history/
+│   │   ├── page.tsx                # MODIFY — inline EntryList below calendar
+│   │   └── [date]/page.tsx         # KEEP — render EntryList (no longer primary path)
+│   ├── progress/page.tsx           # MODIFY — add TaperPlanChart section
+│   └── settings/page.tsx           # MODIFY — remove milestone clear
+│
 ├── components/
-│   ├── today/
-│   │   ├── TodayView.tsx       # "use client" — today summary island
-│   │   ├── DoseLogger.tsx      # "use client" — fast entry form
-│   │   └── CravingLogger.tsx   # "use client" — craving tap
-│   ├── progress/
-│   │   ├── ProgressView.tsx    # "use client" — charts wrapper
-│   │   ├── WeeklyChart.tsx     # "use client" — bar chart component
-│   │   └── InsightsCarousel.tsx # "use client" — nudge cards
-│   ├── onboarding/
-│   │   └── OnboardingFlow.tsx  # "use client" — multi-step wizard
-│   └── ui/
-│       ├── Numpad.tsx          # Reusable numpad (no db dependency)
-│       ├── UnitToggle.tsx      # g / capsules switch
-│       └── MoodTagRow.tsx      # One-tap rough/okay/good
-├── lib/
-│   ├── db.ts                   # Dexie singleton + schema + migrations
-│   ├── store.ts                # Zustand stores (UI prefs, onboarding)
-│   └── engine.ts               # Pure: taper math, milestone detection, insights
+│   ├── DoseDrawer.tsx              # NEW — replaces DoseModal
+│   ├── CravingDrawer.tsx           # NEW — replaces immediate craving write
+│   ├── GradientSlider.tsx          # NEW — reusable slider (mood + intensity)
+│   ├── EntryList.tsx               # NEW — shared Today + History entry display
+│   ├── TaperPlanChart.tsx          # NEW — actual vs plan line chart
+│   ├── TabBar.tsx                  # MODIFY — icons only
+│   ├── EntryEditForm.tsx           # MODIFY — use GradientSlider for mood/intensity
+│   ├── SummaryCard.tsx             # MODIFY — add "days until done" stat
+│   ├── OnboardingFlow.tsx          # MODIFY — remove baseline phase
+│   ├── OnboardingGate.tsx          # MODIFY — remove baseline special-case
+│   ├── CalendarGrid.tsx            # KEEP
+│   ├── ConsumptionChart.tsx        # KEEP (minor: add plan line option)
+│   ├── DoseDelayChart.tsx          # KEEP
+│   ├── ResistanceCard.tsx          # KEEP
+│   ├── InsightCard.tsx             # KEEP
+│   ├── TaperPlanCard.tsx           # KEEP or consolidate with TaperPlanChart
+│   ├── AppInit.tsx                 # KEEP
+│   ├── ErrorBoundary.tsx           # KEEP
+│   ├── AnimatedCheckmark.tsx       # KEEP
+│   │
+│   │   # DELETE:
+│   ├── [Numpad.tsx]                # DELETE
+│   ├── [MilestoneCard.tsx]         # DELETE
+│   ├── [BaselineBanner.tsx]        # DELETE
+│   ├── [Timeline.tsx]              # DELETE (replaced by EntryList)
+│   └── [GoalSetupCard.tsx]         # REVIEW — may be reused in simplified onboarding
+│
 ├── hooks/
-│   ├── useTodaySummary.ts      # useLiveQuery wrapper: today's totals
-│   ├── useWeeklyData.ts        # useLiveQuery wrapper: week aggregation
-│   └── useHasMounted.ts        # Guard for localStorage hydration
-└── public/
-    ├── sw.js                   # Service worker (cache shell, offline)
-    ├── icon-192x192.png
-    └── icon-512x512.png
+│   ├── useTodayStats.ts            # KEEP — returns doses + cravings arrays
+│   ├── useMonthEntries.ts          # KEEP
+│   ├── useProgressData.ts          # KEEP + extend for plan projection
+│   ├── useHasMounted.ts            # KEEP
+│   ├── useFirstDoseDelay.ts        # KEEP
+│   ├── useCravingResistance.ts     # KEEP
+│   │
+│   │   # DELETE:
+│   ├── [useMilestones.ts]          # DELETE
+│   └── [useBaselineStats.ts]       # DELETE
+│
+└── lib/
+    ├── db.ts                       # MODIFY — Dexie v3: drop milestones table
+    ├── store.ts                    # MODIFY — Zustand v3: add plan fields, simplify OnboardingPhase
+    ├── taperCalc.ts                # MODIFY — add projectDailyTarget()
+    ├── dateUtils.ts                # KEEP
+    ├── insightEngine.ts            # KEEP
+    ├── seed.ts                     # KEEP
+    │
+    │   # DELETE:
+    ├── [milestoneEngine.ts]        # DELETE
+    └── [numpadUtils.ts]            # DELETE
 ```
 
-### Structure Rationale
-
-- **`app/*/page.tsx` as thin server shells:** App Router pages stay as Server Components for fast HTML delivery; all interactivity is pushed into imported client islands. This pattern keeps the client bundle minimal.
-- **`components/` grouped by screen:** Each screen's components co-locate. Avoids over-sharing across screens, which creates hidden coupling.
-- **`lib/db.ts` as singleton module:** Dexie requires a single instance per app. Declaring it once as a module export prevents multiple connections and version conflicts.
-- **`lib/engine.ts` as pure functions:** Taper math and milestone logic have no side effects. Pure functions are trivial to test and reuse across components without coupling.
-- **`hooks/` as useLiveQuery wrappers:** Isolates Dexie query logic from rendering. Components call `useTodaySummary()` rather than writing raw Dexie queries inline.
+---
 
 ## Architectural Patterns
 
-### Pattern 1: Server Shell + Client Island
+### Pattern 1: Bottom Drawer as Locally-Owned Controlled Component
 
-**What:** Route pages (`app/today/page.tsx`) are Server Components that render a skeleton layout and import one `"use client"` island component that handles all data and interactivity.
+**What:** Bottom drawer with backdrop rendered conditionally by each page. State owned by the page via `useState`. Backdrop and drawer panel are sibling DOM nodes so tap-to-dismiss works without drawer needing to know about it.
 
-**When to use:** Every page in this app — there is no server data fetching, so the Server Component contribution is layout, metadata, and fast initial HTML only.
+**When to use:** Any multi-field input that needs to slide over existing content without losing page context.
 
-**Trade-offs:** Slightly more files per route; greatly reduces accidental server-side execution of browser APIs.
-
-**Example:**
-```typescript
-// app/today/page.tsx — Server Component
-import { TodayView } from '@/components/today/TodayView'
-
-export const metadata = { title: 'Today | Taper' }
-
-export default function TodayPage() {
-  return <TodayView />
-}
-
-// components/today/TodayView.tsx — Client Island
-'use client'
-
-import { useTodaySummary } from '@/hooks/useTodaySummary'
-
-export function TodayView() {
-  const summary = useTodaySummary()
-  // render doses vs target, time since last dose, etc.
-}
-```
-
-### Pattern 2: Dexie Singleton + useLiveQuery
-
-**What:** One `lib/db.ts` module exports a typed Dexie instance. Components never import Dexie directly — they use custom hooks that wrap `useLiveQuery`. The hook provides reactive, auto-updating queries: when IndexedDB data changes, components re-render automatically.
-
-**When to use:** All persistent data reads (dose history, craving log, milestones, settings).
-
-**Trade-offs:** `useLiveQuery` runs client-side only — compatible with App Router when the component is marked `"use client"`. Requires `dexie-react-hooks` package alongside `dexie`.
+**Trade-offs:** State is non-URL (can't deep-link to open drawer). Acceptable here since drawers are transient input surfaces, not navigational destinations.
 
 **Example:**
-```typescript
-// lib/db.ts
-import Dexie, { type Table } from 'dexie'
+```tsx
+// In Today page (app/page.tsx)
+const [showDoseDrawer, setShowDoseDrawer] = useState(false);
 
-export interface DoseEntry {
-  id?: number
-  timestamp: number   // Unix ms
-  grams: number
-  mood?: 'rough' | 'okay' | 'good'
-}
+return (
+  <>
+    <button onClick={() => setShowDoseDrawer(true)}>Log Dose</button>
 
-export interface CravingEntry {
-  id?: number
-  timestamp: number
-  resisted: boolean
-}
-
-export interface Settings {
-  id?: number
-  capsuleWeightGrams: number
-  defaultUnit: 'grams' | 'capsules'
-  taperStartDate?: number
-  baselineWeeklyGrams?: number
-}
-
-class TaperDB extends Dexie {
-  doses!: Table<DoseEntry>
-  cravings!: Table<CravingEntry>
-  settings!: Table<Settings>
-
-  constructor() {
-    super('taperdb')
-    this.version(1).stores({
-      doses: '++id, timestamp',
-      cravings: '++id, timestamp',
-      settings: '++id',
-    })
-  }
-}
-
-export const db = new TaperDB()
-
-// hooks/useTodaySummary.ts
-'use client'
-import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '@/lib/db'
-
-export function useTodaySummary() {
-  const startOfDay = new Date().setHours(0, 0, 0, 0)
-  return useLiveQuery(
-    () => db.doses.where('timestamp').aboveOrEqual(startOfDay).toArray(),
-    []
-  )
-}
+    {showDoseDrawer && (
+      <>
+        <div
+          className="fixed inset-0 z-40 bg-black/30"
+          onClick={() => setShowDoseDrawer(false)}
+        />
+        <DoseDrawer onClose={() => setShowDoseDrawer(false)} />
+      </>
+    )}
+  </>
+);
 ```
 
-### Pattern 3: Zustand for Ephemeral UI State + localStorage
+### Pattern 2: Dexie useLiveQuery for Reactive Data
 
-**What:** Zustand with the `persist` middleware stores small preference values (unit toggle, capsule weight, onboarding completion flag) in localStorage. These are not time-series data — they're settings that belong in a key-value store, not IndexedDB.
+**What:** All read operations use `useLiveQuery` from `dexie-react-hooks`. Components re-render automatically when Dexie table data changes. Write operations via `db.[table].add/update/delete` trigger reactive re-renders in all components that subscribe to the same table — no manual cache invalidation.
 
-**When to use:** Unit preference (g vs capsules), capsule weight config, whether onboarding has been completed, UI preferences. Not for dose or craving records — those go in Dexie.
+**When to use:** All time-series reads (doses, cravings for a day/range). Do not use for preferences — those live in Zustand.
 
-**Trade-offs:** Zustand + localStorage causes Next.js hydration mismatch if store values are rendered during SSR. Mitigation: use `useHasMounted` guard or `useSyncExternalStore` pattern before reading store in initial render.
+**Key constraint:** `useLiveQuery` returns `undefined` on first render (before the query resolves). All components using it must handle the undefined/loading state.
 
-**Example:**
-```typescript
-// lib/store.ts
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+### Pattern 3: Zustand for Preferences, Dexie for Entries
 
-interface SettingsStore {
-  unit: 'grams' | 'capsules'
-  capsuleWeightGrams: number
-  onboardingComplete: boolean
-  setUnit: (unit: 'grams' | 'capsules') => void
-  setCapsuleWeight: (g: number) => void
-  completeOnboarding: () => void
-}
+**What:** Two-tier storage separation that already exists and must be preserved.
 
-export const useSettingsStore = create<SettingsStore>()(
-  persist(
-    (set) => ({
-      unit: 'grams',
-      capsuleWeightGrams: 0.6,
-      onboardingComplete: false,
-      setUnit: (unit) => set({ unit }),
-      setCapsuleWeight: (g) => set({ capsuleWeightGrams: g }),
-      completeOnboarding: () => set({ onboardingComplete: true }),
-    }),
-    { name: 'taper-settings' }
-  )
-)
+**When to use:** Preferences (unit, capsuleWeight, taper plan config, onboarding state) → Zustand + localStorage. Time-series entries (doses, cravings) → Dexie + IndexedDB.
 
-// hooks/useHasMounted.ts — hydration guard
-'use client'
-import { useEffect, useState } from 'react'
+**SSR guard:** Zustand `persist` reads from localStorage (unavailable during SSR). Always use `useHasMounted()` before rendering persisted Zustand values. The existing pattern in every page component is correct — do not remove these guards.
 
-export function useHasMounted() {
-  const [hasMounted, setHasMounted] = useState(false)
-  useEffect(() => setHasMounted(true), [])
-  return hasMounted
-}
-```
-
-### Pattern 4: Pure Engine Layer
-
-**What:** All business logic (taper schedule calculation, milestone detection, insight generation) lives in `lib/engine.ts` as pure TypeScript functions. No imports from `db`, `store`, or React — just data in, data out.
-
-**When to use:** Taper math (10% weekly reduction from baseline), milestone detection ("first week under 20g"), insight generation (time pattern detection, delay trend).
-
-**Trade-offs:** Requires calling components to pass data explicitly, but this separation makes the logic independently testable and prevents business rules from scattering across components.
-
-**Example:**
-```typescript
-// lib/engine.ts
-export function suggestWeeklyTarget(baselineGrams: number, weekNumber: number): number {
-  return baselineGrams * Math.pow(0.9, weekNumber)
-}
-
-export function detectMilestones(history: DoseEntry[]): Milestone[] {
-  // purely functional: no db calls, no react, no side effects
-}
-```
-
-### Pattern 5: PWA via Built-in Next.js Manifest
-
-**What:** Next.js App Router has native support for `app/manifest.ts` which generates the web app manifest. Combined with a minimal `public/sw.js` service worker for offline shell caching, this makes the app installable without any third-party PWA packages.
-
-**When to use:** All local-only apps benefit from installability. This app especially — installed PWA hides the browser chrome and feels more like a private logbook.
-
-**Trade-offs:** Next.js built-in manifest support does not include Workbox or automatic precaching — the `public/sw.js` must be written manually for offline support. This is low complexity for a shell-caching use case (cache app shell, fall back to cached version offline). For complex offline sync, Serwist (Workbox-based) can be added later.
+---
 
 ## Data Flow
 
-### Dose Logging Flow
+### Dose Logging Flow (v1.1)
 
 ```
-User taps amount on Numpad
+User taps "Log Dose"
     ↓
-DoseLogger (local useState: amount, unit, mood)
-    ↓ user confirms
-db.doses.add({ timestamp: Date.now(), grams, mood })
-    ↓ IndexedDB write
-useLiveQuery in TodayView fires automatically
+Today page: setShowDoseDrawer(true)
     ↓
-TodayView re-renders with updated totals
+DoseDrawer mounts → useEffect: requestAnimationFrame → input.focus()
+→ device keyboard appears
+    ↓
+User types amount, adjusts mood gradient slider (local state: float 0–1)
+    ↓
+handleConfirm():
+  mood = discretize(sliderValue)  // float → 'rough'|'okay'|'good'
+  db.doses.add({ amount, unit, gramsEquivalent, timestamp, mood })
+    ↓
+Dexie write triggers useLiveQuery in:
+  - useTodayStats (Today page) → SummaryCard + EntryList re-render
+  - useProgressData (Progress page, if mounted)
+    ↓
+DoseDrawer: success animation → setTimeout → onClose()
 ```
 
-### Progress View Flow
+### History Entry Edit Flow (v1.1)
 
 ```
-User navigates to /progress
+History page renders CalendarGrid
     ↓
-ProgressView mounts, useLiveQuery fires
+User taps a day cell
+→ setSelectedDate(dateStr)  [no router.push — stays on /history]
     ↓
-db.doses.where('timestamp').between(weekStart, weekEnd) → array
+EntryList renders below calendar for selectedDate
+  useLiveQuery bounded to [startISO, endISO] for that date
     ↓
-lib/engine.ts pure functions: aggregate per day, compute delay trends
+User taps an entry row
+→ setEditingKey(key) — EntryEditForm expands inline
     ↓
-WeeklyChart renders computed data
-InsightsCarousel renders milestone/nudge cards
+User adjusts values (amount, time, mood slider)
+→ handleSave(): db.doses.update(id, { amount, gramsEquivalent, timestamp, mood })
+    ↓
+useLiveQuery in EntryList re-fires automatically → list updates
 ```
 
-### Settings/Unit Preference Flow
+### Taper Plan Setup + Projection Flow (v1.1)
 
 ```
-User toggles g ↔ capsules in UnitToggle
+Onboarding: unit_setup → goal_setup
+  goal_setup: user enters starting daily dose + optional reduction %
     ↓
-useSettingsStore.setUnit() — Zustand action
+  usePreferences.setState({
+    taperStartDate: todayISO,
+    taperStartGrams: userInput,
+    weeklyReductionPct: 0.10,
+    weeklyReductionTargetGrams: userInput * 0.10,
+    onboardingPhase: 'complete'
+  })
+
+Progress page: TaperPlanChart component
     ↓
-localStorage updated (persist middleware)
-    ↓
-All components reading useSettingsStore({ unit }) re-render
-DoseLogger converts display values using capsuleWeightGrams
+  reads taperStartDate, taperStartGrams, weeklyReductionPct from Zustand
+  for each week: projectDailyTarget(startGrams, startDate, pct, weekDate)
+  reads actual dailyGrams from useProgressData()
+  renders dual-line chart (teal = actual, stone = plan target)
 ```
 
-### Onboarding Flow
+---
+
+## Component Dependency Map (Build Order)
 
 ```
-First app open: useSettingsStore({ onboardingComplete }) === false
-    ↓
-Router redirects to /onboarding
-    ↓
-OnboardingFlow: step 1 (baseline logging week prompt)
-             → step 2 (capsule weight config if using capsules)
-             → step 3 (review baseline, set taper plan)
-    ↓
-completeOnboarding() sets flag in Zustand/localStorage
-Baseline weekly average written to db.settings
-    ↓
-Router redirects to /today
+Level 0 — no dependencies, build first:
+  GradientSlider.tsx     pure presentational, no DB/store deps
+  TabBar.tsx (modify)    icons-only change, no logic
+
+Level 1 — depends on Level 0 or stable existing components:
+  DoseDrawer.tsx         uses GradientSlider + db + store (replaces DoseModal)
+  CravingDrawer.tsx      uses GradientSlider + db
+
+Level 2 — schema + store changes (no component deps):
+  db.ts (Dexie v3)       drop milestones table — do before deleting milestoneEngine
+  store.ts (Zustand v3)  add taperStartDate/taperStartGrams fields
+  taperCalc.ts           add projectDailyTarget() pure function
+
+Level 3 — depends on Level 2:
+  EntryList.tsx          uses EntryEditForm (existing) + GradientSlider + db
+  TaperPlanChart.tsx     uses taperCalc + useProgressData
+
+Level 4 — page integration:
+  app/page.tsx           wire DoseDrawer, CravingDrawer, EntryList
+  app/history/page.tsx   add inline EntryList below calendar
+  app/progress/page.tsx  add TaperPlanChart section
+  OnboardingFlow.tsx     simplify to 2-step (unit + goal)
+
+Level 5 — cleanup (delete after Level 4 verified):
+  Delete Numpad.tsx, numpadUtils.ts
+  Delete milestoneEngine.ts, milestoneEngine.test.ts
+  Delete MilestoneCard.tsx, BaselineBanner.tsx, Timeline.tsx
+  Delete useMilestones.ts, useBaselineStats.ts
 ```
 
-### Key Data Flows Summary
+**Why this order matters:**
+- Dexie v3 migration (Level 2) must happen before deleting `milestoneEngine.ts` to avoid the deleted `milestones` table causing errors in `evaluateMilestones()` if it's called during the migration window
+- `EntryList` (Level 3) depends on `EntryEditForm` which already exists, but `EntryEditForm` gets updated to use `GradientSlider` — coordinate these in the same PR
+- Page integration (Level 4) happens after both new components and data model changes are in place
 
-1. **Write path:** User action → Client Component `useState` → `db.[table].add()` → IndexedDB
-2. **Read path:** Component mounts → `useLiveQuery()` → Dexie query → reactive array → render
-3. **Compute path:** Raw dose array → `lib/engine.ts` pure function → derived value → render
-4. **Settings path:** User preference → Zustand action → localStorage → all subscribers re-render
-
-## Scaling Considerations
-
-This is a single-user local app with no backend — scaling means handling data volume over time, not concurrent users.
-
-| Scale | Architecture Adjustments |
-|-------|--------------------------|
-| 0-90 days of data | Current architecture is fine; IndexedDB handles thousands of records with millisecond queries |
-| 90-365 days | Add compound indexes on `(timestamp, grams)` in Dexie schema if aggregation queries slow; consider date-bucketed reads |
-| 1+ year | Consider archiving old entries into a separate `doses_archive` table; summary records per week to avoid full-table scans |
-
-### Scaling Priorities
-
-1. **First bottleneck:** Progress view aggregation queries over large date ranges. Fix: precompute weekly summaries on write, cache in a `weekly_summaries` table.
-2. **Second bottleneck:** Storage quota. IndexedDB quota is typically 50-80% of available disk. For a dose tracker, this is not a realistic concern for years of use (~50 bytes/entry × 5 entries/day × 365 days = ~91KB/year).
-
-## Anti-Patterns
-
-### Anti-Pattern 1: Fetching from IndexedDB in Server Components
-
-**What people do:** Import `lib/db.ts` in a route `page.tsx` or `layout.tsx` without `"use client"`.
-
-**Why it's wrong:** Dexie uses the IndexedDB browser API — it throws `ReferenceError: indexedDB is not defined` during server-side rendering. Next.js App Router runs Server Components on the server (or during build for static export).
-
-**Do this instead:** Keep all Dexie imports inside `"use client"` components or hooks. Route pages remain server components that import client islands.
-
-### Anti-Pattern 2: Direct localStorage Access Without Mount Guard
-
-**What people do:** Read `localStorage` directly in a component body or use Zustand persisted state during initial render.
-
-**Why it's wrong:** Next.js renders twice — once server-side (where `localStorage` doesn't exist) and once client-side. The mismatch causes React hydration errors: `Error: Hydration failed because the initial UI does not match what was rendered on the server`.
-
-**Do this instead:** Use the `useHasMounted` hook to defer rendering of any localStorage-dependent UI until after the first client render. Or suppress with `suppressHydrationWarning` only for trivially safe cases (e.g., theme class).
-
-### Anti-Pattern 3: Putting Time-Series Data in Zustand/localStorage
-
-**What people do:** Store every dose entry in a Zustand store (and thus localStorage).
-
-**Why it's wrong:** localStorage has a ~5MB limit. A year of dose data across multiple entries per day will hit this. localStorage is also synchronous and blocks the main thread on large reads/writes. Zustand is not designed for unbounded append-only records.
-
-**Do this instead:** Use Dexie (IndexedDB) for all time-series records. Zustand/localStorage for preferences only: unit, capsule weight, onboarding state, current taper plan settings.
-
-### Anti-Pattern 4: Computing Insights Inside useLiveQuery Callbacks
-
-**What people do:** Write taper math and insight generation directly inside `useLiveQuery(() => { /* complex computation */ })`.
-
-**Why it's wrong:** `useLiveQuery` re-runs the callback every time the underlying table changes. Expensive computations in the callback block the reactive update and mix data access with business logic.
-
-**Do this instead:** Use `useLiveQuery` to fetch raw data only, then pass the result through pure `lib/engine.ts` functions in a separate `useMemo` or derived computation step.
-
-### Anti-Pattern 5: Multiple Dexie Instances
-
-**What people do:** Call `new TaperDB()` inside a component or hook on each render.
-
-**Why it's wrong:** Dexie opens a database connection on instantiation. Multiple connections can cause version conflicts, blocked transactions, and `VersionError` in Chrome.
-
-**Do this instead:** Declare the Dexie instance once in `lib/db.ts` as a module-level singleton. ES module semantics guarantee it's created once per page load.
+---
 
 ## Integration Points
-
-### External Services
-
-None. This is intentionally local-only. No API calls, no analytics, no CDN data dependencies.
 
 ### Internal Boundaries
 
 | Boundary | Communication | Notes |
 |----------|---------------|-------|
-| Server Components ↔ Client Islands | Props only (no callbacks up) | Server passes no data down; client reads all data from IndexedDB |
-| Client Components ↔ Dexie | Via custom hooks (`useLiveQuery` wrappers in `hooks/`) | Components never import `db` directly |
-| Client Components ↔ Zustand | `useSettingsStore()` selector | Unit preference, capsule weight flow through here |
-| Client Components ↔ Engine | Direct function calls with data from hooks | `engine.suggestWeeklyTarget(baseline, weekNum)` |
-| DoseLogger ↔ db | Write only: `db.doses.add()` | Logger does not read; reads happen in TodayView |
-| TodayView ↔ ProgressView | No direct communication; both read from same IndexedDB | Decoupled via shared data store, not component props |
+| DoseDrawer ↔ Today page | Props: `onClose` callback | Today owns show/hide state via `useState` |
+| CravingDrawer ↔ Today page | Props: `onClose` callback | Same drawer pattern |
+| EntryList ↔ History page | Props: `doses`, `cravings`, `editable` | History passes data from useLiveQuery |
+| EntryList ↔ Today page | Props: from `useTodayStats()` | Same component, read-only mode |
+| TaperPlanChart ↔ Progress page | Reads Zustand + `useProgressData()` directly | No extra props needed |
+| GradientSlider ↔ DoseDrawer | Props: `value`, `onChange`, `gradient` | Pure controlled component |
+| GradientSlider ↔ EntryEditForm | Same interface | For editing existing mood/intensity |
+| taperCalc ↔ TaperPlanChart | Direct pure function import | No side effects |
 
-## Build Order Implications
+### Dexie Version Chain
 
-The dependency graph dictates this build sequence:
+| Version | Change | Migration |
+|---------|--------|-----------|
+| v1 | Initial schema: doses, cravings, settings | — |
+| v2 | Add milestones table | Auto (new table) |
+| v3 (new) | Drop milestones table | `milestones: null` in `.stores()` |
 
-1. **`lib/db.ts`** — everything depends on the schema; define and version it first
-2. **`lib/engine.ts`** — pure functions with no dependencies; can be built and tested standalone
-3. **`lib/store.ts`** — Zustand stores; depends only on npm packages
-4. **`hooks/`** — wrap db and store; depends on steps 1-3
-5. **`components/ui/`** — Numpad, UnitToggle, MoodTagRow; no data dependencies, pure UI
-6. **`app/manifest.ts` + `public/sw.js`** — PWA config; no component dependencies
-7. **`components/today/DoseLogger.tsx`** — first screen to build; uses hooks, ui components, db writes
-8. **`components/today/TodayView.tsx`** — reads from DoseLogger's written data; builds second
-9. **`components/onboarding/OnboardingFlow.tsx`** — needs store + db settings write
-10. **`components/progress/`** — needs populated db + engine functions; build last
+### Zustand Version Chain
+
+| Version | Change | Migration |
+|---------|--------|-----------|
+| v1 | `onboardingComplete` boolean | — |
+| v2 | `onboardingPhase` enum | `onboardingComplete` → `onboardingPhase` |
+| v3 (new) | Add `taperStartDate`, `taperStartGrams`, `weeklyReductionPct`; remove 'baseline', 'taper_plan' phases | Set new fields to null; remap baseline/taper_plan phases to 'complete' |
+
+---
+
+## Anti-Patterns
+
+### Anti-Pattern 1: Drawer State in layout.tsx
+
+**What people do:** Lift drawer open/close state to `src/app/layout.tsx` so any page can trigger it globally.
+
+**Why it's wrong:** In this app, only Today and History use the drawers. Lifting to layout creates a global modal context that couples all pages to the layout and adds complexity with no benefit.
+
+**Do this instead:** Each page manages its own drawer state locally with `useState`. Both pages use identical `DoseDrawer`/`CravingDrawer` components via the same props interface.
+
+### Anti-Pattern 2: Keeping evaluateMilestones() After Milestone Removal
+
+**What people do:** Leave `evaluateMilestones()` in dose/craving write paths "just in case."
+
+**Why it's wrong:** After Dexie v3 drops the `milestones` table, calling `db.milestones.put()` inside `evaluateMilestones()` throws a runtime error. Even before the migration, it's dead code adding unnecessary async overhead to every save.
+
+**Do this instead:** Remove `evaluateMilestones()` from `DoseDrawer.tsx` and the Today page's craving handler in the same commit that removes `milestoneEngine.ts`. The DB migration (Dexie v3) and the code deletion belong in the same PR.
+
+### Anti-Pattern 3: Storing Taper Plan Without a Start Date
+
+**What people do:** Store only `weeklyReductionTargetGrams` (a scalar) and recompute derived values from current stats when needed.
+
+**Why it's wrong:** Without `taperStartDate` and `taperStartGrams`, you cannot project where the user should be on any future date. The "actual vs plan" chart on the Progress page is impossible without this anchor.
+
+**Do this instead:** Store `taperStartDate` and `taperStartGrams` as first-class fields in Zustand when the plan is initially set. `projectDailyTarget()` is then a pure function of those stored values — no async queries needed.
+
+### Anti-Pattern 4: Migrating mood from Enum to Float in DB
+
+**What people do:** Change the `mood` DB field from `'rough' | 'okay' | 'good'` to a 0–1 float to match the gradient slider's internal value.
+
+**Why it's wrong:** Requires rewriting all existing dose rows (a Dexie data migration, not just a schema change). Complicates display logic in `EntryList` and `EntryEditForm`. Adds no user-facing value since the three categories are the meaningful display unit.
+
+**Do this instead:** Keep the enum in the DB. The slider stores its position as local component state (float 0–1) and discretizes to the enum only on save. When editing an existing entry, map the enum back to a slider position for initialization (rough → 0.17, okay → 0.5, good → 0.83).
+
+### Anti-Pattern 5: Navigating to /history/[date] for Day Entry Display
+
+**What people do:** Keep the `/history/[date]` route as the primary way to view a day's entries, requiring a full page navigation from the calendar.
+
+**Why it's wrong:** v1.1 requirement is "entries shown below calendar for selected day" — inline expansion is the design intent. Full-page navigation loses calendar context and feels heavy for a quick check.
+
+**Do this instead:** History page holds `selectedDate` in local state. Tapping a calendar cell sets `selectedDate`; `EntryList` renders below the calendar. The `/history/[date]` route still exists (keeps deep links working) but renders the same `EntryList` component in a standalone view.
+
+---
+
+## Scaling Considerations
+
+Single-user local-only PWA. "Scaling" means data volume per user over time, not concurrent users.
+
+| Data Volume | Concern | Approach |
+|-------------|---------|----------|
+| < 1 year (~1,800 doses) | None — IndexedDB handles trivially | No optimization needed |
+| 1-3 years (~5,000 doses) | Progress page `useProgressData(14)` already bounds to 14 days — no issue | Already correct |
+| Calendar queries | Bounded to month via `useMonthEntries` | Already correct |
+| v1.1 risk: `projectDailyTarget()` | Pure computation, no DB query — trivial | No concern |
+
+The only data-volume concern in v1.0 was `milestoneEngine.ts` calling `db.doses.toArray()` (full table scan on every dose write). This is resolved by deleting the milestone feature.
+
+---
 
 ## Sources
 
-- [Next.js PWA Official Guide](https://nextjs.org/docs/app/guides/progressive-web-apps) — manifest setup, service worker, install prompt (HIGH confidence, official docs, updated 2026-02-27)
-- [Dexie.js React Tutorial](https://dexie.org/docs/Tutorial/React) — singleton pattern, useLiveQuery (HIGH confidence, official docs)
-- [Dexie.js + Next.js integration](https://medium.com/dexie-js/dexie-js-next-js-fd15556653e6) — confirmed useLiveQuery works client-side only (MEDIUM confidence)
-- [Zustand persist middleware in Next.js](https://dev.to/abdulsamad/how-to-use-zustands-persist-middleware-in-nextjs-4lb5) — hydration mismatch patterns (MEDIUM confidence)
-- [Zustand hydration fix with useSyncExternalStore](https://medium.com/@judemiracle/fixing-react-hydration-errors-when-using-zustand-persist-with-usesyncexternalstore-b6d7a40f2623) — recommended 2025 approach (MEDIUM confidence)
-- [Next.js Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) — "use client" boundary rules (HIGH confidence, official docs)
-- [Offline-First PWA with Next.js and IndexedDB](https://www.wellally.tech/blog/build-offline-first-pwa-nextjs-indexeddb) — offline architecture patterns (MEDIUM confidence)
+- Direct codebase inspection (2026-03-10):
+  - `src/lib/db.ts` — Dexie schema v1/v2
+  - `src/lib/store.ts` — Zustand store v2 with OnboardingPhase type
+  - `src/components/DoseModal.tsx` — current full-screen overlay
+  - `src/components/Numpad.tsx` — custom numpad to be deleted
+  - `src/components/Timeline.tsx` — read-only entry list to be replaced
+  - `src/components/EntryEditForm.tsx` — inline edit form (keep + modify)
+  - `src/app/page.tsx` — Today page structure
+  - `src/app/history/page.tsx` and `src/app/history/[date]/page.tsx`
+  - `src/app/progress/page.tsx`
+  - `src/app/globals.css` — existing animations
+  - `src/lib/milestoneEngine.ts` — to be deleted
+  - `src/lib/taperCalc.ts` — to be extended
+- Dexie 4 docs: `null` in `.stores()` drops a table — standard migration pattern
+- MDN: `inputMode="decimal"` for mobile numeric keyboard
+- React 19: controlled `input[type=range]` pattern unchanged
 
 ---
-*Architecture research for: local-first kratom reduction tracker (Next.js App Router PWA)*
-*Researched: 2026-03-09*
+*Architecture research for: Taper v1.1 refactor integration points*
+*Researched: 2026-03-10*

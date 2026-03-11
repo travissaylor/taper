@@ -1,258 +1,262 @@
 # Pitfalls Research
 
-**Domain:** Local-first substance reduction / health tracking PWA (Next.js)
-**Researched:** 2026-03-09
-**Confidence:** MEDIUM-HIGH (core technical pitfalls HIGH; UX psychology MEDIUM based on clinical literature and analogous app research)
+**Domain:** Local-first health tracking PWA — v1.1 refactor (Next.js + Dexie + React 19)
+**Researched:** 2026-03-10
+**Confidence:** HIGH for technical pitfalls (confirmed against codebase); MEDIUM for UX pitfalls (community patterns + analogous apps)
+
+> This file covers **v1.1-specific refactor pitfalls**: replacing custom numpad with device keyboard, adding bottom drawer logging, mood gradient slider, removing milestones, removing baseline gate, icons-only nav, and reworking history. v1.0 pitfalls (Safari ITP, SSR hydration, localStorage vs IndexedDB, chart performance) remain valid — see prior research for those. This file focuses on what NEW mistakes are introduced by the v1.1 changes.
 
 ---
 
 ## Critical Pitfalls
 
-### Pitfall 1: Safari Silently Deletes All Data After 7 Days of Inactivity
+### Pitfall 1: Device Keyboard Buries the Confirm Button on iOS
 
 **What goes wrong:**
-Safari's Intelligent Tracking Prevention (ITP) deletes all IndexedDB, localStorage, and Cache API data for any origin that has not received user interaction in the past 7 days. All data is erased at once — not pruned. A user who logs doses daily for two weeks, then skips a week, returns to find their entire history gone. For a reduction tracker, this is catastrophic: losing baseline data and progress history destroys the core value of the app.
+When a native keyboard opens on iOS Safari/PWA, it resizes the visual viewport but NOT `window.innerHeight`. The confirm button and mood slider — currently rendered below the input — shift behind the keyboard and become unreachable without scrolling. The user types an amount, cannot see the "Log dose" button, and either dismisses the keyboard (loses context) or gives up. This is the most common fatal failure when switching from a custom numpad to device keyboard.
 
 **Why it happens:**
-Developers test on Chrome or Firefox where this behavior does not exist. Safari's eviction is silent — no warning is shown to the user, no error is thrown to the app. Most developers are unaware the behavior applies to all browser storage, not just cookies.
+The current `DoseModal` uses `fixed inset-0 flex flex-col`. When the keyboard opens on iOS, `100vh` and `fixed` positioning remain anchored to the layout viewport (full screen height), not the visual viewport (screen minus keyboard). The bottom of the drawer is now physically behind the keyboard. Developers test on desktop or Android where keyboard behavior differs.
 
 **How to avoid:**
-- Call `navigator.storage.persist()` during app initialization and prompt the user to approve it. This opts the origin into "persistent" storage that is exempt from ITP eviction.
-- Encourage users to install the PWA to their iOS Home Screen. Home Screen PWAs are treated as installed apps by iOS and are not subject to the 7-day eviction rule.
-- Show a clear onboarding message on iOS: "Install this app to your Home Screen to protect your data."
-- Display a banner re-prompting persistence if `navigator.storage.persisted()` returns `false` on subsequent visits.
+- Use `window.visualViewport` resize events to detect keyboard open/close and update a CSS variable (`--keyboard-offset`). Position the confirm button relative to `visualViewport.height`, not `window.innerHeight`.
+- Alternatively, use `dvh` units (`height: 100dvh`) — supported in Safari 16+, iOS 16+ — which update dynamically as the keyboard opens/closes.
+- The drawer should scroll internally (overflow-y-auto on the content area) so the confirm button stays anchored to the visual viewport bottom edge.
+- Structure the drawer: `[amount display + slider] [sticky-bottom confirm button]` — confirm button never scrolls away.
+- Test on a real iOS device with a real keyboard, not iOS Simulator (simulator keyboard behavior differs).
 
 **Warning signs:**
-- Not calling `navigator.storage.persist()` anywhere in the codebase.
-- No user-facing prompt about Home Screen installation on iOS.
-- Testing exclusively on Chrome/Firefox/desktop.
+- `fixed inset-0` container with confirm button at the bottom and no `visualViewport` listener.
+- Using `vh` units (not `dvh`) for full-screen drawer height.
+- Not testing with device keyboard on a physical iPhone.
 
-**Phase to address:** Data storage foundation phase (earliest phase that introduces IndexedDB writes).
+**Phase to address:** Dose logging drawer phase (first thing to test after implementing device keyboard input).
 
 ---
 
-### Pitfall 2: SSR/Hydration Mismatch When Accessing localStorage or IndexedDB on Mount
+### Pitfall 2: `input type="number"` Locale and iOS Bugs
 
 **What goes wrong:**
-Next.js App Router renders components on the server first. Any component that reads from `localStorage` or IndexedDB during its initial render will produce HTML on the server (where these APIs don't exist) that differs from what the client renders after hydration. This causes React hydration errors, console noise in development, and — critically — flickering or incorrect state shown to the user (e.g., today's dose count flashing from 0 to the real value).
+`<input type="number">` behaves inconsistently across iOS locales. On German/French iPhones, the decimal separator is a comma, but iOS Safari may show only a period on the decimal keyboard — or show a comma and then silently clear the field because "1,5" fails the internal number parse. `input.value` returns an empty string instead of "0" or the entered value when parsing fails, causing silent data loss. Additionally, type="number" on iOS may allow non-numeric characters that then return zero on `.value` access.
 
 **Why it happens:**
-Developers familiar with client-only React apps forget that Next.js renders server-side first. Accessing `window`, `localStorage`, or IndexedDB at the top level of a component or in a non-effect hook breaks SSR.
+Developers use `input type="number"` because it triggers the numeric keyboard. But it carries locale normalization behavior that differs between operating systems, browser versions, and even device language settings. This is widely documented as a UX hazard but still widely used.
 
 **How to avoid:**
-- All storage reads must happen inside `useEffect` (runs client-only) or behind dynamic imports with `{ ssr: false }`.
-- Use a loading/skeleton state for any component that depends on stored data, so the server and client initial renders both show "loading" rather than mismatched data.
-- Never render stored values (dose counts, today's log, targets) in the initial server-rendered HTML.
-- Prefer `use client` components for any page that reads health data — but still defer the actual data read to `useEffect`.
+- Use `<input type="text" inputMode="decimal" pattern="[0-9]*\.?[0-9]*">` instead of `type="number"`. This triggers the numeric/decimal keyboard on both iOS and Android without the locale-parse behavior.
+- Parse the value yourself with `parseFloat()` after the user commits (on blur or confirm tap), not on every keystroke.
+- Accept both period and comma as decimal separators: `value.replace(',', '.')` before parsing.
+- Show the parsed value in a display element above the input (already done in current DoseModal pattern) so the user can verify what the app understood before confirming.
 
 **Warning signs:**
-- `window is not defined` errors in build logs or server logs.
-- React hydration warnings in development console.
-- Data counts flickering from 0 to real value on page load.
+- `<input type="number">` anywhere in the logging drawer.
+- Parsing `input.value` on the `input` event (each keystroke) rather than on submit.
+- No comma-to-period normalization before parseFloat.
 
-**Phase to address:** Data storage foundation phase. Establish a storage hook pattern once, enforce it consistently.
+**Phase to address:** Dose logging drawer phase — this must be correct before the keyboard change ships.
 
 ---
 
-### Pitfall 3: Using localStorage Instead of IndexedDB for Dose History
+### Pitfall 3: Dexie Version Must Increment to Drop the Milestones Table
 
 **What goes wrong:**
-`localStorage` is limited to ~5MB and is synchronous (blocking the main thread). A year of daily dose logs, craving entries, and mood tags will approach or exceed 5MB, causing silent write failures and data loss. Synchronous reads also block rendering, making the app feel sluggish during load.
+The `milestones` table was added in Dexie `db.version(2)`. Removing it from the schema in a new version requires explicit `milestones: null` in a new version increment. If the code is simply changed to remove the table from the latest `version(2).stores()` call, existing users who already have the milestones table will not have it removed — but more critically, the code that reads from `db.milestones` will throw because the table still exists in the old user's IndexedDB but the TypeScript type has been removed. Worse: if milestoneEngine is removed but the call in `DoseModal.tsx` (`evaluateMilestones()`) is not also removed, the app will crash at runtime on dose logging.
 
 **Why it happens:**
-`localStorage` is simpler to use than IndexedDB. For small amounts of data it works fine, so developers start with it and migrate later — except the migration is painful because there's no query capability and no schema to migrate from.
+Developers remove the TypeScript interface and the Dexie table from the latest schema definition, assuming the database will reflect the code. IndexedDB doesn't work this way — the user's database is at version 2; reducing the schema without incrementing the version means the open call is ambiguous. Dexie will throw an error or silently ignore the discrepancy.
 
 **How to avoid:**
-- Use IndexedDB (via Dexie.js) from the first day of data storage. Dexie provides TypeScript types, versioned schema migrations, and async queries.
-- Reserve `localStorage` only for non-critical UI preferences (e.g., selected unit display, dark mode preference).
-- Define a schema version from day 1 so future migrations have a clean upgrade path.
+- Add `db.version(3).stores({ milestones: null })` to explicitly drop the table for existing users during upgrade.
+- Remove ALL call sites before removing the module: `evaluateMilestones()` in `DoseModal.tsx`, `useMilestones()` hook import in `page.tsx`, the `MilestoneCard` render in `page.tsx`.
+- Delete files in this order: (1) remove call sites first, (2) verify TypeScript build passes, (3) then delete `milestoneEngine.ts` and `MilestoneCard.tsx`.
+- Test the migration by opening the app in a browser that still has the v2 IndexedDB (simulated by seeding), confirm the schema upgrade runs and `milestones: null` removes the table.
 
 **Warning signs:**
-- Any health data (doses, cravings, moods, targets) stored as `localStorage.setItem(...)`.
-- No versioning strategy in the storage layer.
+- `evaluateMilestones` still imported anywhere after milestones removal.
+- No `db.version(3)` with `milestones: null`.
+- `milestoneEngine.ts` deleted before all call sites are removed.
+- TypeScript build passes but you haven't verified runtime (IndexedDB open in real browser).
 
-**Phase to address:** Data storage foundation phase.
+**Phase to address:** Milestones removal phase — must be a dedicated step with schema migration verification.
 
 ---
 
-### Pitfall 4: No Schema Migration Strategy — Strands Users on Old Data Shapes
+### Pitfall 4: Removing the Baseline Gate Without Migrating Existing Users' `onboardingPhase`
 
 **What goes wrong:**
-The data schema is defined in Phase 1. Later phases add fields (e.g., adding mood tags, craving intensity, capsule weight config). Without a versioned migration system, existing users' IndexedDB databases don't match the new schema. The app either crashes reading old data or silently drops fields. Users on the old schema can't upgrade without losing data.
+The current `OnboardingGate` checks `onboardingPhase` and blocks app access unless phase is `'complete'` or `'baseline'`. Existing users who are mid-onboarding (phase `'unit_setup'`, `'taper_plan'`, `'goal_setup'`) will be blocked from using the app on v1.1 launch if the gate logic is simply removed without migrating their state. Conversely, users who never completed onboarding will now be dropped directly into the app — if the app assumes certain preferences exist (e.g., `capsuleWeight`, `weeklyReductionTargetGrams`) that were set during onboarding, reading null/undefined for those fields will cause calculation errors.
 
 **Why it happens:**
-Developers treat IndexedDB like a document store and assume the app can just "handle missing fields." This works until a field that was optional becomes load-bearing (e.g., the taper target calculation relies on a field that older records don't have).
+The onboarding state machine is stored in Zustand `localStorage` persist. Removing the gate removes the screen, but the `onboardingPhase` field remains in localStorage with whatever value the user had. New code that doesn't understand the old phase enum values will behave unexpectedly. The store currently has a `version: 2` migration — any change to how `onboardingPhase` is used requires a `version: 3` migration.
 
 **How to avoid:**
-- Use Dexie's `version().upgrade()` mechanism from the start. Every schema change requires incrementing the version and writing an upgrade function.
-- Never add nullable fields and assume old records will work — always write a migration that backfills defaults.
-- Test migrations by seeding a v1 database and running the v2 upgrade in a test.
+- Add a Zustand store migration (version 3) that sets `onboardingPhase: 'complete'` for all existing users regardless of their current phase — since v1.1 removes the gate entirely, all users should be treated as "complete."
+- Audit all code paths that read `onboardingPhase` and remove or replace them. The `BaselineBanner` component conditionally renders based on `isBaseline` — this must be removed.
+- Ensure the new taper plan setup flow works correctly even if `weeklyReductionTargetGrams` is null (existing users who skipped the taper plan step).
+- Null-check all preference reads that were previously guaranteed to be set by onboarding.
 
 **Warning signs:**
-- `db.version(1).stores(...)` with no subsequent version increments despite schema changes.
-- Fields added to TypeScript types without a corresponding Dexie migration.
+- `OnboardingGate` removed from layout but no Zustand migration added.
+- `onboardingPhase === 'baseline'` checks remaining in components (`BaselineBanner` still rendered).
+- `weeklyReductionTargetGrams` read without null guard in taper calculation code.
 
-**Phase to address:** Data storage foundation phase (establish the pattern); each subsequent phase that adds schema fields must include a migration step.
+**Phase to address:** Taper plan first-class / onboarding removal phase — migration must ship with the feature.
 
 ---
 
-### Pitfall 5: Shame-Inducing Framing When Users Exceed Their Target
+### Pitfall 5: Bottom Drawer Scroll vs. Dismiss Gesture Conflict
 
 **What goes wrong:**
-The app shows red indicators, loss counters, broken streaks, or "you missed your goal" messages when a user takes more than their target dose. This triggers shame spirals. For opioid-receptor-binding substances like kratom, shame is a clinically documented relapse accelerant — the user feels bad, uses more to cope, then abandons the app because it makes them feel worse. The app stops being used precisely when it would be most valuable.
+If the bottom drawer has scrollable content (mood slider + amount display + future notes area) and the user implements swipe-to-dismiss, iOS will interpret a downward swipe on scrollable content as "scroll to top" before triggering dismiss. The drawer appears unresponsive to dismiss gestures when content is not at the top. This creates a confusing UX where the user thinks the app is stuck.
+
+A related problem: if the drawer uses `touch-action: none` to capture swipe gestures, it blocks the page from scrolling when the drawer is open, but can also prevent the slider from working if the slider uses the same touch events.
 
 **Why it happens:**
-Developers copy familiar patterns (fitness apps, habit trackers) that use streaks and goal achievement/failure framing. Those patterns are counterproductive for substance reduction where "failure" is part of the clinical process.
+Bottom sheet gesture handling requires distinguishing between swipe-to-dismiss (starts at the grab handle) and content scroll (starts anywhere else). This disambiguation is non-trivial and is why dedicated libraries (vaul, Headless UI Dialog) exist — they handle the touch event logic correctly. Rolling a custom implementation gets this wrong.
 
 **How to avoid:**
-- Never show a streak counter. Replace with cumulative milestones ("You've logged 47 times") that can't be broken.
-- Frame over-target days as data, not failure: "You took 8g today vs. your 6g target. Yesterday was 5g." No red color, no failure language.
-- Use neutral colors (not red) for over-target values; use a positive color only for at/under-target, not a punishing color for over.
-- Insights should always lead with what went right: "3 of the last 7 days you stayed under target."
-- Never auto-calculate "days since last success" — this frames any lapse as resetting progress.
+- Use `vaul` (the library behind shadcn/ui Drawer component) for the bottom drawer implementation. It correctly handles scroll vs. dismiss disambiguation, snap points, and iOS overscroll behavior out of the box.
+- If not using vaul, restrict swipe-to-dismiss to the grab handle element only (`touch-action: none` only on the handle, not the content area).
+- Always provide a visible close button (X) at the top of the drawer — do not rely on swipe-dismiss as the only exit path (accessibility + reliability).
+- Test on a physical iOS device: the gesture conflict is not reproducible in Chrome DevTools mobile emulation.
 
 **Warning signs:**
-- Any component rendering a "streak" counter.
-- Red text or red visual treatment for over-target dose values.
-- Phrasing like "missed goal," "failed," "reset," or "broke your streak."
-- A "days clean" counter.
+- Custom `onTouchStart`/`onTouchMove` handlers on the drawer container without grab-handle targeting.
+- No visible close button — swipe-to-dismiss as sole dismiss mechanism.
+- Not tested on a physical device.
 
-**Phase to address:** Today screen and progress visualization phases. Establish a design system constraint that bans shame framing before building any progress UI.
+**Phase to address:** Bottom drawer implementation phase.
 
 ---
 
-### Pitfall 6: Goal-Setting Before Baseline Data Exists
+### Pitfall 6: Mood Gradient Slider Touch Target Too Small and No Screen Reader Label
 
 **What goes wrong:**
-Presenting a taper target or goal-setting UI before the user has a week of baseline data leads to users setting unrealistic targets. Unrealistic targets are missed immediately, triggering the shame spiral (see Pitfall 5), leading to abandonment. Clinical harm reduction frameworks are explicit: you cannot set a meaningful taper plan without knowing actual baseline consumption.
+A native `<input type="range">` thumb is 16-20px by default — far below the WCAG 2.2 minimum target size of 24x24px (criterion 2.5.8) and the Apple HIG recommended 44x44px. On a narrow phone screen with a gradient background, users with fat fingers or motor impairments will miss the thumb repeatedly. Additionally, without `aria-label` and `aria-valuetext`, screen readers announce the slider as "slider" with a raw number (0-100) rather than a meaningful label like "Mood: Good."
+
+A second problem: gradient CSS on a range input's track requires `-webkit-slider-runnable-track` vendor prefix overrides. These are non-standard and can break between Safari versions. Getting the gradient to appear correctly while keeping the input accessible is non-trivial.
 
 **Why it happens:**
-Goal-setting feels like progress — it's satisfying to configure. Developers add it to onboarding because it signals "the app is doing something." Users also ask for goals early because they don't understand why they need to track first.
+Developers implement a range input and style it with CSS, testing on desktop where the default thumb is adequate. The slider looks good in desktop DevTools mobile view but is unusable on a real device. The accessibility attributes are an afterthought.
 
 **How to avoid:**
-- Gate taper plan and target features behind 7 days of logged data. Show a progress indicator: "Log 4 more days to unlock your personalized taper plan."
-- In baseline week, show only a simple log UI with no targets, no comparisons, no goals.
-- The app should auto-calculate the suggested taper target from actual baseline average, not from user input.
+- Size the thumb to at least 44x44px using `-webkit-slider-thumb` and `::slider-thumb` pseudo-elements with `height: 44px; width: 44px`.
+- Add `aria-label="Mood"` and dynamic `aria-valuetext` that maps the numeric value to a human-readable label: "Rough", "Okay", "Good".
+- For the gradient track, use a `<div>` with gradient background overlaid on a transparent range input, or accept native styling with a colored thumb only and skip the track gradient.
+- Test with VoiceOver (iOS) and verify the slider announces meaningful text when dragged.
+- Consider whether the gradient slider actually communicates mood better than the existing 3-button toggle (Rough / Okay / Good) — the toggle has zero accessibility issues and may be preferable for this use case.
 
 **Warning signs:**
-- Taper target or goal input in the onboarding flow before any dose logging.
-- A "set your goal" prompt on first launch.
+- `<input type="range">` without `aria-label` or `aria-valuetext`.
+- Default thumb size not overridden in CSS.
+- Testing slider only in desktop DevTools.
 
-**Phase to address:** Onboarding phase. The baseline-first gate must be baked into the data flow before any taper/goal features are built.
+**Phase to address:** Logging drawer / mood slider phase.
 
 ---
 
-### Pitfall 7: SVG Chart Rendering Freezes on Large Entry Counts
+### Pitfall 7: Icons-Only Navigation Breaks Accessibility Without `aria-label`
 
 **What goes wrong:**
-Recharts (the most common React chart library) renders every data point as an individual SVG element. At 3-6 doses per day over 6 months, a user accumulates 550-1,100 data points. Rendering a line chart with 1,000+ SVG nodes causes visible lag on low-end mobile devices and can lock up the main thread for several seconds on render. For a "quick-log" app where the user opens it multiple times daily, slow chart loads are a major retention problem.
+When text labels are removed from the tab bar, each `<Link>` element contains only an icon character or SVG. Screen readers (VoiceOver on iOS, TalkBack on Android) announce these as "link" or the raw Unicode character name (e.g., "BULLET" for `●`) — providing no meaningful navigation information. This is a WCAG 2.1 failure (Success Criterion 2.4.6, 4.1.2). Speech recognition users (Dragon, Voice Control) cannot say "tap Today" because there is no accessible name to target.
+
+Additionally, the current TabBar uses Unicode characters (`●`, `◌`, `↗`, `⚙`) as icons — these have poor cross-platform rendering, may look different on Android vs. iOS, and will definitely not render as intended tab icons for a health app. They should be replaced with actual SVG icons.
 
 **Why it happens:**
-Charts look fine in development with 7-30 days of test data. Performance degrades invisibly until a real user builds up months of history.
+Removing text labels feels like a clean visual improvement. The accessibility implication (the label was also the accessible name) is easy to miss. The fix is trivial but must be explicit.
 
 **How to avoid:**
-- Aggregate data before passing to charts: never plot individual log entries — plot daily totals, weekly averages. This caps the data points at ~30 for a monthly view and ~52 for a yearly view regardless of how many entries exist.
-- Use canvas-based rendering (ECharts via `echarts-for-react`, or Chart.js) if more than 100 visual data points are needed.
-- Lazy-load chart components with `next/dynamic` and `{ ssr: false }` so chart JS doesn't block the initial page load.
-- Default chart view to "last 4 weeks" (28 points) rather than "all time."
+- Add `aria-label="Today"` (etc.) to each tab bar `<Link>`. This is the single required fix.
+- Optionally, use visually-hidden text (`<span class="sr-only">Today</span>`) inside each link instead of aria-label — this makes the accessible name visible in source code and less likely to become stale.
+- Replace Unicode characters with proper SVG icons from Heroicons or Lucide (both tree-shakeable, no network requests if imported from npm package).
+- Test with VoiceOver: swipe through tab bar items and verify each announces "Today, tab" / "History, tab" / etc.
 
 **Warning signs:**
-- Charting individual log entries rather than aggregated daily/weekly values.
-- Chart components not lazily imported.
-- No upper bound on data points passed to a chart component.
+- `<Link>` elements containing only icon content with no `aria-label` or `sr-only` text.
+- Tab navigation tested visually only, not with a screen reader.
+- Unicode characters used as icons in shipped UI.
 
-**Phase to address:** Progress/visualization phase.
+**Phase to address:** Navigation / visual cleanup phase.
 
 ---
 
-### Pitfall 8: Sensitive Health Data Leaked via Browser DevTools, Error Logs, or Unintentional Sharing
+### Pitfall 8: History Page Scroll Anchor Jumps When Entries Load Below Calendar
 
 **What goes wrong:**
-Kratom use carries stigma and legal ambiguity in some jurisdictions. If the app logs dose values, usernames, or craving notes to the browser console, error tracking services (Sentry, LogRocket), or Next.js server logs, that data could be exposed in a support context. Even "local-only" apps can leak if third-party scripts (analytics, fonts, CDN) are loaded, because those requests appear in network logs.
+The v1.1 history page will render entries below the calendar for the selected day. When the user taps a day, entries load asynchronously from IndexedDB. If the entries render below the visible area and there is no scroll management, the page may or may not scroll to show them — depending on how much content is above (the calendar). On small screens, the calendar alone is tall enough that entries below it are off-screen by default, and users will not realize anything loaded.
+
+A related problem: if the selected day changes and new entries load, the previous entries should unmount cleanly. If a loading skeleton is not shown, the area below the calendar appears empty during the async load, which looks like "no entries" rather than "loading."
 
 **Why it happens:**
-Developers add `console.log` during development and forget to strip them. Error tracking SDKs capture application state including Redux/Zustand store snapshots that contain health data. Font and icon CDN requests create third-party network traffic from a "health app" URL.
+Developers build the calendar and entries separately, test on desktop where the full page is visible, and don't realize the mobile viewport cuts off the entries section. Scroll-into-view is an afterthought.
 
 **How to avoid:**
-- Zero console.log calls in production builds (enforce with ESLint `no-console` rule).
-- No third-party analytics, error tracking, or monitoring services — the privacy contract is absolute.
-- Self-host all fonts and icons (Next.js font optimization handles Google Fonts; use local icon sets).
-- The app should have no outbound network requests after the initial page load, ever. Verify with a network tab audit.
-- Add a `Content-Security-Policy` header that blocks all external connections as a defense-in-depth measure.
+- After a day is selected, use `element.scrollIntoView({ behavior: 'smooth', block: 'start' })` on the entries section to bring it into view.
+- Show a loading skeleton in the entries section immediately on day select — before the IndexedDB query returns. This signals to the user that something is loading below.
+- Keep the selected day highlighted in the calendar even after scrolling down — the user needs to know which day's entries they are viewing.
+- Test on a physical phone with the calendar visible — scroll to entries should be smooth and automatic.
 
 **Warning signs:**
-- Any third-party script tags in `_document.tsx` or `layout.tsx`.
-- Sentry, LogRocket, Mixpanel, or GA imports anywhere in the codebase.
-- `console.log(doseEntry)` or similar in storage/state code.
+- No `scrollIntoView` call on day select.
+- No loading state between day selection and entries render.
+- Tested only on desktop where full page is visible simultaneously.
 
-**Phase to address:** Foundation phase — establish the no-external-requests constraint before any features are built. Verify in every subsequent phase.
+**Phase to address:** History rework phase.
 
 ---
 
-### Pitfall 9: PWA Service Worker Update Stales Users on Old App Versions
+### Pitfall 9: Dangling References After Feature Deletion Cause Silent Runtime Failures
 
 **What goes wrong:**
-When a new version is deployed, the existing service worker keeps running in all open tabs. New service workers wait until all tabs are closed before activating. A user who keeps the app open in a browser tab may run an old version for days or weeks, seeing stale UI or missing bug fixes. Worse, if the schema changed between versions and the old service worker cached old JS that writes to IndexedDB in the old format, then a new tab opens and upgrades the schema, the old tab's writes will fail silently or corrupt data.
+The v1.1 refactor removes multiple features: custom Numpad, milestoneEngine, MilestoneCard, BaselineBanner, OnboardingFlow, numpadUtils, and the `evaluateMilestones` call inside DoseModal. TypeScript will catch direct import references. But there are indirect dependencies that TypeScript does NOT catch:
+- The `useMilestones` hook is imported in `page.tsx` and will fail if the hook references a deleted IndexedDB table.
+- The `numpadUtils.test.ts` and `milestoneEngine.test.ts` test files will fail the test runner even if TypeScript compiles cleanly.
+- The Dexie `EntityTable<Milestone>` type is referenced in `db.ts` — removing the TypeScript interface but keeping the Dexie table declaration (or vice versa) causes a type mismatch that TypeScript catches at compile time, but only if the migration is done correctly.
+
+A hidden danger: `evaluateMilestones()` is called inside an async try/catch in `DoseModal.tsx`. If the function is deleted but the import is somehow stale-cached by Next.js hot reload during development, the failure is silent — the app appears to work but milestones are just silently not evaluated. After the import is removed, the failure surfaces as a build error, which is correct.
 
 **Why it happens:**
-Service worker lifecycle is non-obvious. Developers deploy a fix, test in a new incognito window, and see the new version — unaware that existing sessions are still running the old code.
+Feature deletion feels simpler than it is. Developers delete the component file, the TypeScript error fires in the one file that imports it, they fix that import, and declare done. The test files, the DB schema, and the store migration are treated as separate concerns and missed.
 
 **How to avoid:**
-- Implement `skipWaiting()` in the service worker's `install` event so new versions activate immediately.
-- Show an in-app "Update available — tap to reload" banner when a new service worker is waiting, using the `waiting` event from the `ServiceWorkerRegistration`.
-- Keep schema migrations backwards-compatible for at least one version to handle the overlap window.
+Delete features in this order:
+1. Remove all call sites (remove `evaluateMilestones()` call in `DoseModal.tsx`, remove `useMilestones()` in `page.tsx`, remove `MilestoneCard` render in `page.tsx`, remove `BaselineBanner` render).
+2. Run `pnpm build` — verify zero TypeScript errors.
+3. Delete the source files (`milestoneEngine.ts`, `MilestoneCard.tsx`, `BaselineBanner.tsx`, `numpadUtils.ts`, `Numpad.tsx`).
+4. Delete the test files (`milestoneEngine.test.ts`, `numpadUtils.test.ts`, `BaselineBanner.test.tsx`).
+5. Run `pnpm build && pnpm test` — both must pass clean.
+6. Add the Dexie version migration (`db.version(3)` with `milestones: null`).
+7. Update the Zustand store version migration.
 
 **Warning signs:**
-- No `skipWaiting()` call in service worker configuration.
-- No update notification UI.
-- Schema migrations that are not backwards-compatible.
+- Files deleted but test runner shows orphaned test failures.
+- `pnpm build` passes but `pnpm test` has failing suites.
+- Any `import { evaluateMilestones }` or `import { useMilestones }` remaining after feature deletion.
 
-**Phase to address:** PWA / offline phase.
+**Phase to address:** Each removal phase — milestones removal, numpad removal, onboarding removal.
 
 ---
 
-### Pitfall 10: No Data Export — Users Are Trapped With No Escape Hatch
+### Pitfall 10: Zustand Store Version Not Bumped When `onboardingPhase` Semantics Change
 
 **What goes wrong:**
-A local-only app with no export means users cannot back up their data, recover from a device upgrade, or move to a different tool. If the browser storage is cleared (user clears browsing data, device reset, ITP eviction), months of logs are permanently gone. Users who realize this tend to stop logging because the investment feels too risky.
+The current store is at `version: 2`. The v1.1 changes remove the `'baseline'` and `'taper_plan'` and `'goal_setup'` phases from the `OnboardingPhase` type, and the gate logic that uses them. If the store version is NOT bumped to 3, existing users arrive with `onboardingPhase: 'goal_setup'` in localStorage. The Zustand store hydrates with this value — TypeScript has removed it from the type, but localStorage is untyped at runtime. Any component that checks `onboardingPhase` against the new enum will silently skip its render branch because `'goal_setup' !== 'complete'` and `'goal_setup' !== 'baseline'`, etc.
 
 **Why it happens:**
-Export is treated as a "nice to have" that gets deferred. But for local-only apps, export IS the backup mechanism — there is no server-side safety net.
+Zustand persist `migrate` function is only called when the version number changes. Developers remove the type but forget to bump the version, so the migrate function never runs for existing users.
 
 **How to avoid:**
-- Implement JSON export (all dose logs, craving logs, settings) in an early phase, not a later one.
-- Show an "Export your data" option in a visible settings screen, not buried.
-- Consider a "Last exported: X days ago" nudge if the user hasn't exported in 30+ days.
-- Export format should be human-readable JSON, not a binary blob, so users can actually use their data.
+- Bump `version` from 2 to 3 in `usePreferences` persist options.
+- Add a migration branch: `if (version < 3) { s.onboardingPhase = 'complete'; }` — this forces all existing users into the "complete" state regardless of what phase they were in.
+- Remove the `OnboardingPhase` type variants that no longer exist, so TypeScript catches any new code that tries to use them.
+- Test by manually setting `taper-preferences` in localStorage to `{"onboardingPhase":"baseline","version":2}` and confirming the migration runs on next page load.
 
 **Warning signs:**
-- No export function exists after the first phase of data storage.
-- Export deprioritized to "Phase 3" or later.
+- Store version still at 2 after `onboardingPhase` type changes.
+- `migrate` function does not handle version < 3.
+- No manual test of migration with a seeded localStorage value.
 
-**Phase to address:** Core logging phase — export should be available as soon as meaningful data can accumulate.
-
----
-
-### Pitfall 11: iOS "Add to Home Screen" Friction Kills PWA Adoption
-
-**What goes wrong:**
-On iOS, there is no automatic PWA install prompt — users must manually navigate to Safari's Share menu and select "Add to Home Screen" (4+ taps). Most users never discover this. Without Home Screen installation, users access the app through Safari, which applies the 7-day data eviction (Pitfall 1) and means the app opens in the browser chrome rather than full-screen, reducing the "app-like" feel that builds the daily-logging habit.
-
-**Why it happens:**
-Android has a native install prompt (`beforeinstallprompt` event). Developers build and test on Android or Chrome and assume the install experience is equivalent on iOS. It is not.
-
-**How to avoid:**
-- Show a contextual "Install this app" banner specifically for iOS Safari users that provides step-by-step instructions with screenshots.
-- Display the banner at a high-value moment (e.g., after the first successful dose log), not immediately on first visit.
-- Detect iOS Safari via user agent and show iOS-specific instructions (not the generic Android install prompt).
-- Frame the install as a data protection benefit: "Install to Home Screen to keep your data safe even if you don't open the app for a while."
-
-**Warning signs:**
-- No iOS-specific install prompt in the codebase.
-- Install prompt shown immediately on first visit before the user has logged anything.
-- Generic "install this PWA" messaging that doesn't mention the data protection benefit.
-
-**Phase to address:** PWA / offline phase.
+**Phase to address:** Baseline gate / onboarding removal phase.
 
 ---
 
@@ -260,25 +264,25 @@ Android has a native install prompt (`beforeinstallprompt` event). Developers bu
 
 | Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
 |----------|-------------------|----------------|-----------------|
-| Use localStorage for dose data | Simpler API, no library needed | 5MB cap, synchronous blocking, no query support; migration to IndexedDB is painful | Never — IndexedDB from day 1 |
-| Skip schema versioning (Dexie) | Faster initial development | Any schema change breaks existing users or requires complex runtime coercion | Never — version from day 1 |
-| Skip `navigator.storage.persist()` | One less permission prompt | Safari evicts all data after 7 inactive days | Never for iOS users |
-| Render individual log entries in charts | Simpler data pipeline | Performance degradation at 3-6 months of real data | Acceptable in earliest prototype only |
-| Defer export feature to later phase | Faster MVP | Users can't back up data; distrust builds | Only acceptable if phase is explicitly planned and close |
-| Import Recharts eagerly (no lazy load) | Simpler imports | Increases initial JS bundle; slows first paint on mobile | Never — always dynamic import for charts |
+| `input type="number"` for dose entry | Triggers numeric keyboard automatically | Locale comma bugs, empty-value-on-invalid, iOS silent failures | Never — use `type="text" inputMode="decimal"` |
+| Custom swipe-to-dismiss on bottom drawer | No library dependency | Scroll/dismiss conflict on iOS, unreliable on Android | Never — use vaul or accept fixed drawer with close button only |
+| Unicode symbols as icons in tab bar | No SVG dependency | Inconsistent rendering across platforms, no accessible name, looks unprofessional | Never in shipped UI — use SVG icons |
+| Skip `aria-label` on icon-only nav items | Saves 3 lines per tab | Screen readers announce nothing useful; WCAG failure | Never |
+| Remove milestones table without Dexie version increment | Simpler diff | Existing users' DBs retain the table; future code may conflict | Never — always increment Dexie version |
+| Delete feature files before removing call sites | Faster dev loop | Build fails; if hot reload masks it, silent runtime failures | Never — always remove call sites first |
 
 ---
 
 ## Integration Gotchas
 
-This project has no external service integrations by design (local-only). The relevant "integration" gotchas are between internal layers:
-
 | Integration | Common Mistake | Correct Approach |
 |-------------|----------------|------------------|
-| Zustand + IndexedDB persistence | Using `zustand/middleware/persist` with `localStorage` storage — breaks on large data and SSR | Use a custom Dexie-backed storage adapter for Zustand, or manage IndexedDB reads/writes directly in hooks |
-| Next.js + Service Worker | Using `next-pwa` with default Webpack config when project uses Turbopack | Explicitly configure service worker tooling (Serwist requires webpack mode; verify compatibility with Next.js 16) |
-| Dexie.js + React hooks | Calling Dexie queries outside `useEffect` | Use `useLiveQuery` from `dexie-react-hooks` for reactive queries; all other queries in `useEffect` |
-| Chart library + SSR | Importing chart components in server components | Always `next/dynamic` with `ssr: false` for any charting library |
+| Device keyboard + bottom drawer | Assume `100vh` covers the visible area when keyboard is open | Listen to `visualViewport.resize` or use `dvh` units; confirm button must stay above keyboard |
+| `input type="number"` + iOS | Trust `.value` to always return a number | Use `type="text" inputMode="decimal"`; parse value yourself with locale normalization |
+| Dexie schema + table removal | Remove table from TypeScript types and skip version increment | Always `db.version(N+1).stores({ removedTable: null })` |
+| Zustand persist + phase enum change | Bump version without migration function, or migrate without bumping | Both required: increment `version` AND add migration branch in `migrate()` |
+| Bottom drawer + range slider | `touch-action: none` on drawer container prevents slider drag | Scope `touch-action` to grab handle only; slider must receive touch events |
+| History page + async entry load | Render entries below calendar without scroll management | `scrollIntoView()` on entries section after day select; show loading skeleton immediately |
 
 ---
 
@@ -286,10 +290,9 @@ This project has no external service integrations by design (local-only). The re
 
 | Trap | Symptoms | Prevention | When It Breaks |
 |------|----------|------------|----------------|
-| Charting raw log entries (SVG) | UI freezes when opening progress screen; janky scroll | Aggregate to daily totals before charting; lazy-load chart component | ~200+ log entries (roughly 1-2 months of active use) |
-| Loading full log history for Today screen | Slow initial render; unnecessary IndexedDB reads | Query only today's records by date index; never fetch all-time history for the dashboard | Imperceptible early; noticeable at 6+ months of data |
-| Synchronous storage reads in render | Layout blocking, hydration mismatch | All storage reads in `useEffect` or `useLiveQuery`; display loading skeleton | From day 1 — SSR makes this fail immediately |
-| Re-rendering chart on every keystroke in settings | Chart flickers when user adjusts capsule weight | Debounce settings changes; separate settings state from visualization state | Noticeable immediately in capsule config UI |
+| Loading all entries for history page when a day is selected | Slow render after calendar day tap if history is large | Query only the selected day's entries by date index, not all entries | Noticeable at 6+ months of data (~1,000+ entries) |
+| Range slider causing re-render of entire drawer on every drag event | Dose drawer jank during mood slider drag | Isolate slider state in its own component; use `React.memo` or `useCallback` on the onChange handler | Noticeable on mid-range Android devices immediately |
+| Heavy drawer animation (CSS transforms + opacity) running while keyboard is opening | Visible stutter as keyboard slides up and drawer animates simultaneously | Keep drawer animation simple (translate-y only, no filter/blur); disable animation if reduced-motion is preferred | Noticeable on iPhone SE / older hardware |
 
 ---
 
@@ -297,11 +300,8 @@ This project has no external service integrations by design (local-only). The re
 
 | Mistake | Risk | Prevention |
 |---------|------|------------|
-| Third-party scripts (analytics, fonts CDN, error tracking) | Health data and usage patterns visible to third parties via network requests | Zero third-party requests; self-host all assets; enforce with CSP header |
-| `console.log` of dose/craving data in production | Visible in browser DevTools in a support or device-sharing context | ESLint `no-console` rule; strip all logs in production build |
-| Storing raw log data in URL query params or route state | Data appears in browser history, shareable links, server access logs | All data lives only in IndexedDB; nothing health-related in URLs |
-| No CSP header | Allows injected scripts to exfiltrate IndexedDB data if XSS occurs | Set strict `Content-Security-Policy` with `default-src 'self'` |
-| Error boundary catching and logging sensitive state | Dose values or craving notes captured in error payload | Error boundaries should log component name and error type only, never application state |
+| Bottom drawer content left in DOM when closed via display:none | Health data (amount, mood) readable in DevTools HTML panel when drawer is "closed" | Unmount drawer content when closed (`showDrawer && <Drawer>`) — never use CSS-only hide for health data UI |
+| Navigator.clipboard access for "copy dose" feature | Clipboard contents persist across apps on iOS | Do not implement clipboard-based sharing for dose data |
 
 ---
 
@@ -309,31 +309,29 @@ This project has no external service integrations by design (local-only). The re
 
 | Pitfall | User Impact | Better Approach |
 |---------|-------------|-----------------|
-| Streak counters for "days under target" | When user has one bad day after 30 good days, streak resets; shame triggers further use | Replace with cumulative milestones: "You've logged 34 days" (can't be broken) |
-| Red color for over-target doses | Red = danger/failure; amplifies shame at worst moment | Neutral color for over-target; positive color for at/under; never punishing colors |
-| Asking "What's your goal?" in onboarding | Users set aspirational goals with no data basis; they fail immediately and abandon | Gate goal-setting behind 7 days of baseline data; auto-suggest target from actual average |
-| Push notification permission prompt on first launch | Users deny before seeing app value; can't be re-prompted | Never prompt for notifications on first launch; prompt after first successful log |
-| "How much do you take?" asking for exact dose upfront | Forces users to confront their use before trusting the app | Let first-log experience be low-stakes; any amount is fine; framing is "let's just see" |
-| Mandatory mood/context fields on dose log | Adds friction; users skip logging when in withdrawal or craving | Everything except the dose amount itself must be optional and one-tap |
-| Showing "time since last dose" as the primary metric | Frames the goal as abstinence/delay, creates failure feeling for regular users | Show it as one of several data points, not the hero metric; hero is today's total vs. target |
-| No undo on dose log | Accidental entries (wrong amount, duplicate) permanently corrupt data | Allow undo/delete on any log entry; this is also a trust signal |
+| Device keyboard obscures confirm button | User cannot confirm dose entry; quits and doesn't log | Sticky-bottom confirm button tracked to `visualViewport` height |
+| Mood slider with no thumb label | User does not know which position corresponds to which mood | Show mood label text above/below slider that updates live as thumb moves |
+| Drawer opens but keyboard does not auto-focus input | User taps "Log Dose", drawer opens, nothing happens — they don't know to tap the input field | Auto-focus the input on drawer open: `inputRef.current?.focus()` in `useEffect` when `isOpen` becomes true |
+| Keyboard opens on craving drawer too | Craving logging does not need a number — keyboard popup is disorienting | Craving drawer should not have a text input; intensity slider only |
+| Icons-only tab bar: users cannot identify the "History" tab | Users avoid the feature because they don't recognize which icon it is | Use widely-recognized icons: clock/history icon for History, chart/trend icon for Progress |
+| Removing baseline banner leaves new users with no guidance | First-time users open the app, see the Today screen with no data and no direction | Add a contextual empty state to Today screen: "Tap Log Dose to start tracking" |
+| Calendar days with no entries show no visual distinction from future dates | Users cannot easily scan for days that have data | Ensure days-with-entries have a clear dot/indicator; days with no data and future days look different |
 
 ---
 
 ## "Looks Done But Isn't" Checklist
 
-- [ ] **Dose logging:** Fast-path confirmed in under 10 seconds on a real mobile device — verify with actual timing test, not desktop simulation.
-- [ ] **Data persistence:** `navigator.storage.persist()` called and user prompted; verify `navigator.storage.persisted()` returns `true` after user interaction on iOS Safari.
-- [ ] **Safari eviction:** Test by setting system date forward 8 days and reopening in Safari — data should still be present if persistence was granted.
-- [ ] **PWA install:** App installs to Home Screen on both iOS and Android; app opens full-screen (no browser chrome) when launched from Home Screen.
-- [ ] **Service worker update:** Deploy a dummy change; verify old sessions see an "update available" banner rather than silently running stale code.
-- [ ] **Schema migration:** Seed a v1 database, upgrade the app to v2 schema — all existing records should be readable without errors.
-- [ ] **Chart performance:** Seed 6 months of 4x-daily data (~720 entries) and open the progress screen — no visible lag or freeze.
-- [ ] **Shame audit:** Review every screen for red colors on over-target values, streak counters, "failure" language — zero instances allowed.
-- [ ] **No external requests:** Open network tab, use app for 5 minutes — zero outbound requests to any domain other than the app's own origin.
-- [ ] **Export:** Export JSON, clear IndexedDB manually via DevTools, import JSON — full data recovery confirmed.
-- [ ] **Baseline gate:** Attempt to access taper plan before 7 days of data — gate should block access and explain why.
-- [ ] **Hydration:** Run `next build && next start` and open the app — zero hydration warnings in console.
+- [ ] **Device keyboard + confirm button:** Open dose logging drawer on a physical iPhone, type a number — verify the "Log dose" button is visible and tappable without scrolling while the keyboard is open.
+- [ ] **Input locale:** Set iOS device language to German or French; enter "1,5" in the dose input — verify the app correctly parses 1.5g, not 0 or empty.
+- [ ] **Milestones removal:** Open app in a browser with a v2 IndexedDB (existing user); confirm the milestones table is dropped, no TypeScript errors, no runtime errors.
+- [ ] **Baseline gate removal:** Set localStorage `onboardingPhase: 'goal_setup'` (simulating stuck user); reload app — confirm Zustand migration runs, user lands on Today screen, no infinite redirect.
+- [ ] **Onboarding phase migration:** Check that existing users with `onboardingPhase: 'baseline'` are migrated to `'complete'` and see the normal Today screen.
+- [ ] **Icons-only nav:** Enable VoiceOver on iOS; navigate to the tab bar — verify each tab announces "Today", "History", "Progress", "Settings" (not "link" or "button" or Unicode character name).
+- [ ] **Mood slider accessibility:** Enable VoiceOver; navigate to mood slider and drag — verify it announces a meaningful label (e.g., "Mood: Good") not "50" or "slider".
+- [ ] **Bottom drawer dismiss:** Open dose logging drawer; try to swipe down inside the scrollable area — verify this does NOT dismiss; verify swipe on grab handle DOES dismiss; verify close X button also dismisses.
+- [ ] **History entries below calendar:** On a physical iPhone, select a calendar day — verify entries load below the calendar AND the page auto-scrolls to show them.
+- [ ] **Build clean after deletions:** After removing milestones, numpad, and onboarding files — `pnpm build` and `pnpm test` both pass with zero errors.
+- [ ] **Drawer unmount:** Open dose drawer, close it; inspect DOM in DevTools — verify no dose amount or mood data remains in the DOM.
 
 ---
 
@@ -341,12 +339,12 @@ This project has no external service integrations by design (local-only). The re
 
 | Pitfall | Recovery Cost | Recovery Steps |
 |---------|---------------|----------------|
-| localStorage used for dose data | HIGH | Migrate all data to IndexedDB; write one-time migration script that reads localStorage and writes to Dexie; run on next app open; clear localStorage after confirmed migration |
-| No schema versioning | HIGH | Audit all existing data shapes; write Dexie version upgrade for each historical schema; test with real-world data samples before deploying |
-| Safari eviction already happened (user lost data) | VERY HIGH — data is unrecoverable | Add persistence call and Home Screen prompt; add export reminder; user must re-establish baseline |
-| Shame framing shipped | MEDIUM | UI/copy changes only — no data migration needed; requires design review of all progress screens |
-| SVG chart performance at scale | MEDIUM | Switch to daily aggregation before chart; optionally swap library to canvas-based; aggregation layer is the bigger fix |
-| Third-party scripts discovered | LOW | Remove import; verify with network audit; add CSP header |
+| Keyboard buries confirm button (shipped) | MEDIUM | Add `visualViewport` listener; CSS change only — no data migration needed; hotfix deploy |
+| `input type="number"` locale bug reported by user | LOW | Switch to `type="text" inputMode="decimal"`; add comma normalization; CSS/HTML change only |
+| Milestones table not properly dropped (Dexie version not bumped) | MEDIUM | Increment Dexie to version 4; add `milestones: null` again; ship as hotfix |
+| Baseline gate removed but no Zustand migration (users stuck) | HIGH | Add version 3 migration that forces `onboardingPhase: 'complete'`; ship immediately; users currently stuck cannot access app |
+| Icons-only nav fails accessibility audit | LOW | Add `aria-label` to each Link; CSS and HTML only; zero data impact |
+| Dangling `evaluateMilestones` call crashes dose logging | CRITICAL | Hotfix: remove the import and call; no data migration needed; but user may have lost a dose log if the error was silent |
 
 ---
 
@@ -354,39 +352,42 @@ This project has no external service integrations by design (local-only). The re
 
 | Pitfall | Prevention Phase | Verification |
 |---------|------------------|--------------|
-| Safari 7-day eviction | Data storage foundation | `navigator.storage.persisted()` returns `true` on iOS after user gesture; Home Screen install prompt present |
-| SSR/hydration mismatch | Data storage foundation | `next build` produces zero hydration warnings; storage reads inside `useEffect` only |
-| localStorage for health data | Data storage foundation | `grep -r "localStorage.setItem" src/` returns zero health data writes |
-| No schema migration | Data storage foundation | Dexie `version(1)` established; migration upgrade function pattern documented |
-| Goal-setting before baseline | Onboarding | Taper/goal UI is unreachable until 7 logged days; verified with fresh-install test |
-| Shame framing | Today screen / progress UI | Design system color constraint documented; shame audit checklist passed |
-| SVG chart performance | Progress/visualization | 6-month data seed test passes; daily aggregation in data layer |
-| No data export | Core logging phase | JSON export produces valid, human-readable output; import restores full state |
-| Service worker stale sessions | PWA / offline phase | Update banner appears when new SW is waiting; `skipWaiting()` confirmed |
-| iOS install friction | PWA / offline phase | iOS-specific install prompt shown after first log; includes data protection framing |
-| Sensitive data leaks | Foundation (all phases) | Network audit: zero external requests; ESLint `no-console` passing; CSP header present |
+| Keyboard buries confirm button | Dose logging drawer phase | Test on physical iPhone with device keyboard open |
+| `input type="number"` locale bugs | Dose logging drawer phase | Test with non-English iOS locale; verify `1,5` parses correctly |
+| Milestones table not dropped | Milestones removal phase | Seed v2 DB; verify version 3 migration drops milestones table |
+| `onboardingPhase` not migrated | Baseline gate removal phase | Seed localStorage with `onboardingPhase: 'goal_setup'`; verify migration to `'complete'` |
+| Zustand store version not bumped | Baseline gate removal phase | Verify `version: 3` in store; verify migrate() handles version < 3 |
+| Drawer scroll vs. dismiss conflict | Bottom drawer phase | Test swipe-to-dismiss on scrollable content on physical iOS device |
+| Mood slider inaccessible | Logging drawer phase | VoiceOver test: slider announces meaningful label |
+| Icons-only nav inaccessible | Visual cleanup phase | VoiceOver test: each tab announces correct destination |
+| History entries off-screen | History rework phase | Test on physical iPhone: entries auto-scroll into view after day select |
+| Dangling references after deletion | Each removal phase | `pnpm build && pnpm test` both pass after every deletion |
 
 ---
 
 ## Sources
 
-- [MDN: Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
-- [WebKit: Updates to Storage Policy (Safari ITP)](https://webkit.org/blog/14403/updates-to-storage-policy/)
-- [Hacker News: Private client-side-only PWAs are hard, but now Apple made them impossible](https://news.ycombinator.com/item?id=22686602)
-- [Apple Developer Forums: Safari iOS PWA Data Persistence Beyond 7 Days](https://developer.apple.com/forums/thread/710157)
-- [GitHub gist: The pain and anguish of using IndexedDB](https://gist.github.com/pesterhazy/4de96193af89a6dd5ce682ce2adff49a)
-- [Next.js: Hydration error documentation](https://nextjs.org/docs/messages/react-hydration-error)
-- [LogRocket: Resolving hydration mismatch errors in Next.js](https://blog.logrocket.com/resolving-hydration-mismatch-errors-next-js/)
-- [LogRocket: Best React chart libraries 2025](https://blog.logrocket.com/best-react-chart-libraries-2025/)
-- [Dexie.js: Versioning documentation](https://dexie.org/docs/Dexie/Dexie.version())
-- [PMC: On the privacy of mental health apps](https://pmc.ncbi.nlm.nih.gov/articles/PMC9643945/)
-- [National Harm Reduction Coalition: Principles of Harm Reduction](https://harmreduction.org/about-us/principles-of-harm-reduction/)
-- [JMIR: When and Why Adults Abandon Lifestyle Mobile Apps (2024)](https://www.jmir.org/2024/1/e56897)
-- [Ink and Switch: Local-first software](https://www.inkandswitch.com/essay/local-first/)
-- [MagicBell: PWA iOS limitations and Safari support](https://www.magicbell.com/blog/pwa-ios-limitations-safari-support-complete-guide)
-- [PubMed: Craving-Manager app and relapse predictors (ACT framework)](https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2023.1143167/full)
-- [RxDB: Slow IndexedDB analysis](https://rxdb.info/slow-indexeddb.html)
+- [DEV Community: Fix mobile keyboard overlap with VisualViewport](https://dev.to/franciscomoretti/fix-mobile-keyboard-overlap-with-visualviewport-3a4a)
+- [saricden.com: How to make fixed elements respect the virtual keyboard on iOS](https://saricden.com/how-to-make-fixed-elements-respect-the-virtual-keyboard-on-ios)
+- [GitHub: react-ios-keyboard-viewport](https://github.com/RyoSogawa/react-ios-keyboard-viewport)
+- [Soledad Penadés: Safari on iOS and input[type=number]](https://soledadpenades.com/posts/2024/safari-ios-input-type-number/)
+- [CSS-Tricks: Everything You Ever Wanted to Know About inputmode](https://css-tricks.com/everything-you-ever-wanted-to-know-about-inputmode/)
+- [ctrl.blog: Browser support for input[type="number"] with different decimal marks](https://www.ctrl.blog/entry/html5-input-number-localization.html)
+- [Dexie.js: Migrating existing DB to Dexie](https://dexie.org/docs/Tutorial/Migrating-existing-DB-to-Dexie)
+- [GitHub Dexie: how to handle version downgrade](https://github.com/dexie/Dexie.js/issues/1599)
+- [Dexie.js: Drop all tables on upgrade](https://github.com/dfahlander/Dexie.js/issues/349)
+- [NNGroup: Bottom Sheets UX Guidelines](https://www.nngroup.com/articles/bottom-sheet/)
+- [LogRocket: How to design bottom sheets for optimized user experience](https://blog.logrocket.com/ux-design/bottom-sheets-optimized-ux/)
+- [GitHub MUI: SwipeableDrawer scroll conflict issue](https://github.com/mui/material-ui/issues/16942)
+- [MDN: ARIA slider role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/slider_role)
+- [W3C APG: Range-related properties](https://www.w3.org/WAI/ARIA/apg/practices/range-related-properties/)
+- [Sara Soueidan: Accessible Icon Buttons](https://www.sarasoueidan.com/blog/accessible-icon-buttons/)
+- [tempertemper: What I wish was in WCAG — prohibit icon-only buttons](https://www.tempertemper.net/blog/what-i-wish-was-in-wcag-prohibit-icon-only-buttons)
+- [WCAG 2.2: Target Size (Minimum) 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+- [Zustand: Persist middleware documentation](https://zustand.docs.pmnd.rs/reference/middlewares/persist)
+- [GitHub: tailwindlabs/headlessui iOS scroll locking PWA gap](https://github.com/tailwindlabs/headlessui/issues/1900)
+- [n8d.at: Why input[type=number] hurts your UX](https://n8d.at/inputtypenumber-and-why-it-isnt-good-for-your-user-experience/)
 
 ---
-*Pitfalls research for: local-first kratom reduction tracker (Next.js 16 + React 19 + Tailwind 4)*
-*Researched: 2026-03-09*
+*Pitfalls research for: kratom taper tracker v1.1 refactor (Next.js 16 + React 19 + Tailwind 4 + Dexie)*
+*Researched: 2026-03-10*
