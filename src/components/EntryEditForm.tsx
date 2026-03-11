@@ -12,7 +12,7 @@ interface EntryEditFormProps {
 
 const MOOD_OPTIONS: Array<{ value: Dose['mood']; label: string; activeClass: string }> = [
   { value: 'rough', label: 'Rough', activeClass: 'bg-rose-500 text-white border-rose-500' },
-  { value: 'okay', label: 'Okay', activeClass: 'bg-amber-500 text-white border-amber-500' },
+  { value: 'okay', label: 'Okay', activeClass: 'bg-stone-500 text-white border-stone-500' },
   { value: 'good', label: 'Good', activeClass: 'bg-teal-600 text-white border-teal-600' },
 ];
 
@@ -88,7 +88,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
   }
 
   return (
-    <div className="mt-2 p-4 bg-stone-50/50 border border-stone-200 rounded-xl space-y-4">
+    <div className="mt-2 p-4 bg-stone-50/50 border border-stone-200 rounded-lg space-y-4">
       {isDose && dose ? (
         <>
           {/* Amount field */}
@@ -159,7 +159,7 @@ export function EntryEditForm({ entry, type, onClose }: EntryEditFormProps) {
                 className={[
                   'flex-1 py-1.5 rounded-lg text-sm border transition-colors',
                   intensity === level
-                    ? 'bg-amber-500 text-white border-amber-500'
+                    ? 'bg-stone-500 text-white border-stone-500'
                     : 'bg-white text-gray-600 border-gray-300',
                 ].join(' ')}
                 aria-label={`intensity-${level}`}

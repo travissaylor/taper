@@ -25,7 +25,7 @@ export function CravingToast({ cravingId, onDismiss }: CravingToastProps) {
   }
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 z-50 bg-white rounded-lg shadow-lg border border-stone-200 p-4 max-w-md mx-auto animate-slide-up"
+    <div className="fixed bottom-20 left-4 right-4 z-50 bg-white rounded-lg border border-stone-200 p-4 max-w-md mx-auto animate-slide-up"
       style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">

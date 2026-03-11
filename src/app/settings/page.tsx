@@ -51,7 +51,7 @@ export default function SettingsPage() {
           <div className="flex gap-3">
             <button
               onClick={() => setUnit('grams')}
-              className={`flex-1 rounded-xl border-2 py-3 text-sm font-medium transition-colors ${
+              className={`flex-1 rounded-lg border-2 py-3 text-sm font-medium transition-colors ${
                 unit === 'grams'
                   ? 'border-teal-600 bg-teal-600 text-white'
                   : 'border-stone-200 bg-white text-stone-700 hover:border-teal-400'
@@ -61,7 +61,7 @@ export default function SettingsPage() {
             </button>
             <button
               onClick={() => setUnit('capsules')}
-              className={`flex-1 rounded-xl border-2 py-3 text-sm font-medium transition-colors ${
+              className={`flex-1 rounded-lg border-2 py-3 text-sm font-medium transition-colors ${
                 unit === 'capsules'
                   ? 'border-teal-600 bg-teal-600 text-white'
                   : 'border-stone-200 bg-white text-stone-700 hover:border-teal-400'
@@ -91,7 +91,7 @@ export default function SettingsPage() {
                     setCapsuleWeight(val);
                   }
                 }}
-                className="w-28 rounded-xl border-2 border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 focus:border-teal-600 focus:outline-none"
+                className="w-28 rounded-lg border-2 border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 focus:border-teal-600 focus:outline-none"
               />
               <span className="text-sm text-teal-600">g / capsule</span>
             </div>
@@ -114,7 +114,7 @@ export default function SettingsPage() {
             <button
               onClick={handleSeed}
               disabled={seedStatus === 'loading' || seedStatus === 'done'}
-              className="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-60"
+              className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-60"
             >
               {seedStatus === 'loading'
                 ? 'Seeding...'
@@ -125,7 +125,7 @@ export default function SettingsPage() {
             <button
               onClick={handleClear}
               disabled={clearStatus === 'loading' || clearStatus === 'done'}
-              className="w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-60"
+              className="w-full rounded-lg bg-red-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-60"
             >
               {clearStatus === 'loading'
                 ? 'Clearing...'

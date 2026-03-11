@@ -34,7 +34,7 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="bg-white border border-stone-200 rounded-lg px-3 py-2 shadow-sm text-sm">
+    <div className="bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm">
       <p className="text-stone-500">{label}</p>
       <p className="text-stone-900 font-medium">{payload[0].value.toFixed(1)}g</p>
       <p className="text-stone-400 text-xs">Total</p>

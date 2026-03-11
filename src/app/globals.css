@@ -22,25 +22,12 @@
   --taper-neutral-800: #292524;
   --taper-neutral-900: #1c1917;
 
-  /* Semantic: cravings (warm amber) */
-  --taper-amber-50: #fffbeb;
-  --taper-amber-100: #fef3c7;
-  --taper-amber-200: #fde68a;
-  --taper-amber-500: #f59e0b;
-  --taper-amber-600: #d97706;
-  --taper-amber-700: #b45309;
-
   /* Semantic: mood rough (muted rose) */
   --taper-rose-50: #fff1f2;
   --taper-rose-100: #ffe4e6;
   --taper-rose-500: #f43f5e;
   --taper-rose-600: #e11d48;
 
-  /* Semantic: mood okay (warm sand) */
-  --taper-sand-50: #fefce8;
-  --taper-sand-100: #fef9c3;
-  --taper-sand-500: #eab308;
-  --taper-sand-600: #ca8a04;
 }
 
 @theme inline {
@@ -99,36 +86,6 @@ body {
   to {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-/* Animated checkmark draw */
-@keyframes check-draw {
-  from {
-    stroke-dashoffset: 24;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* Gentle glow pulse for success */
-@keyframes glow-pulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0);
-  }
-  50% {
-    box-shadow: 0 0 0 8px rgba(13, 148, 136, 0.1);
-  }
-}
-
-/* Progress bar fill with shine */
-@keyframes progress-shine {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(200%);
   }
 }
 

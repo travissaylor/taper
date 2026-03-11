@@ -8,7 +8,7 @@ interface InsightCardProps {
 
 export function InsightCard({ insight }: InsightCardProps) {
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 p-4">
+    <div className="bg-white rounded-lg border border-stone-200 p-4">
       <p className="font-medium text-stone-900 mb-1">{insight.headline}</p>
       <p className="text-stone-600 text-sm mb-2">{insight.detail}</p>
       {insight.dataPoints && (

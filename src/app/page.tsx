@@ -59,7 +59,7 @@ export default function TodayScreen() {
             <p className="text-stone-500 text-base">Log your first dose to get started</p>
             <button
               onClick={() => setShowDoseModal(true)}
-              className="px-8 py-4 rounded-xl bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
+              className="px-8 py-4 rounded-lg bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
             >
               Log Dose
             </button>
@@ -78,14 +78,14 @@ export default function TodayScreen() {
           <div className="flex gap-3 animate-fade-up stagger-2">
             <button
               onClick={() => setShowDoseModal(true)}
-              className="flex-1 py-4 rounded-xl bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
+              className="flex-1 py-4 rounded-lg bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
             >
               Log Dose
             </button>
             <button
               onClick={handleLogCraving}
               disabled={isSavingCraving}
-              className="flex-1 py-4 rounded-xl bg-white text-stone-700 font-semibold text-base border-2 border-stone-300 active:bg-stone-50 active:scale-[0.97] transition-all duration-100 disabled:opacity-40"
+              className="flex-1 py-4 rounded-lg bg-white text-stone-700 font-semibold text-base border-2 border-stone-300 active:bg-stone-50 active:scale-[0.97] transition-all duration-100 disabled:opacity-40"
             >
               Log Craving
             </button>
@@ -98,7 +98,7 @@ export default function TodayScreen() {
         ) : stats === undefined ? (
           <div className="flex flex-col gap-2">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-12 bg-white rounded-xl animate-pulse border border-gray-100" />
+              <div key={i} className="h-12 bg-white rounded-lg animate-pulse border border-gray-100" />
             ))}
           </div>
         ) : null}

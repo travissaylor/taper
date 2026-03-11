@@ -146,7 +146,7 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
         <button
           onClick={handleConfirm}
           disabled={isConfirmDisabled}
-          className="bg-teal-600 text-white rounded-xl py-4 text-lg font-medium w-full disabled:opacity-40 disabled:cursor-not-allowed active:bg-teal-700 transition-all duration-100 active:scale-[0.98]"
+          className="bg-teal-600 text-white rounded-lg py-4 text-lg font-medium w-full disabled:opacity-40 disabled:cursor-not-allowed active:bg-teal-700 transition-all duration-100 active:scale-[0.98]"
         >
           Log dose
         </button>
@@ -168,7 +168,7 @@ export function DoseModal({ onClose, onLogCraving }: DoseModalProps) {
       {/* Toast overlay */}
       {toastMessage && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="bg-teal-600 text-white text-xl font-semibold px-8 py-5 rounded-2xl shadow-lg animate-scale-in">
+          <div className="bg-teal-600 text-white text-xl font-semibold px-8 py-5 rounded-lg animate-scale-in">
             {toastMessage}
           </div>
         </div>

@@ -22,7 +22,7 @@ function formatTimeOfDay(isoTimestamp: string): string {
 
 const MOOD_CONFIG: Record<string, { label: string; bg: string; text: string }> = {
   rough: { label: 'Rough', bg: 'bg-rose-50', text: 'text-rose-600' },
-  okay: { label: 'Okay', bg: 'bg-amber-50', text: 'text-amber-600' },
+  okay: { label: 'Okay', bg: 'bg-stone-100', text: 'text-stone-600' },
   good: { label: 'Good', bg: 'bg-teal-100', text: 'text-teal-700' },
 };
 
@@ -69,11 +69,11 @@ export function Timeline({ doses, cravings }: TimelineProps) {
           const craving = item.entry as Craving;
           return (
             <div key={`craving-${craving.id ?? idx}`} className={`flex items-center gap-3 py-3 animate-fade-up ${staggerClass}`}>
-              <span className="text-amber-400 text-lg leading-none">○</span>
+              <span className="text-stone-400 text-lg leading-none">○</span>
               <div className="flex-1">
-                <span className="text-amber-700">Craving resisted</span>
+                <span className="text-stone-600">Craving resisted</span>
                 {craving.intensity != null && (
-                  <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">
+                  <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">
                     {craving.intensity}/5
                   </span>
                 )}
