@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Refactor & Simplify
 status: planning
-stopped_at: Phase 6 context gathered
-last_updated: "2026-03-11T01:32:33.666Z"
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-03-11T01:47:03.061Z"
 last_activity: 2026-03-10 — v1.1 roadmap created (Phases 5-8)
 progress:
   total_phases: 8
   completed_phases: 5
-  total_plans: 16
-  completed_plans: 16
+  total_plans: 19
+  completed_plans: 17
   percent: 0
 ---
 
@@ -52,6 +52,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 05-cleanup-and-primitives P01 | 358 | 2 tasks | 14 files |
 | Phase 05-cleanup-and-primitives P03 | 5 | 1 tasks | 3 files |
 | Phase 05-cleanup-and-primitives P02 | 10 | 2 tasks | 15 files |
+| Phase 06-logging-drawers P01 | 2 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,8 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 05-cleanup-and-primitives]: GradientSlider: native input[type=range] with inline gradient style; colors[] prop drives linear-gradient; cross-browser CSS in globals.css
 - [Phase 05-cleanup-and-primitives]: Craving entries use stone-400/stone-600 (icon + text) instead of amber — distinguished by open circle icon, not color
 - [Phase 05-cleanup-and-primitives]: pnpm used for package management — npm install fails on this project due to pnpm symlinks
+- [Phase 06-logging-drawers]: Dose.mood changed from string union to number for float slider values in v1.1 drawers
+- [Phase 06-logging-drawers]: No .upgrade() needed for Dexie v4 — old string mood values coexist; reads check typeof mood === 'number'
 
 ### Pending Todos
 
@@ -81,6 +84,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T01:32:33.664Z
-Stopped at: Phase 6 context gathered
-Resume file: .planning/phases/06-logging-drawers/06-CONTEXT.md
+Last session: 2026-03-11T01:47:03.058Z
+Stopped at: Completed 06-01-PLAN.md
+Resume file: None
