@@ -7,6 +7,7 @@ interface CalendarGridProps {
   month: number;
   daysWithEntries: Set<string>;
   onSelectDay: (dateStr: string) => void;
+  selectedDay?: string;
 }
 
 const DAY_HEADERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -25,6 +26,7 @@ export function CalendarGrid({
   month,
   daysWithEntries,
   onSelectDay,
+  selectedDay,
 }: CalendarGridProps) {
   const today = new Date();
   const todayStr = formatDateSegment(today);
@@ -76,6 +78,7 @@ export function CalendarGrid({
             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             const hasEntries = daysWithEntries.has(dateStr);
             const isToday = dateStr === todayStr;
+            const isSelected = selectedDay === dateStr;
 
             return (
               <button
@@ -84,14 +87,15 @@ export function CalendarGrid({
                 className={[
                   'aspect-square min-h-[44px] flex flex-col items-center justify-center',
                   'rounded-full text-sm transition-colors',
-                  'active:bg-gray-100 active:scale-90 transition-transform duration-100',
-                  isToday ? 'ring-2 ring-teal-600' : '',
+                  'active:scale-90 transition-transform duration-100',
+                  isSelected ? 'bg-teal-600 text-white' : '',
+                  isToday && !isSelected ? 'ring-2 ring-teal-600' : '',
                 ].join(' ')}
                 aria-label={`${MONTH_NAMES[month]} ${day}, ${year}${hasEntries ? ', has entries' : ''}`}
               >
-                <span className={`${isToday ? 'font-bold text-stone-900' : 'font-medium text-stone-800'}`}>{day}</span>
+                <span className={isSelected ? 'font-bold text-white' : isToday ? 'font-bold text-stone-900' : 'font-medium text-stone-800'}>{day}</span>
                 {hasEntries ? (
-                  <span className="w-1.5 h-1.5 rounded-full bg-teal-500 mt-0.5" />
+                  <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected ? 'bg-white opacity-70' : 'bg-teal-500'}`} />
                 ) : (
                   <span className="w-1.5 h-1.5 mt-0.5" />
                 )}
