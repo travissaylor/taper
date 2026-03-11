@@ -18,8 +18,8 @@ Requirements for v1.1 Refactor & Simplify. Each maps to roadmap phases.
 
 ### Capsule Configuration
 
-- [ ] **CAPS-01**: When user selects capsules in TaperSetupScreen, a grams-per-capsule input appears inline so the taper plan stores correct gram values from day one
-- [ ] **CAPS-02**: Settings capsule weight input uses type="text" inputMode="decimal" per project convention (fix type="number" violation)
+- [x] **CAPS-01**: When user selects capsules in TaperSetupScreen, a grams-per-capsule input appears inline so the taper plan stores correct gram values from day one
+- [x] **CAPS-02**: Settings capsule weight input uses type="text" inputMode="decimal" per project convention (fix type="number" violation)
 
 ### Dose Logging
 
