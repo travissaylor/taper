@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
 import { startOfDay } from '@/lib/dateUtils';
-import type { Dose, Craving } from '@/lib/db';
+import type { Dose } from '@/lib/db';
 
 export interface TodayStats {
   totalGrams: number;
@@ -10,7 +10,6 @@ export interface TodayStats {
   doseCount: number;
   lastDoseTimestamp: string | null;
   doses: Dose[];
-  cravings: Craving[];
   isLoading: boolean;
 }
 
@@ -23,12 +22,7 @@ export function useTodayStats(): TodayStats | undefined {
     [startISO]
   );
 
-  const cravings = useLiveQuery(
-    () => db.cravings.where('timestamp').aboveOrEqual(startISO).toArray(),
-    [startISO]
-  );
-
-  if (doses === undefined || cravings === undefined) {
+  if (doses === undefined) {
     return undefined;
   }
 
@@ -51,7 +45,6 @@ export function useTodayStats(): TodayStats | undefined {
     doseCount,
     lastDoseTimestamp,
     doses,
-    cravings,
     isLoading: false,
   };
 }

@@ -9,7 +9,6 @@ import { startOfDay } from '@/lib/dateUtils';
 async function getTodayStats() {
   const startISO = startOfDay();
   const doses = await db.doses.where('timestamp').aboveOrEqual(startISO).toArray();
-  const cravings = await db.cravings.where('timestamp').aboveOrEqual(startISO).toArray();
 
   const totalGrams = doses.reduce((sum, d) => sum + d.gramsEquivalent, 0);
   const totalAmount = doses.reduce((sum, d) => sum + d.amount, 0);
@@ -23,12 +22,11 @@ async function getTodayStats() {
     );
   }
 
-  return { totalGrams, totalAmount, doseCount, lastDoseTimestamp, doses, cravings };
+  return { totalGrams, totalAmount, doseCount, lastDoseTimestamp, doses };
 }
 
 beforeEach(async () => {
   await db.doses.clear();
-  await db.cravings.clear();
 });
 
 describe('useTodayStats query logic', () => {
