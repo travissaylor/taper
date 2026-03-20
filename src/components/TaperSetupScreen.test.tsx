@@ -97,4 +97,65 @@ describe('TaperSetupScreen', () => {
       );
     });
   });
+
+  describe('edit mode (pre-populated from store)', () => {
+    it('shows "Save Changes" button instead of "Start My Plan" when editing', () => {
+      usePreferences.setState({
+        unit: 'grams',
+        taperStartGrams: 8,
+        weeklyReductionGrams: 0.5,
+      });
+      render(<TaperSetupScreen editing />);
+      expect(screen.getByRole('button', { name: /save changes/i })).toBeDefined();
+      expect(screen.queryByRole('button', { name: /start my plan/i })).toBeNull();
+    });
+
+    it('pre-populates dose and reduction from store values in grams', () => {
+      usePreferences.setState({
+        unit: 'grams',
+        taperStartGrams: 8,
+        weeklyReductionGrams: 0.5,
+      });
+      render(<TaperSetupScreen editing />);
+      const doseInput = screen.getByLabelText(/current daily dose/i) as HTMLInputElement;
+      const reductionInput = screen.getByLabelText(/weekly reduction/i) as HTMLInputElement;
+      expect(doseInput.value).toBe('8');
+      expect(reductionInput.value).toBe('0.5');
+    });
+
+    it('does not show "Skip for now" when in edit mode', () => {
+      usePreferences.setState({
+        unit: 'grams',
+        taperStartGrams: 8,
+        weeklyReductionGrams: 0.5,
+      });
+      render(<TaperSetupScreen editing />);
+      expect(screen.queryByText(/skip for now/i)).toBeNull();
+    });
+
+    it('shows "Edit Your Plan" heading when editing', () => {
+      usePreferences.setState({
+        unit: 'grams',
+        taperStartGrams: 8,
+        weeklyReductionGrams: 0.5,
+      });
+      render(<TaperSetupScreen editing />);
+      expect(screen.getByText('Edit Your Plan')).toBeDefined();
+    });
+
+    it('calls onClose after saving in edit mode', () => {
+      const onClose = vi.fn();
+      const setTaperPlan = vi.fn();
+      usePreferences.setState({
+        unit: 'grams',
+        taperStartGrams: 8,
+        weeklyReductionGrams: 0.5,
+        setTaperPlan,
+      });
+      render(<TaperSetupScreen editing onClose={onClose} />);
+      fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
+      expect(setTaperPlan).toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalled();
+    });
+  });
 });
