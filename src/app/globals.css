@@ -31,6 +31,9 @@
   --color-outline-variant: #b2b2ab;
 
   --color-error: #a83836;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #410002;
+  --color-on-secondary-container: #275b5b;
 
   /* Font label alias — Inter, same as body */
   --font-label: var(--font-body);
@@ -67,6 +70,9 @@
   --color-outline-variant: var(--color-outline-variant);
 
   --color-error: var(--color-error);
+  --color-error-container: var(--color-error-container);
+  --color-on-error-container: var(--color-on-error-container);
+  --color-on-secondary-container: var(--color-on-secondary-container);
 
   /* Font families */
   --font-headline: var(--font-headline);
