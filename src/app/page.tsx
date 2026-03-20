@@ -1,191 +1,286 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import { Sun, Clock, Moon, Info, Pill } from 'lucide-react';
+import { db } from '@/lib/db';
 import { usePreferences } from '@/lib/store';
 import { useHasMounted } from '@/hooks/useHasMounted';
 import { useTodayStats } from '@/hooks/useTodayStats';
-import { SummaryCard } from '@/components/SummaryCard';
-import { EntryCard } from '@/components/EntryCard';
-import { DoseDrawer } from '@/components/DoseDrawer';
-import { CravingDrawer } from '@/components/CravingDrawer';
 import { TaperSetupScreen } from '@/components/TaperSetupScreen';
-import { computeDailyTarget, computeDaysRemaining } from '@/lib/taperCalc';
+import { UnitToggle } from '@/components/UnitToggle';
+import { sanitizeDecimalInput } from '@/lib/inputUtils';
+import { computeDailyTarget } from '@/lib/taperCalc';
 import type { TaperPlan } from '@/lib/taperCalc';
-import type { Dose, Craving } from '@/lib/db';
+import type { Dose } from '@/lib/db';
 
-export default function TodayScreen() {
-  const [doseDrawerOpen, setDoseDrawerOpen] = useState(false);
-  const [cravingDrawerOpen, setCravingDrawerOpen] = useState(false);
-  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+function formatTime(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
+}
+
+function getTimeOfDay(iso: string): { label: string; Icon: typeof Sun } {
+  const hour = new Date(iso).getHours();
+  if (hour < 12) return { label: 'Morning Dose', Icon: Sun };
+  if (hour < 17) return { label: 'Afternoon Dose', Icon: Clock };
+  return { label: 'Evening Dose', Icon: Moon };
+}
+
+function getTodayDate(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export default function LogScreen() {
+  const [input, setInput] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [showSetup, setShowSetup] = useState(false);
 
   const stats = useTodayStats();
   const unit = usePreferences((s) => s.unit);
   const capsuleWeight = usePreferences((s) => s.capsuleWeight);
-  const setUnit = usePreferences((s) => s.setUnit);
   const taperStartDate = usePreferences((s) => s.taperStartDate);
   const taperStartGrams = usePreferences((s) => s.taperStartGrams);
   const weeklyReductionGrams = usePreferences((s) => s.weeklyReductionGrams);
-  const taperSetupDismissed = usePreferences((s) => s.taperSetupDismissed);
   const hasMounted = useHasMounted();
 
-  // Avoid hydration mismatch for unit display from persisted Zustand state
   const displayUnit = hasMounted ? unit : 'grams';
+  const unitLabel = displayUnit === 'grams' ? 'g' : 'caps';
 
-  // Setup gate: only show after mount to avoid hydration mismatch
-  const showSetupScreen = hasMounted && taperStartGrams === null && !taperSetupDismissed;
+  const todayDate = getTodayDate();
 
-  // Compute today's date as YYYY-MM-DD
-  const todayDate = (() => {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  })();
-
-  // Build taper plan object when all three fields are non-null
   const taperPlan: TaperPlan | null =
     taperStartDate !== null && taperStartGrams !== null
       ? { taperStartDate, taperStartGrams, weeklyReductionGrams }
       : null;
 
   const dailyTargetGrams = taperPlan ? computeDailyTarget(taperPlan, todayDate) : null;
-  const daysRemaining = taperPlan ? computeDaysRemaining(taperPlan, todayDate) : null;
 
-  // Convert daily target to display unit
-  const dailyTargetDisplay =
-    dailyTargetGrams !== null
-      ? displayUnit === 'capsules' && capsuleWeight > 0
-        ? `${Math.round((dailyTargetGrams / capsuleWeight) * 10) / 10} caps`
-        : `${dailyTargetGrams}g`
-      : null;
+  // Compute display values
+  const totalGrams = stats?.totalGrams ?? 0;
+  const doseCount = stats?.doseCount ?? 0;
 
-  // True when DB has loaded but user has no doses today and no doses ever recorded
-  const isEmpty = stats !== undefined && stats.doseCount === 0 && stats.doses.length === 0;
+  const totalDisplay = displayUnit === 'capsules' && capsuleWeight > 0
+    ? Math.round((totalGrams / capsuleWeight) * 10) / 10
+    : Math.round(totalGrams * 10) / 10;
 
-  type EntryItem = { kind: 'dose'; entry: Dose } | { kind: 'craving'; entry: Craving };
-  const entries: EntryItem[] = stats
-    ? [
-        ...stats.doses.map((d): EntryItem => ({ kind: 'dose', entry: d })),
-        ...stats.cravings.map((c): EntryItem => ({ kind: 'craving', entry: c })),
-      ].sort((a, b) => b.entry.timestamp.localeCompare(a.entry.timestamp))
+  const dailyTargetDisplay = dailyTargetGrams !== null
+    ? displayUnit === 'capsules' && capsuleWeight > 0
+      ? Math.round((dailyTargetGrams / capsuleWeight) * 10) / 10
+      : dailyTargetGrams
+    : null;
+
+  const adherencePercent = dailyTargetDisplay !== null && dailyTargetDisplay > 0
+    ? Math.round((totalDisplay / dailyTargetDisplay) * 100)
+    : null;
+
+  const remaining = dailyTargetDisplay !== null
+    ? Math.max(0, Math.round((dailyTargetDisplay - totalDisplay) * 10) / 10)
+    : null;
+
+  // Quick-log chip values based on unit
+  const quickValues = displayUnit === 'grams'
+    ? ['0.5', '1.0', '2.0']
+    : ['1', '2', '4'];
+
+  // Today's doses sorted reverse chronologically
+  const todayDoses: Dose[] = stats?.doses
+    ? [...stats.doses].sort((a, b) => b.timestamp.localeCompare(a.timestamp))
     : [];
 
-  // Show setup screen before any other content when no plan exists
-  if (showSetupScreen) {
+  const handleSubmit = useCallback(async () => {
+    if (isSaving) return;
+    const amount = parseFloat(input);
+    if (isNaN(amount) || amount <= 0) return;
+
+    setIsSaving(true);
+    try {
+      const { unit: currentUnit, capsuleWeight: cw } = usePreferences.getState();
+      const gramsEquivalent = currentUnit === 'grams' ? amount : amount * cw;
+
+      await db.doses.add({
+        amount,
+        unit: currentUnit,
+        gramsEquivalent,
+        timestamp: new Date().toISOString(),
+      });
+
+      setInput('');
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 2000);
+    } finally {
+      setIsSaving(false);
+    }
+  }, [input, isSaving]);
+
+  if (showSetup) {
     return <TaperSetupScreen />;
   }
 
   return (
-    <main className="bg-white min-h-screen">
-      <div className="max-w-md sm:max-w-lg mx-auto px-4 py-6 flex flex-col gap-6">
-        {/* Summary card, empty state, or loading skeleton */}
-        {stats === undefined ? (
-          /* Loading skeleton */
-          <div className="bg-white rounded-lg border border-stone-200 p-6 animate-pulse">
-            <div className="h-10 bg-stone-100 rounded mb-3 w-32" />
-            <div className="h-4 bg-stone-50 rounded w-48 mb-4" />
-            <div className="h-4 bg-stone-50 rounded w-full" />
+    <main className="aura-gradient min-h-screen">
+      <div className="max-w-md mx-auto pt-24 pb-32 px-6 flex flex-col gap-6">
+        {/* Editorial hero */}
+        <div className="animate-fade-up">
+          <p className="font-body text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">
+            Today&apos;s Reflection
+          </p>
+          <h1 className="font-headline text-5xl font-extrabold tracking-[-0.02em] text-on-background">
+            Gentle Progress.
+          </h1>
+        </div>
+
+        {/* Daily Total card */}
+        <div className="bg-surface-container-lowest rounded-[2rem] p-8 min-h-[180px] flex flex-col justify-between animate-fade-up stagger-1">
+          <div className="flex items-start justify-between">
+            <span className="font-body text-xs uppercase tracking-wider text-on-surface-variant">
+              Daily Total
+            </span>
+            <div className="w-10 h-10 rounded-full bg-primary-container/30 flex items-center justify-center">
+              <Pill className="w-5 h-5 text-primary" />
+            </div>
           </div>
-        ) : isEmpty ? (
-          /* Zero entries — show empty state with prominent log button */
-          <div className="bg-white rounded-lg border border-stone-200 p-8 flex flex-col items-center gap-4 text-center">
-            <p className="text-stone-500 text-base">Log your first dose to get started</p>
+          <div className="mt-auto">
+            <div className="flex items-baseline gap-2">
+              <span className="font-headline text-6xl font-extrabold text-on-background">
+                {hasMounted ? totalDisplay : '–'}
+              </span>
+              <span className="font-body text-xl text-on-surface-variant">
+                {unitLabel}
+              </span>
+            </div>
+            <p className="text-sm text-on-surface-variant mt-1">
+              {doseCount} {doseCount === 1 ? 'dose' : 'doses'} logged today
+            </p>
+          </div>
+        </div>
+
+        {/* Plan Adherence card */}
+        {hasMounted && taperPlan !== null && dailyTargetDisplay !== null ? (
+          <div className="bg-surface-container rounded-[2rem] p-8 animate-fade-up stagger-2">
+            <div className="flex items-baseline justify-between mb-4">
+              <span className="font-headline text-3xl font-bold text-on-background">
+                {adherencePercent}%
+              </span>
+              <span className="text-sm text-on-surface-variant">
+                Limit: {dailyTargetDisplay}{unitLabel}
+              </span>
+            </div>
+            <div className="h-4 rounded-full bg-surface-container-highest overflow-hidden">
+              <div
+                className="h-full rounded-full bg-secondary transition-all duration-500"
+                style={{ width: `${Math.min(100, adherencePercent ?? 0)}%` }}
+              />
+            </div>
+            <div className="flex items-center gap-1.5 mt-4 text-sm text-on-surface-variant">
+              <Info className="w-4 h-4 flex-shrink-0" />
+              <span>You have {remaining}{unitLabel} remaining for today.</span>
+            </div>
+          </div>
+        ) : hasMounted && taperPlan === null ? (
+          <div className="bg-surface-container rounded-[2rem] p-8 animate-fade-up stagger-2">
+            <p className="text-on-surface-variant mb-4">No plan configured.</p>
             <button
-              onClick={() => setDoseDrawerOpen(true)}
-              className="px-8 py-4 rounded-lg bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
+              onClick={() => setShowSetup(true)}
+              className="bg-primary text-on-primary rounded-2xl py-3 px-6 font-bold text-sm hover:bg-primary-dim active:scale-[0.98] transition-all"
             >
-              Log Dose
+              Set Up Your Plan
             </button>
           </div>
-        ) : (
-          <SummaryCard
-            totalGrams={stats.totalGrams}
-            unit={displayUnit}
-            capsuleWeight={capsuleWeight}
-            doseCount={stats.doseCount}
-            lastDoseTimestamp={stats.lastDoseTimestamp}
-            onToggleUnit={() => setUnit(displayUnit === 'grams' ? 'capsules' : 'grams')}
-          />
-        )}
+        ) : null}
 
-        {/* Taper info — show when plan exists and data is loaded */}
-        {stats !== undefined && !isEmpty && taperPlan !== null && dailyTargetDisplay !== null && daysRemaining !== null && (
-          <div className="flex gap-4 text-sm text-stone-600">
-            <span>Today&apos;s target: <span className="font-medium text-teal-700">{dailyTargetDisplay}</span></span>
-            <span>
-              {daysRemaining === 0
-                ? 'Plan complete'
-                : <><span className="font-medium text-stone-700">{daysRemaining}</span> days remaining</>}
+        {/* New Entry section */}
+        <div className="bg-surface-container-lowest rounded-[2.5rem] p-8 shadow-ambient animate-fade-up stagger-3">
+          <h2 className="font-headline text-2xl font-bold text-center mb-6">New Entry</h2>
+
+          {/* Unit toggle */}
+          <div className="mb-6">
+            <UnitToggle />
+          </div>
+
+          {/* Amount input */}
+          <div className="relative mb-6">
+            <input
+              type="number"
+              step="0.1"
+              value={input}
+              onChange={(e) => setInput(sanitizeDecimalInput(e.target.value))}
+              placeholder="0.0"
+              className="w-full bg-surface-container-highest rounded-[2rem] py-8 text-center font-headline text-5xl font-extrabold text-primary placeholder:text-on-surface-variant/30 outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-outline-variant/20 transition-all"
+            />
+            <span className="absolute right-8 top-1/2 -translate-y-1/2 font-body text-lg text-on-surface-variant">
+              {unitLabel}
             </span>
           </div>
-        )}
 
-        {/* Action buttons — only show when data is loaded and not in empty state */}
-        {stats !== undefined && !isEmpty && (
-          <div className="flex gap-3 animate-fade-up stagger-2">
-            <button
-              onClick={() => setDoseDrawerOpen(true)}
-              className="flex-1 py-4 rounded-lg bg-teal-600 text-white font-semibold text-base active:bg-teal-700 active:scale-[0.97] transition-all duration-100"
-            >
-              Log Dose
-            </button>
-            <button
-              onClick={() => setCravingDrawerOpen(true)}
-              className="flex-1 py-4 rounded-lg bg-white text-stone-700 font-semibold text-base border-2 border-stone-300 active:bg-stone-50 active:scale-[0.97] transition-all duration-100"
-            >
-              Log Craving
-            </button>
+          {/* Quick-log chips */}
+          <div className="flex gap-3 mb-6 justify-center">
+            {quickValues.map((val) => (
+              <button
+                key={val}
+                onClick={() => setInput(val)}
+                className="bg-surface-variant text-on-surface rounded-full px-6 py-3 text-sm font-medium hover:bg-surface-container-high active:scale-95 transition-all"
+              >
+                {val}{unitLabel}
+              </button>
+            ))}
           </div>
-        )}
 
-        {/* Entry list */}
-        {stats !== undefined && !isEmpty ? (
-          entries.length === 0 ? (
-            <div className="text-center py-12 animate-fade-up">
-              <div className="text-3xl mb-3 opacity-30">&#9675;</div>
-              <p className="text-teal-600 text-sm font-medium">Your day is a clean slate</p>
-              <p className="text-stone-500 text-xs mt-1">Tap a button below when you&apos;re ready</p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2 animate-fade-up stagger-3">
-              {entries.map((item) => {
-                const key = `${item.kind}-${item.entry.id}`;
+          {/* Record Dose button */}
+          <button
+            onClick={handleSubmit}
+            disabled={isSaving || !input || parseFloat(input) <= 0}
+            className="w-full bg-primary text-on-primary rounded-2xl py-5 font-bold text-lg shadow-[0_12px_24px_rgba(53,104,86,0.15)] hover:bg-primary-dim active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Record Dose
+          </button>
+        </div>
+
+        {/* Timeline section */}
+        {todayDoses.length > 0 && (
+          <div className="animate-fade-up stagger-4">
+            <h3 className="font-headline text-xl font-bold mb-6 px-2">Timeline</h3>
+            <div className="flex flex-col gap-3">
+              {todayDoses.map((dose) => {
+                const { label, Icon } = getTimeOfDay(dose.timestamp);
+                const doseDisplay = displayUnit === 'capsules' && capsuleWeight > 0
+                  ? Math.round((dose.gramsEquivalent / capsuleWeight) * 10) / 10
+                  : Math.round(dose.gramsEquivalent * 10) / 10;
+
                 return (
-                  <EntryCard
-                    key={key}
-                    entry={item.entry}
-                    kind={item.kind}
-                    isExpanded={expandedKey === key}
-                    onExpand={() => setExpandedKey(key)}
-                    onCollapse={() => setExpandedKey(null)}
-                  />
+                  <div
+                    key={dose.id}
+                    className="bg-surface-container-low rounded-3xl p-6 flex items-center gap-4 hover:bg-surface-container-highest transition-colors"
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-body text-sm font-medium text-on-surface">{label}</p>
+                      <p className="font-body text-xs uppercase tracking-wider text-on-surface-variant">
+                        {formatTime(dose.timestamp)}
+                      </p>
+                    </div>
+                    <span className="font-headline text-xl font-bold text-primary">
+                      {doseDisplay}{unitLabel}
+                    </span>
+                  </div>
                 );
               })}
             </div>
-          )
-        ) : stats === undefined ? (
-          <div className="flex flex-col gap-2">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-12 bg-white rounded-lg animate-pulse border border-gray-100" />
-            ))}
           </div>
-        ) : null}
+        )}
       </div>
 
-      {/* Drawers */}
-      <DoseDrawer
-        open={doseDrawerOpen}
-        onOpenChange={setDoseDrawerOpen}
-        onLogCraving={() => {
-          setDoseDrawerOpen(false);
-          setCravingDrawerOpen(true);
-        }}
-      />
-      <CravingDrawer
-        open={cravingDrawerOpen}
-        onOpenChange={setCravingDrawerOpen}
-      />
+      {/* Success toast */}
+      {showToast && (
+        <div className="fixed bottom-36 left-1/2 -translate-x-1/2 bg-primary text-on-primary px-6 py-3 rounded-full font-medium text-sm shadow-lg animate-scale-in z-50">
+          Dose recorded
+        </div>
+      )}
     </main>
   );
 }
