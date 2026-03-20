@@ -41,7 +41,7 @@ export default function SettingsPage() {
   }
 
   if (showSetup) {
-    return <TaperSetupScreen />;
+    return <TaperSetupScreen editing onClose={() => setShowSetup(false)} />;
   }
 
   const pace = getPaceLabel(weeklyReductionGrams);
