@@ -1,253 +1,210 @@
 'use client';
 
 import { useState } from 'react';
+import { Pill, Bell, TrendingDown } from 'lucide-react';
 import { usePreferences } from '@/lib/store';
 import { useHasMounted } from '@/hooks/useHasMounted';
-import { db } from '@/lib/db';
-import { seedSampleData } from '@/lib/seed';
+import { UnitToggle } from '@/components/UnitToggle';
+import { TaperSetupScreen } from '@/components/TaperSetupScreen';
 import { sanitizeDecimalInput } from '@/lib/inputUtils';
+
+function getPaceLabel(weeklyReductionGrams: number): { label: string; suffix: string; percent: number } {
+  if (weeklyReductionGrams < 0.5) {
+    return { label: 'Gentle', suffix: 'Sustainable', percent: 33 };
+  }
+  if (weeklyReductionGrams <= 1.5) {
+    return { label: 'Moderate', suffix: 'Sustainable', percent: 66 };
+  }
+  return { label: 'Aggressive', suffix: 'Challenging', percent: 100 };
+}
 
 export default function SettingsPage() {
   const hasMounted = useHasMounted();
-  const {
-    unit,
-    capsuleWeight,
-    setUnit,
-    setCapsuleWeight,
-    taperStartDate,
-    taperStartGrams,
-    weeklyReductionGrams,
-    setTaperPlan,
-    clearTaperPlan,
-  } = usePreferences();
-  const [seedStatus, setSeedStatus] = useState<'idle' | 'loading' | 'done'>('idle');
-  const [clearStatus, setClearStatus] = useState<'idle' | 'loading' | 'done'>('idle');
+  const capsuleWeight = usePreferences((s) => s.capsuleWeight);
+  const setCapsuleWeight = usePreferences((s) => s.setCapsuleWeight);
+  const taperStartDate = usePreferences((s) => s.taperStartDate);
+  const weeklyReductionGrams = usePreferences((s) => s.weeklyReductionGrams);
 
-  // Local taper form state — pre-filled from current plan values
-  const displayDose = (() => {
-    if (taperStartGrams === null) return '';
-    if (unit === 'capsules' && capsuleWeight > 0) {
-      const caps = Math.round((taperStartGrams / capsuleWeight) * 10) / 10;
-      return String(caps % 1 === 0 ? Math.round(caps) : caps);
-    }
-    return String(taperStartGrams);
-  })();
-
-  const displayReduction = (() => {
-    if (unit === 'capsules' && capsuleWeight > 0) {
-      const caps = Math.round((weeklyReductionGrams / capsuleWeight) * 10) / 10;
-      return String(caps % 1 === 0 ? Math.round(caps) : caps);
-    }
-    return String(weeklyReductionGrams);
-  })();
-
-  const [doseText, setDoseText] = useState<string>(displayDose);
-  const [reductionText, setReductionText] = useState<string>(displayReduction);
   const [capsuleWeightText, setCapsuleWeightText] = useState(String(capsuleWeight));
-
-  function handleSaveTaperPlan() {
-    const doseGrams =
-      unit === 'capsules'
-        ? parseFloat(doseText) * capsuleWeight
-        : parseFloat(doseText);
-    const reductionGrams =
-      unit === 'capsules'
-        ? parseFloat(reductionText) * capsuleWeight
-        : parseFloat(reductionText);
-
-    if (isNaN(doseGrams) || doseGrams <= 0) return;
-    if (isNaN(reductionGrams) || reductionGrams <= 0) return;
-
-    const today = new Date();
-    const todayStr = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, '0'),
-      String(today.getDate()).padStart(2, '0'),
-    ].join('-');
-
-    setTaperPlan(todayStr, Math.round(doseGrams * 10) / 10, Math.round(reductionGrams * 10) / 10);
-  }
-
-  async function handleSeed() {
-    setSeedStatus('loading');
-    await seedSampleData();
-    setSeedStatus('done');
-    setTimeout(() => window.location.reload(), 1000);
-  }
-
-  async function handleClear() {
-    setClearStatus('loading');
-    await db.doses.clear();
-    await db.cravings.clear();
-    setClearStatus('done');
-    setTimeout(() => window.location.reload(), 1000);
-  }
+  const [notificationsOn, setNotificationsOn] = useState(false);
+  const [showSetup, setShowSetup] = useState(false);
+  const [showExportToast, setShowExportToast] = useState(false);
 
   if (!hasMounted) {
-    // Prevent hydration mismatch — render skeleton until mounted
     return (
-      <main className="flex min-h-screen flex-col items-center bg-white px-6 py-12">
-        <div className="w-full max-w-md sm:max-w-lg">
-          <div className="h-8 w-24 animate-pulse rounded bg-stone-200" />
+      <main className="min-h-screen bg-background px-6 pt-8 pb-32">
+        <div className="mx-auto max-w-lg">
+          <div className="h-12 w-40 animate-pulse rounded bg-surface-container" />
         </div>
       </main>
     );
   }
 
+  if (showSetup) {
+    return <TaperSetupScreen />;
+  }
+
+  const pace = getPaceLabel(weeklyReductionGrams);
+
   return (
-    <main className="flex min-h-screen flex-col items-center bg-white px-6 py-12">
-      <div className="w-full max-w-md">
-        <h1 className="mb-8 text-2xl font-semibold text-stone-900">Settings</h1>
+    <main className="min-h-screen bg-background px-6 pt-8 pb-32">
+      <div className="mx-auto max-w-lg space-y-6">
+        {/* Hero */}
+        <section className="mb-2">
+          <h1 className="font-headline text-[3.5rem] font-bold leading-[1.1] tracking-[-0.02em] text-on-background">
+            Settings
+          </h1>
+          <p className="mt-2 max-w-xs font-body text-on-surface-variant">
+            Configure your sanctuary and refine your journey at your own pace.
+          </p>
+        </section>
 
-        {/* Unit toggle */}
-        <section className="mb-8">
-          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-teal-700">
-            Preferred unit
-          </h2>
-          <div className="flex gap-3">
+        {/* Dose Calibration */}
+        <section className="relative overflow-hidden rounded-[2rem] bg-surface-container-low p-8">
+          <div className="flex items-center gap-2 mb-5">
+            <Pill className="h-5 w-5 text-primary" />
+            <h2 className="font-headline font-bold text-lg text-on-surface">Dose Calibration</h2>
+          </div>
+
+          <label className="block text-[11px] font-medium uppercase tracking-wide text-on-surface-variant mb-2 font-body">
+            Amount per capsule
+          </label>
+          <div className="relative mb-5">
+            <input
+              type="text"
+              inputMode="decimal"
+              value={capsuleWeightText}
+              onChange={(e) => {
+                const sanitized = sanitizeDecimalInput(e.target.value);
+                setCapsuleWeightText(sanitized);
+                const val = parseFloat(sanitized);
+                if (!isNaN(val) && val > 0) {
+                  setCapsuleWeight(val);
+                }
+              }}
+              className="w-full rounded-xl bg-surface-container-highest py-4 px-6 pr-12 font-headline text-2xl font-bold text-on-surface focus:bg-surface-container-lowest focus:outline-none transition-colors"
+            />
+            <span className="absolute right-6 top-1/2 -translate-y-1/2 text-on-surface-variant font-body text-sm">g</span>
+          </div>
+
+          <UnitToggle />
+
+          {/* Decorative blur orb */}
+          <div className="absolute -right-12 -bottom-12 w-48 h-48 bg-primary-container/20 rounded-full blur-3xl pointer-events-none" />
+        </section>
+
+        {/* Mindful Prompts */}
+        <section className="rounded-[2rem] bg-surface-container p-6">
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2">
+              <Bell className="h-5 w-5 text-secondary" />
+              <h2 className="font-headline font-bold text-on-surface">Mindful Prompts</h2>
+            </div>
+            {/* Master toggle */}
             <button
-              onClick={() => setUnit('grams')}
-              className={`flex-1 rounded-lg border-2 py-3 text-sm font-medium transition-colors ${
-                unit === 'grams'
-                  ? 'border-teal-600 bg-teal-600 text-white'
-                  : 'border-stone-200 bg-white text-stone-700 hover:border-teal-400'
+              onClick={() => setNotificationsOn(!notificationsOn)}
+              className={`relative w-12 h-6 rounded-full transition-colors ${
+                notificationsOn ? 'bg-primary-container' : 'bg-surface-container-highest'
               }`}
+              aria-label="Toggle notifications"
             >
-              Grams
+              <span
+                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                  notificationsOn ? 'translate-x-6' : 'translate-x-0.5'
+                }`}
+              />
             </button>
-            <button
-              onClick={() => setUnit('capsules')}
-              className={`flex-1 rounded-lg border-2 py-3 text-sm font-medium transition-colors ${
-                unit === 'capsules'
-                  ? 'border-teal-600 bg-teal-600 text-white'
-                  : 'border-stone-200 bg-white text-stone-700 hover:border-teal-400'
-              }`}
-            >
-              Capsules
-            </button>
+          </div>
+
+          {/* Daily Log Reminder */}
+          <div className="rounded-xl bg-surface-container-lowest/50 p-4 mb-3">
+            <div className="flex items-center justify-between">
+              <span className="font-body text-sm font-medium text-on-surface-variant">Daily Log Reminder</span>
+              <span className="text-primary text-xs font-bold font-body">09:00 AM</span>
+            </div>
+          </div>
+
+          {/* Weekly Progress Report */}
+          <div className="rounded-xl bg-surface-container-lowest/50 p-4 opacity-60">
+            <div className="flex items-center justify-between">
+              <span className="font-body text-sm font-medium text-on-surface-variant">Weekly Progress Report</span>
+              <div className={`relative w-10 h-5 rounded-full bg-surface-container-highest`}>
+                <span className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow" />
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Capsule weight — only visible when unit is capsules */}
-        {unit === 'capsules' && (
-          <section className="mb-8">
-            <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-teal-700">
-              Grams per capsule
-            </h2>
-            <div className="flex items-center gap-3">
-              <input
-                type="text"
-                inputMode="decimal"
-                value={capsuleWeightText}
-                onChange={(e) => {
-                  const sanitized = sanitizeDecimalInput(e.target.value);
-                  setCapsuleWeightText(sanitized);
-                  const val = parseFloat(sanitized);
-                  if (!isNaN(val) && val > 0) {
-                    setCapsuleWeight(val);
-                  }
-                }}
-                className="w-28 rounded-lg border-2 border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 focus:border-teal-600 focus:outline-none"
-              />
-              <span className="text-sm text-teal-600">g / capsule</span>
-            </div>
-            <p className="mt-2 text-xs text-teal-500">
-              Typical capsule weight is 0.5g. Adjust to match your capsules.
-            </p>
-          </section>
-        )}
+        {/* Taper Strategy */}
+        <section className="rounded-[2rem] bg-surface-container p-6">
+          <div className="flex items-center gap-2 mb-5">
+            <TrendingDown className="h-5 w-5 text-tertiary" />
+            <h2 className="font-headline font-bold text-on-surface">Taper Strategy</h2>
+          </div>
 
-        {/* Taper Plan */}
-        <section className="mb-8">
-          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-teal-700">
-            Taper Plan
-          </h2>
-          <div className="flex flex-col gap-4">
-            <div>
-              <label className="mb-1 block text-sm text-stone-600">
-                Current daily dose ({unit === 'capsules' ? 'capsules' : 'grams'})
-              </label>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={doseText}
-                onChange={(e) => setDoseText(sanitizeDecimalInput(e.target.value))}
-                placeholder={unit === 'capsules' ? 'e.g. 16' : 'e.g. 8'}
-                className="w-full rounded-lg border-2 border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 focus:border-teal-600 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm text-stone-600">
-                Weekly reduction ({unit === 'capsules' ? 'capsules' : 'grams'})
-              </label>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={reductionText}
-                onChange={(e) => setReductionText(sanitizeDecimalInput(e.target.value))}
-                placeholder={unit === 'capsules' ? 'e.g. 1' : 'e.g. 0.5'}
-                className="w-full rounded-lg border-2 border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 focus:border-teal-600 focus:outline-none"
-              />
-            </div>
-            <button
-              onClick={handleSaveTaperPlan}
-              className="w-full rounded-lg bg-teal-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-teal-700"
-            >
-              Save Plan
-            </button>
-            <p className="text-xs text-stone-400">
-              Saving will restart your plan from today.
-            </p>
-            {taperStartDate !== null && (
+          {taperStartDate !== null ? (
+            <>
+              {/* Reduction Intensity */}
+              <div className="mb-4">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-on-surface-variant font-body">
+                  Reduction Intensity
+                </p>
+                <p className="text-[11px] font-bold text-primary font-body mt-0.5">
+                  {pace.label} — {pace.suffix}
+                </p>
+                <div className="mt-2 h-1.5 rounded-full bg-surface-container-highest">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all"
+                    style={{ width: `${pace.percent}%` }}
+                  />
+                </div>
+              </div>
+
               <button
-                onClick={() => {
-                  clearTaperPlan();
-                  setDoseText('');
-                  setReductionText('0.5');
-                }}
-                className="text-sm text-stone-500 hover:text-stone-700 transition-colors"
+                onClick={() => setShowSetup(true)}
+                className="w-full mt-2 py-3 rounded-xl bg-surface-container-highest text-on-surface font-semibold text-sm hover:bg-surface-container-high transition-colors"
               >
-                Clear Plan
+                Edit Plan Details
               </button>
-            )}
-          </div>
+            </>
+          ) : (
+            <button
+              onClick={() => setShowSetup(true)}
+              className="w-full py-3 rounded-xl bg-primary text-on-primary font-semibold text-sm hover:opacity-90 transition-opacity"
+            >
+              Create Your Taper Plan
+            </button>
+          )}
         </section>
 
-        <p className="text-xs text-stone-500">
-          All settings are stored locally on your device.
-        </p>
-
-        {/* Developer Tools */}
-        <section className="mt-12 border-t border-stone-200 pt-8">
-          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-teal-700">
-            Developer Tools
-          </h2>
-          <div className="flex flex-col gap-3">
+        {/* Export */}
+        <section className="rounded-[2rem] bg-primary text-on-primary p-8">
+          <div className="md:flex md:items-center md:justify-between md:gap-6">
+            <div className="mb-4 md:mb-0">
+              <h2 className="font-headline font-bold text-xl">Backup your journey</h2>
+              <p className="text-on-primary/70 text-sm mt-1">
+                Export your log history as a PDF for medical consultation or personal archiving.
+              </p>
+            </div>
             <button
-              onClick={handleSeed}
-              disabled={seedStatus === 'loading' || seedStatus === 'done'}
-              className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-60"
+              onClick={() => {
+                setShowExportToast(true);
+                setTimeout(() => setShowExportToast(false), 3000);
+              }}
+              className="rounded-xl bg-primary-container text-on-primary-container px-8 py-4 font-bold hover:opacity-90 active:scale-95 transition-all whitespace-nowrap"
             >
-              {seedStatus === 'loading'
-                ? 'Seeding...'
-                : seedStatus === 'done'
-                ? 'Done! Reload to see data.'
-                : 'Seed Sample Data'}
-            </button>
-            <button
-              onClick={handleClear}
-              disabled={clearStatus === 'loading' || clearStatus === 'done'}
-              className="w-full rounded-lg bg-red-600 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-60"
-            >
-              {clearStatus === 'loading'
-                ? 'Clearing...'
-                : clearStatus === 'done'
-                ? 'Done! Reloading...'
-                : 'Clear All Data'}
+              Export Data
             </button>
           </div>
         </section>
       </div>
+
+      {/* Export toast */}
+      {showExportToast && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 rounded-xl bg-on-background text-background px-6 py-3 text-sm font-medium shadow-lg animate-in fade-in slide-in-from-bottom-4">
+          PDF export coming soon
+        </div>
+      )}
     </main>
   );
 }
