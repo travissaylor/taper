@@ -150,7 +150,7 @@ describe('Service Worker', () => {
     // cache.addAll was called with all 4 routes
     const cache = await sw.mockCaches.open('taper-shell-v2');
     expect(cache.addAll).toHaveBeenCalledWith(
-      expect.arrayContaining(['/', '/settings', '/history', '/progress'])
+      expect.arrayContaining(['/', '/settings', '/history', '/plan'])
     );
   });
 

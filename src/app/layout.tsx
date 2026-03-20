@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Manrope, Inter } from "next/font/google";
 import "./globals.css";
 import { AppInit } from "@/components/AppInit";
-import { TabBar } from "@/components/TabBar";
+import { TopAppBar } from "@/components/TopAppBar";
+import { BottomNavBar } from "@/components/BottomNavBar";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const manrope = Manrope({
@@ -41,8 +42,9 @@ export default function RootLayout({
       >
         <ErrorBoundary>
           <AppInit />
-          <TabBar />
+          <TopAppBar />
           {children}
+          <BottomNavBar />
         </ErrorBoundary>
       </body>
     </html>

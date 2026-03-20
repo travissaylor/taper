@@ -1,5 +1,5 @@
 const CACHE_NAME = 'taper-shell-v2';
-const SHELL_URLS = ['/', '/settings', '/history', '/progress'];
+const SHELL_URLS = ['/', '/settings', '/history', '/plan'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
