@@ -58,9 +58,9 @@ describe('LogScreen', () => {
   it('renders quick-log chips for capsules when unit is capsules', () => {
     usePreferences.setState({ unit: 'capsules' });
     render(<LogScreen />);
-    expect(screen.getByText('1caps')).toBeDefined();
-    expect(screen.getByText('2caps')).toBeDefined();
     expect(screen.getByText('4caps')).toBeDefined();
+    expect(screen.getByText('6caps')).toBeDefined();
+    expect(screen.getByText('8caps')).toBeDefined();
   });
 
   it('quick-log chip fills the input but does not auto-submit', () => {

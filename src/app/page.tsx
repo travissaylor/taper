@@ -84,7 +84,7 @@ export default function LogScreen() {
   // Quick-log chip values based on unit
   const quickValues = displayUnit === 'grams'
     ? ['0.5', '1.0', '2.0']
-    : ['1', '2', '4'];
+    : ['4', '6', '8'];
 
   // Today's doses sorted reverse chronologically
   const todayDoses: Dose[] = stats?.doses
