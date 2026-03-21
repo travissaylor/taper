@@ -2,7 +2,6 @@
 
 import { useState, useMemo, useCallback, useRef } from 'react';
 import {
-  Search,
   ChevronLeft,
   ChevronRight,
   Plus,
@@ -484,13 +483,7 @@ export default function HistoryPage() {
 
   return (
     <main className="min-h-screen bg-background">
-      <TopAppBar
-        rightActions={
-          <button className="rounded-full p-2 transition-colors hover:bg-surface-container" aria-label="Search">
-            <Search className="h-5 w-5 text-on-surface-variant" />
-          </button>
-        }
-      />
+      <TopAppBar />
 
       <div className="max-w-md mx-auto pt-4 pb-32 px-6">
         {/* Calendar section */}
