@@ -134,7 +134,13 @@ export default function LogScreen() {
         </div>
 
         {/* Daily Total card */}
-        <div className="bg-surface-container-lowest rounded-[2rem] p-8 min-h-[180px] flex flex-col justify-between animate-fade-up stagger-1">
+        <div
+          className="bg-surface-container-lowest rounded-[2rem] p-8 min-h-[180px] flex flex-col justify-between animate-fade-up stagger-1 cursor-pointer"
+          onClick={() => {
+            const current = usePreferences.getState().unit;
+            usePreferences.getState().setUnit(current === 'grams' ? 'capsules' : 'grams');
+          }}
+        >
           <div className="flex items-start justify-between">
             <span className="font-body text-xs uppercase tracking-wider text-on-surface-variant">
               Daily Total
