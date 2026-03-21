@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Pill, Bell, TrendingDown } from 'lucide-react';
+import { Pill, TrendingDown } from 'lucide-react';
 import { usePreferences } from '@/lib/store';
 import { useHasMounted } from '@/hooks/useHasMounted';
 import { TaperSetupScreen } from '@/components/TaperSetupScreen';
@@ -25,7 +25,7 @@ export default function SettingsPage() {
   const weeklyReductionGrams = usePreferences((s) => s.weeklyReductionGrams);
 
   const [capsuleWeightText, setCapsuleWeightText] = useState(String(capsuleWeight));
-  const [notificationsOn, setNotificationsOn] = useState(false);
+
   const [showSetup, setShowSetup] = useState(false);
   const [showExportToast, setShowExportToast] = useState(false);
 
@@ -88,48 +88,6 @@ export default function SettingsPage() {
 
           {/* Decorative blur orb */}
           <div className="absolute -right-12 -bottom-12 w-48 h-48 bg-primary-container/20 rounded-full blur-3xl pointer-events-none" />
-        </section>
-
-        {/* Mindful Prompts */}
-        <section className="rounded-[2rem] bg-surface-container p-6">
-          <div className="flex items-center justify-between mb-5">
-            <div className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-secondary" />
-              <h2 className="font-headline font-bold text-on-surface">Mindful Prompts</h2>
-            </div>
-            {/* Master toggle */}
-            <button
-              onClick={() => setNotificationsOn(!notificationsOn)}
-              className={`relative w-12 h-6 rounded-full transition-colors ${
-                notificationsOn ? 'bg-primary-container' : 'bg-surface-container-highest'
-              }`}
-              aria-label="Toggle notifications"
-            >
-              <span
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                  notificationsOn ? 'translate-x-6' : 'translate-x-0.5'
-                }`}
-              />
-            </button>
-          </div>
-
-          {/* Daily Log Reminder */}
-          <div className="rounded-xl bg-surface-container-lowest/50 p-4 mb-3">
-            <div className="flex items-center justify-between">
-              <span className="font-body text-sm font-medium text-on-surface-variant">Daily Log Reminder</span>
-              <span className="text-primary text-xs font-bold font-body">09:00 AM</span>
-            </div>
-          </div>
-
-          {/* Weekly Progress Report */}
-          <div className="rounded-xl bg-surface-container-lowest/50 p-4 opacity-60">
-            <div className="flex items-center justify-between">
-              <span className="font-body text-sm font-medium text-on-surface-variant">Weekly Progress Report</span>
-              <div className={`relative w-10 h-5 rounded-full bg-surface-container-highest`}>
-                <span className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow" />
-              </div>
-            </div>
-          </div>
         </section>
 
         {/* Taper Strategy */}
