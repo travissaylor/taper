@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Pill, Bell, TrendingDown } from 'lucide-react';
 import { usePreferences } from '@/lib/store';
 import { useHasMounted } from '@/hooks/useHasMounted';
-import { UnitToggle } from '@/components/UnitToggle';
 import { TaperSetupScreen } from '@/components/TaperSetupScreen';
 import { sanitizeDecimalInput } from '@/lib/inputUtils';
 
@@ -67,7 +66,7 @@ export default function SettingsPage() {
           </div>
 
           <label className="block text-[11px] font-medium uppercase tracking-wide text-on-surface-variant mb-2 font-body">
-            Amount per capsule
+            Grams per capsule
           </label>
           <div className="relative mb-5">
             <input
@@ -86,8 +85,6 @@ export default function SettingsPage() {
             />
             <span className="absolute right-6 top-1/2 -translate-y-1/2 text-on-surface-variant font-body text-sm">g</span>
           </div>
-
-          <UnitToggle />
 
           {/* Decorative blur orb */}
           <div className="absolute -right-12 -bottom-12 w-48 h-48 bg-primary-container/20 rounded-full blur-3xl pointer-events-none" />
