@@ -24,7 +24,6 @@ import type { Dose } from '@/lib/db';
 import { formatDateSegment } from '@/lib/dateUtils';
 import { sanitizeDecimalInput } from '@/lib/inputUtils';
 import { UnitToggle } from '@/components/UnitToggle';
-import { TopAppBar } from '@/components/TopAppBar';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -483,8 +482,6 @@ export default function HistoryPage() {
 
   return (
     <main className="min-h-screen bg-background">
-      <TopAppBar />
-
       <div className="max-w-md mx-auto pt-4 pb-32 px-6">
         {/* Calendar section */}
         <div className="aura-gradient rounded-[2rem] p-6 mb-12">
